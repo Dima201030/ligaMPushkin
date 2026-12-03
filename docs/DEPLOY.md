@@ -111,3 +111,22 @@ sudo bash deploy/configure-tournaments-pairly-space.sh
 Публичный URL клуба: `https://tournaments.pairly.space/mp-7f3a9c2e5b8d4106/`  
 Корень поддомена редиректит на этот basePath.  
 `pairly.space/tournaments` → `NEXT_PUBLIC_LIGA_PUBLIC_BASE` (pairly-web).
+
+## Hybrid PQC TLS (NIST ML-KEM)
+
+Цель — hybrid key exchange `X25519MLKEM768` на edge. Сертификаты certbot **не
+меняются** ради KEM. Подробности и чеклист — `docs/PQC.md` (D-023).
+
+```bash
+# на Pi, после pull main
+sudo bash deploy/check-nginx-pqc.sh          # OpenSSL ≥ 3.5 у nginx?
+sudo bash deploy/apply-nginx-pqc.sh          # backup + snippet + reload + smoke
+# откат:
+sudo bash deploy/rollback-nginx-pqc.sh
+```
+
+Smoke с машины, где OpenSSL ≥ 3.5:
+
+```bash
+bash deploy/smoke-tls-pqc.sh tournaments.pairly.space
+```

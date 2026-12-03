@@ -234,6 +234,17 @@
 
 ---
 
+## D-023. Hybrid PQC TLS на nginx (NIST ML-KEM)
+
+**Дата:** 03.12.2026.
+**Контекст:** MP-139 — перевод Pairly на NIST PQC. Инвентарь (MP-137) показал, что единственная публичная крипто-поверхность для harvest-now-decrypt-later — TLS на host nginx; app-level Argon2id / AES-256-GCM / opaque-сессии не требуют замены на ML-KEM/ML-DSA.
+**Варианты:** (a) hybrid TLS `X25519MLKEM768` на edge; (b) ждать PQ-сертификаты LE/MTC; (c) внедрять ML-DSA/JWT «для галочки».
+**Решение:** (a). Включаем `ssl_conf_command Groups X25519MLKEM768:X25519:secp256r1` при nginx, linked к OpenSSL ≥ 3.5. Сертификаты Let's Encrypt остаются классическими. Argon2id, AES-256-GCM, opaque sessions не меняем. ML-DSA/JWT/app PQC — вне scope. Rollback — classic-шаблоны без hybrid groups.
+**Следствия:** нужны проверка `nginx -V`, apply/rollback/smoke-скрипты в `deploy/`, документ `docs/PQC.md`. Если OpenSSL у nginx < 3.5 — hybrid откладывается до апгрейда пакета, без self-build «ради галочки» без отдельного решения.
+**Связано:** `docs/PQC.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOY.md`, оценка в Agent Store `docs/pqc-nist-migration-estimate.md`.
+
+---
+
 ## Открытые решения
 
 | № | Вопрос | Нужно к |

@@ -186,6 +186,7 @@ docs/                 продукт, архитектура, дизайн, ре
 | Правила работы с кодом | `docs/PRODUCTION-RULES.md` |
 | Термины | `docs/GLOSSARY.md` |
 | Почему принято решение | `docs/DECISIONS.md` |
+| NIST PQC / hybrid TLS | `docs/PQC.md` |
 | План MVP | `docs/plans/` |
 | Внешняя папка для агентов | `docs/AI-WORKSPACE.md` |
 
