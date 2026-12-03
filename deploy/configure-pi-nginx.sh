@@ -38,8 +38,21 @@ else
 fi
 
 echo "== 5/5 Включаю HTTPS-конфиг с секретным путём"
-sed "s#__BASE_PATH__#${BASE_PATH}#g" \
-  "$PROJECT_DIR/deploy/nginx/mrpushkin.conf.template" > "$NGINX_AVAILABLE"
+# Hybrid PQC only when nginx is linked to OpenSSL ≥3.5; else classic (no Groups).
+PAIRLY_TMPL="$PROJECT_DIR/deploy/nginx/mrpushkin.conf.template"
+PAIRLY_CLASSIC="$PROJECT_DIR/deploy/nginx/mrpushkin.conf.classic.template"
+SNIPPET_SRC="$PROJECT_DIR/deploy/nginx/ssl-pqc-groups.conf"
+SNIPPET_DST="/etc/nginx/snippets/pairly-ssl-pqc-groups.conf"
+if bash "$PROJECT_DIR/deploy/check-nginx-pqc.sh"; then
+  install -d -m 755 /etc/nginx/snippets
+  install -m 644 "$SNIPPET_SRC" "$SNIPPET_DST"
+  sed "s#__BASE_PATH__#${BASE_PATH}#g" "$PAIRLY_TMPL" > "$NGINX_AVAILABLE"
+  echo "PQC hybrid groups enabled"
+else
+  rm -f "$SNIPPET_DST"
+  sed "s#__BASE_PATH__#${BASE_PATH}#g" "$PAIRLY_CLASSIC" > "$NGINX_AVAILABLE"
+  echo "PQC skipped (OpenSSL < 3.5) — classic TLS template"
+fi
 nginx -t
 systemctl reload nginx
 

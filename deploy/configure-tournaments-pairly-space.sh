@@ -59,7 +59,20 @@ find "$IMAGES_DIR" -type d -exec chmod 755 {} +
 find "$IMAGES_DIR" -type f -exec chmod 644 {} +
 
 echo "== 4/5 HTTPS vhost (club UI at /, API at /api, legacy /mp-* → 301)"
-install -m 644 "$HTTPS_TMPL" "$NGINX_AVAILABLE"
+# Hybrid PQC only when nginx is linked to OpenSSL ≥3.5; else classic (no Groups).
+HTTPS_CLASSIC="$PROJECT_DIR/deploy/nginx/tournaments-pairly-space.conf.classic.template"
+SNIPPET_SRC="$PROJECT_DIR/deploy/nginx/ssl-pqc-groups.conf"
+SNIPPET_DST="/etc/nginx/snippets/pairly-ssl-pqc-groups.conf"
+if bash "$PROJECT_DIR/deploy/check-nginx-pqc.sh"; then
+  install -d -m 755 /etc/nginx/snippets
+  install -m 644 "$SNIPPET_SRC" "$SNIPPET_DST"
+  install -m 644 "$HTTPS_TMPL" "$NGINX_AVAILABLE"
+  echo "PQC hybrid groups enabled"
+else
+  rm -f "$SNIPPET_DST"
+  install -m 644 "$HTTPS_CLASSIC" "$NGINX_AVAILABLE"
+  echo "PQC skipped (OpenSSL < 3.5) — classic TLS template"
+fi
 nginx -t
 systemctl reload nginx
 

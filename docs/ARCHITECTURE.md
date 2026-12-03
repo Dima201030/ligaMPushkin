@@ -49,7 +49,8 @@ Selectel без переписывания домена.
 ```text
 Интернет
    │
-   └── 443 TLS 1.2+ (Let's Encrypt) → nginx (host)
+   └── 443 TLS 1.2/1.3 + hybrid KEX X25519MLKEM768 (Let's Encrypt cert classical) → nginx (host)
+       # см. docs/PQC.md / D-023; требует nginx с OpenSSL ≥ 3.5
             ├── /.well-known/acme-challenge/
             ├── /images/*              → /var/www/pairly/images
             ├── /<secret>/api/*        → Go API  127.0.0.1:3020
@@ -84,6 +85,7 @@ Docker network (внутренняя)
 | Файлы | позже; превью через imaging/lib | Этап контента |
 | Тесты | Go `testing` + Playwright на UI | |
 | Деплой | Compose, nginx, certbot, DuckDNS | |
+| TLS PQC | Hybrid `X25519MLKEM768` на nginx | D-023, `docs/PQC.md`; LE cert classical |
 
 ---
 
@@ -128,7 +130,8 @@ docs/
 
 ### 6.2 Канал
 
-- Снаружи: HTTPS, HSTS после стабильного TLS.
+- Снаружи: HTTPS, HSTS после стабильного TLS; hybrid KEX `X25519MLKEM768`
+  на nginx при OpenSSL ≥ 3.5 (D-023, `docs/PQC.md`). LE-сертификат classical.
 - Внутри Docker: API ↔ DB без публикации портов БД.
 - Cookie сессии: `HttpOnly`, `Secure` (prod), `SameSite=Lax`, `Path=/`, без `Domain`;
   имя в production `__Host-mpl_session`.
@@ -145,6 +148,8 @@ docs/
 - `APP_ENCRYPTION_KEY` — 32 байта, только env, не в git.
 - TOTP-секреты и аналоги — AES-256-GCM (nonce уникальный на запись).
 - Бэкапы: `age` перед offsite.
+- NIST PQC **не** заменяет Argon2id / AES-256-GCM / opaque sessions (см. `docs/PQC.md`).
+  Ротация ключа — runbook в ligaBackend `docs/KEY-ROTATION.md`.
 
 ### 6.5 Защита входа
 
