@@ -14,6 +14,7 @@ import {
 } from "@/components/polish/PlayerProfilePolish";
 import { MatchTimeline } from "@/components/polish/MatchTimeline";
 import { DuelGauges } from "@/components/polish/DuelGauges";
+import { CategoryText } from "@/components/ui/Badges";
 
 export async function generateMetadata({
   params,
@@ -69,7 +70,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
               </span>
             ) : null}
             <span>
-              {category?.name ?? player.category} · {category?.note ?? ""}
+              <CategoryText category={player.category} /> · {category?.note ?? ""}
             </span>
           </p>
         </div>
@@ -149,7 +150,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
                 </div>
                 <div className="text-right">
                   <p className="display text-xl tabular-nums">#{categoryRank}</p>
-                  <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">в {category.name}</p>
+                  <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">в <CategoryText category={player.category} /></p>
                 </div>
               </div>
               <div className="mt-6 flex justify-center border-t border-divider pt-6">
@@ -195,7 +196,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
               <Award className="size-6 text-sky" aria-hidden="true" />
               <p className="display mt-4 text-[1.25rem] leading-snug">Хотите сыграть с {player.firstName}?</p>
               <p className="mt-2 text-xs leading-relaxed text-white/60">
-                Запишитесь на ближайший турнир категории {category.name} — соперники определяются жеребьёвкой.
+                Запишитесь на ближайший турнир категории <CategoryText category={player.category} tone="dark" /> — соперники определяются жеребьёвкой.
               </p>
               <Link href="/tournaments" className="btn btn-light mt-5 w-full">
                 Ближайшие турниры

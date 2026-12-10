@@ -26,12 +26,19 @@ export const CLUB = {
 } as const;
 
 export const CATEGORIES: Category[] = [
-  { slug: "masters", name: "Masters", shortName: "M", color: "#071b2b", note: "Высшая категория" },
-  { slug: "challenger", name: "Challenger", shortName: "CH", color: "#1b46f0", note: "Сильные игроки, турнирный опыт" },
-  { slug: "futures", name: "Futures", shortName: "F", color: "#2f5acf", note: "Уверенная игра и стабильный результат" },
-  { slug: "rookies", name: "Rookies", shortName: "R", color: "#4e6e8a", note: "Первый соревновательный опыт" },
-  { slug: "beginners", name: "Beginners", shortName: "B", color: "#6d7c88", note: "Начинающие взрослые игроки" },
-  { slug: "newcomers", name: "Newcomers", shortName: "N", color: "#8a959e", note: "Только знакомятся с турнирами" },
+  { slug: "masters", name: "Masters", shortName: "M", color: "#b02a1f", note: "Высшая категория" },
+  { slug: "challenger", name: "Challenger", shortName: "CH", color: "#b0551b", note: "Сильные игроки, турнирный опыт" },
+  { slug: "futures", name: "Futures", shortName: "F", color: "#7d6e0f", note: "Уверенная игра и стабильный результат" },
+  { slug: "rookies", name: "Rookies", shortName: "R", color: "#25705f", note: "Первый соревновательный опыт" },
+  { slug: "beginners", name: "Beginners", shortName: "B", color: "#2f5f92", note: "Начинающие взрослые игроки" },
+  {
+    slug: "newcomers",
+    name: "Newcomers",
+    shortName: "N",
+    color: "#b7d334",
+    textColor: "#5f700c",
+    note: "Только знакомятся с турнирами",
+  },
 ];
 
 export const CATEGORY_BY_SLUG = Object.fromEntries(

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bell, Check } from "lucide-react";
 import { cn, formatDate, formatDateShort, formatDayMonth } from "@/lib/utils";
-import { CATEGORY_BY_SLUG, REGISTRATION_STATUS_LABEL } from "@/lib/domain";
+import { REGISTRATION_STATUS_LABEL } from "@/lib/domain";
 import type { CategorySlug, RegistrationStatus } from "@/lib/types";
+import { CategoryText } from "@/components/ui/Badges";
 import { cancelRegistration } from "@/lib/api/tournaments";
 import {
   type NotificationPrefs,
@@ -141,8 +142,6 @@ export function ProfileSettingsForm({
   bio: string;
   category: CategorySlug;
 }) {
-  const categoryLabel = CATEGORY_BY_SLUG[category]?.name ?? category;
-
   return (
     <div className="space-y-4">
       <h2 className="text-xl">Профиль</h2>
@@ -179,7 +178,9 @@ export function ProfileSettingsForm({
 
       <label className="block text-sm">
         <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">Категория</span>
-        <input className="field" value={categoryLabel} disabled readOnly />
+        <span className="field flex items-center">
+          <CategoryText category={category} dot />
+        </span>
       </label>
 
       <label className="block text-sm">

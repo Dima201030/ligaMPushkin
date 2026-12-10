@@ -2,11 +2,11 @@ import { ArrowUpRight } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORY_BY_SLUG, TYPE_BY_VALUE } from "@/lib/domain";
+import { TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatMoney, weekday } from "@/lib/utils";
 import { PrefetchLink } from "@/components/motion/PrefetchLink";
 import { BlurImage } from "@/components/motion/BlurImage";
-import { StatusPill } from "@/components/ui/Badges";
+import { StatusPill, CategoryText } from "@/components/ui/Badges";
 
 const MONTHS_GENITIVE = [
   "января",
@@ -37,7 +37,6 @@ export function TournamentCard({
 }) {
   const startsAt = new Date(tournament.startsAt);
   const filled = tournament.participants.filter((item) => item.status !== "cancelled").length;
-  const category = CATEGORY_BY_SLUG[tournament.category];
   const isCompleted = tournament.status === "completed";
   const winners = tournament.winners?.filter((item) => item.place === 1);
   const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
@@ -62,7 +61,7 @@ export function TournamentCard({
               {String(startsAt.getDate()).padStart(2, "0")} {MONTHS_GENITIVE[startsAt.getMonth()]} ·{" "}
               {weekday(startsAt)}
             </span>
-            <span>{tournament.clubName ?? category.name}</span>
+            <span>{tournament.clubName ?? <CategoryText category={tournament.category} />}</span>
           </div>
 
           <h3 className="mt-2.5 text-[1.02rem] font-medium leading-snug transition-opacity group-hover:opacity-60">
@@ -125,7 +124,7 @@ export function TournamentRow({ tournament }: { tournament: Tournament }) {
         </p>
         <p className="mt-0.5 truncate text-[0.6rem] uppercase tracking-[0.12em] text-ink-muted">
           {tournament.clubName ? `${tournament.clubName} · ` : ""}
-          {TYPE_BY_VALUE[tournament.type].label} · {CATEGORY_BY_SLUG[tournament.category].name}
+          {TYPE_BY_VALUE[tournament.type].label} · <CategoryText category={tournament.category} />
           {creatorLabel ? ` · ${creatorLabel}` : ""}
         </p>
       </div>

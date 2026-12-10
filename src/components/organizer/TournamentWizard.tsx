@@ -403,7 +403,9 @@ export function TournamentWizard({
                 <span className="field-label">Категория</span>
                 <select className="field" value={form.category} onChange={(event) => update("category", event.target.value as CategorySlug)}>
                   {CATEGORIES.map((item) => (
-                    <option key={item.slug} value={item.slug}>{item.name}</option>
+                    <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
+                      {item.name}
+                    </option>
                   ))}
                 </select>
               </label>

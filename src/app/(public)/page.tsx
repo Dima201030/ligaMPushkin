@@ -13,9 +13,10 @@ import {
 } from "lucide-react";
 import { getHomeData } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORY_BY_SLUG, TYPE_BY_VALUE } from "@/lib/domain";
+import { TYPE_BY_VALUE } from "@/lib/domain";
 import { formatNumber, formatTime, pluralizePlayers, weekday } from "@/lib/utils";
 import { HeroWordmark } from "@/components/ui/HeroWordmark";
+import { CategoryText } from "@/components/ui/Badges";
 
 const MONTHS_GENITIVE = [
   "января",
@@ -337,7 +338,7 @@ export default async function HomePage() {
                       {tournament.title}
                     </h3>
                     <p className="mt-1.5 text-[0.62rem] uppercase leading-relaxed tracking-[0.12em] text-ink-muted">
-                      {CATEGORY_BY_SLUG[tournament.category].name} ·{" "}
+                      <CategoryText category={tournament.category} /> ·{" "}
                       {TYPE_BY_VALUE[tournament.type].label} · {formatTime(date)} ·{" "}
                       {tournament.venue.name}
                     </p>
@@ -405,7 +406,7 @@ export default async function HomePage() {
                         {player.firstName} {player.lastName}
                       </span>
                       <span className="mt-0.5 block text-[0.58rem] uppercase tracking-[0.12em] text-ink-muted">
-                        {CATEGORY_BY_SLUG[player.category]?.name ?? player.category}
+                        <CategoryText category={player.category} />
                       </span>
                     </span>
                     <span className="display text-[1rem] tabular-nums md:text-[1.15rem]">

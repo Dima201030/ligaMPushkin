@@ -7,6 +7,7 @@ import { CATEGORY_BY_SLUG } from "@/lib/domain";
 import { formatNumber } from "@/lib/utils";
 import { applyManualRating, snapshotRatings } from "@/lib/api/organizer-ratings";
 import { DemoNote, MiniLabel } from "./OrganizerUI";
+import { CategoryText } from "@/components/ui/Badges";
 
 export function RecalculateRating({
   playersCount,
@@ -112,7 +113,11 @@ export function ManualAdjustment({
         <span className="field-label">Игрок</span>
         <select className="field text-xs" value={playerId} onChange={(event) => setPlayerId(event.target.value)}>
           {sorted.map((item) => (
-            <option key={item.id} value={item.id}>
+            <option
+              key={item.id}
+              value={item.id}
+              style={{ color: CATEGORY_BY_SLUG[item.category]?.textColor ?? CATEGORY_BY_SLUG[item.category]?.color }}
+            >
               {item.name} · {CATEGORY_BY_SLUG[item.category]?.shortName ?? item.category}
             </option>
           ))}
@@ -177,7 +182,7 @@ export function RatingLegend({
     <ul className="divide-y divide-line">
       {counts.map((item) => (
         <li key={item.category} className="flex items-center justify-between gap-3 py-2.5 text-[0.72rem]">
-          <span>{CATEGORY_BY_SLUG[item.category]?.name ?? item.category}</span>
+          <CategoryText category={item.category} dot />
           <span className="tabular-nums text-ink-muted">{item.count}</span>
         </li>
       ))}

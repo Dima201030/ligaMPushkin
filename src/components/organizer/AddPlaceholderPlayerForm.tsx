@@ -97,7 +97,11 @@ export function AddPlaceholderPlayerForm() {
               disabled={busy}
             >
               {CATEGORIES.map((category) => (
-                <option key={category.slug} value={category.slug}>
+                <option
+                  key={category.slug}
+                  value={category.slug}
+                  style={{ color: category.textColor ?? category.color }}
+                >
                   {category.name} — {category.note}
                 </option>
               ))}

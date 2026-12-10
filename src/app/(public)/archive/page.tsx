@@ -64,7 +64,9 @@ export default async function ArchivePage({
             <select name="category" defaultValue={params.category ?? ""} className="field">
               <option value="">Все категории</option>
               {CATEGORIES.map((item) => (
-                <option key={item.slug} value={item.slug}>{item.name}</option>
+                <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
+                  {item.name}
+                </option>
               ))}
             </select>
           </label>

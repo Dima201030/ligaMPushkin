@@ -17,6 +17,7 @@ import type { CategorySlug } from "@/lib/types";
 import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/domain";
 import { cn, timeAgo } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
+import { CategoryText } from "@/components/ui/Badges";
 import { DemoNote } from "./OrganizerUI";
 
 interface Draft {
@@ -252,7 +253,7 @@ export function AccountApprovals() {
                         {account.phone && <span className="text-ink-faint">· {account.phone}</span>}
                       </p>
                       <p className="mt-1 text-[0.66rem] text-ink-faint">
-                        Уровень при регистрации: {CATEGORY_BY_SLUG[account.level]?.name ?? account.level}
+                        Уровень при регистрации: <CategoryText category={account.level} />
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-1.5">
@@ -306,7 +307,11 @@ export function AccountApprovals() {
                         }
                       >
                         {CATEGORIES.map((category) => (
-                          <option key={category.slug} value={category.slug}>
+                          <option
+                            key={category.slug}
+                            value={category.slug}
+                            style={{ color: category.textColor ?? category.color }}
+                          >
                             {category.name} — {category.note}
                           </option>
                         ))}
@@ -331,7 +336,11 @@ export function AccountApprovals() {
                         >
                           <option value="">Не объединять</option>
                           {(placeholdersByAccount[account.id] ?? placeholders).map((ph) => (
-                            <option key={ph.id} value={ph.id}>
+                            <option
+                              key={ph.id}
+                              value={ph.id}
+                              style={{ color: CATEGORY_BY_SLUG[ph.level]?.textColor ?? CATEGORY_BY_SLUG[ph.level]?.color }}
+                            >
                               {ph.lastName} {ph.firstName}
                               {scoreNameMatch(account, ph) >= 2 ? " · похожее ФИО" : ""}
                               {` · ${CATEGORY_BY_SLUG[ph.level]?.name ?? ph.level}`}
@@ -377,7 +386,7 @@ export function AccountApprovals() {
                   <p className="mt-0.5 truncate text-[0.65rem] text-ink-muted">
                     {account.email}
                     <span className="mx-1.5 text-ink-faint">·</span>
-                    {CATEGORY_BY_SLUG[account.level]?.name ?? account.level}
+                    <CategoryText category={account.level} />
                     {account.reviewedAt && (
                       <>
                         <span className="mx-1.5 text-ink-faint">·</span>

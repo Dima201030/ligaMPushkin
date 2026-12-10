@@ -100,7 +100,9 @@ export function TournamentsExplorer({
           >
             <option value="all">Все категории</option>
             {CATEGORIES.map((item) => (
-              <option key={item.slug} value={item.slug}>{item.name}</option>
+              <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
+                {item.name}
+              </option>
             ))}
           </select>
           {view === "current" ? (

@@ -8,6 +8,7 @@ import type { CategorySlug, Player, ProfileVerificationStatus } from "@/lib/type
 import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/domain";
 import { cn, formatDateShort, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
+import { CategoryText } from "@/components/ui/Badges";
 import { confirmPlayerVerification, updateOrganizerPlayer } from "@/lib/api/organizer-ratings";
 import { deleteOrganizerPlayer } from "@/lib/api/organizer-players";
 import { validateBirthAge } from "@/lib/club-limits";
@@ -225,7 +226,9 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
         >
           <option value="all">Все категории</option>
           {CATEGORIES.map((item) => (
-            <option key={item.slug} value={item.slug}>{item.name}</option>
+            <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
+              {item.name}
+            </option>
           ))}
         </select>
         <select
@@ -306,7 +309,9 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
                           onChange={(event) => changeCategory(player, event.target.value as CategorySlug)}
                         >
                           {CATEGORIES.map((item) => (
-                            <option key={item.slug} value={item.slug}>{item.name}</option>
+                            <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
+                              {item.name}
+                            </option>
                           ))}
                         </select>
                       </label>
@@ -437,10 +442,13 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
           const count = sourcePlayers.filter((player) => (categories[player.id] ?? player.category) === item.slug).length;
           if (!count) return null;
           return (
-            <span key={item.slug} className="inline-flex items-baseline gap-1.5 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
-              <span className="size-1.5 self-center" style={{ backgroundColor: item.color }} aria-hidden="true" />
-              {item.name}
-              <span className="tabular-nums text-ink">{count}</span>
+            <span key={item.slug} className="inline-flex items-baseline gap-1.5">
+              <CategoryText
+                category={item.slug}
+                dot
+                className="text-[0.62rem] uppercase tracking-[0.12em]"
+              />
+              <span className="text-[0.62rem] tabular-nums text-ink">{count}</span>
             </span>
           );
         })}

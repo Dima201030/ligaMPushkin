@@ -6,7 +6,7 @@ import { CATEGORIES, CATEGORY_BY_SLUG, RATING_RULES } from "@/lib/domain";
 import type { CategorySlug } from "@/lib/types";
 import { cn, formatNumber } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/Section";
-import { CategoryBadge } from "@/components/ui/Badges";
+import { CategoryBadge, CategoryText } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
 
 export const metadata: Metadata = {
@@ -64,12 +64,24 @@ export default async function RatingPage({
               key={item.slug}
               href={`/rating?category=${item.slug}`}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] transition-colors",
-                category === item.slug
-                  ? "border-ink bg-ink text-canvas"
-                  : "border-line text-ink-muted hover:border-ink hover:text-ink",
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] transition-colors",
+                category !== item.slug && "border-line text-ink-muted hover:border-ink hover:text-ink",
               )}
+              style={
+                category === item.slug
+                  ? {
+                      borderColor: item.color,
+                      backgroundColor: `${item.color}1f`,
+                      color: item.textColor ?? item.color,
+                    }
+                  : undefined
+              }
             >
+              <span
+                className="size-1.5 rounded-full"
+                style={{ backgroundColor: item.color }}
+                aria-hidden="true"
+              />
               {item.name}
             </Link>
           ))}
@@ -100,8 +112,8 @@ export default async function RatingPage({
                 />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{row.player.firstName} {row.player.lastName}</p>
-                  <p className="mt-1 text-[0.58rem] uppercase tracking-[0.12em] text-ink-muted">
-                    {CATEGORY_BY_SLUG[row.category].name}
+                  <p className="mt-1 truncate text-[0.58rem] uppercase tracking-[0.12em] text-ink-muted">
+                    <CategoryText category={row.category} />
                   </p>
                 </div>
               </div>
@@ -119,7 +131,9 @@ export default async function RatingPage({
 
         <div className="mt-10 border-y border-line">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-4">
-            <h2 className="text-lg">{category ? CATEGORY_BY_SLUG[category].name : "Все категории"}</h2>
+            <h2 className="text-lg">
+              {category ? <CategoryText category={category} /> : "Все категории"}
+            </h2>
             <span className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">{page.rows.length} игроков</span>
           </div>
           <div className="overflow-x-auto">

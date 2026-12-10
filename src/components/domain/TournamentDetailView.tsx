@@ -14,7 +14,7 @@ import { tournamentPath } from "@/lib/club/tenant";
 import { CATEGORY_BY_SLUG, FORMAT_LABEL, STATUS_BY_VALUE, SURFACE_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatDateTime, formatMoney } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
-import { CategoryBadge } from "@/components/ui/Badges";
+import { CategoryBadge, CategoryText } from "@/components/ui/Badges";
 import { TournamentMatchBoard } from "@/components/domain/TournamentMatchBoard";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
@@ -67,7 +67,7 @@ export async function TournamentDetailView({
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="badge border-white/35 text-white/85">{TYPE_BY_VALUE[tournament.type].label}</span>
-            <span className="badge border-white/35 text-white/85">{CATEGORY_BY_SLUG[tournament.category].name}</span>
+            <CategoryBadge category={tournament.category} tone="dark" />
             <span className="badge border-white/35 text-white/85">{SURFACE_LABEL[tournament.surface]}</span>
             <span className="badge border-white/60 text-white">
               <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
@@ -131,7 +131,7 @@ export async function TournamentDetailView({
               <div className="mt-6 grid gap-4 border-t border-divider pt-5 sm:grid-cols-2">
                 <div>
                   <p className="stat-label">Категория</p>
-                  <p className="mt-1.5 text-sm font-semibold">{CATEGORY_BY_SLUG[tournament.category].name}</p>
+                  <p className="mt-1.5 text-sm font-semibold"><CategoryText category={tournament.category} /></p>
                   <p className="mt-1 text-xs text-ink-muted">{CATEGORY_BY_SLUG[tournament.category].note}</p>
                 </div>
                 <div>

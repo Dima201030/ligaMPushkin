@@ -105,7 +105,7 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
           >
             <option value="all">Все категории</option>
             {CATEGORIES.map((item) => (
-              <option key={item.slug} value={item.slug}>
+              <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
                 {item.name}
               </option>
             ))}

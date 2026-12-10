@@ -437,7 +437,9 @@ export function RegisterForm() {
             name="level"
           >
             {CATEGORIES.map((item) => (
-              <option key={item.slug} value={item.slug}>{item.name} — {item.note}</option>
+              <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
+                {item.name} — {item.note}
+              </option>
             ))}
           </select>
         </label>

@@ -94,13 +94,26 @@ export function PlayersExplorer({ rows }: { rows: { player: Player; rank: number
               key={item.slug}
               type="button"
               onClick={() => setCategory(item.slug)}
+              aria-pressed={category === item.slug}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] transition-colors",
-                category === item.slug
-                  ? "border-ink bg-ink text-canvas"
-                  : "border-line text-ink-muted hover:border-ink hover:text-ink",
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] transition-colors",
+                category !== item.slug && "border-line text-ink-muted hover:border-ink hover:text-ink",
               )}
+              style={
+                category === item.slug
+                  ? {
+                      borderColor: item.color,
+                      backgroundColor: `${item.color}1f`,
+                      color: item.textColor ?? item.color,
+                    }
+                  : undefined
+              }
             >
+              <span
+                className="size-1.5 rounded-full"
+                style={{ backgroundColor: item.color }}
+                aria-hidden="true"
+              />
               {item.name}
             </button>
           ))}

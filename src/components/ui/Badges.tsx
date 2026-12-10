@@ -12,23 +12,63 @@ export function CategoryBadge({
   category,
   className,
   withName = true,
+  tone = "light",
 }: {
   category: CategorySlug;
   className?: string;
   withName?: boolean;
+  /** Dark surfaces need a lighter accent to stay readable. */
+  tone?: "light" | "dark";
 }) {
   const item = CATEGORY_BY_SLUG[category];
+  const accent =
+    tone === "dark" ? `color-mix(in srgb, ${item.color} 45%, white)` : item.textColor ?? item.color;
   return (
     <span
       className={cn("badge border", className)}
       style={{
-        color: item.color,
-        backgroundColor: `${item.color}14`,
-        borderColor: `${item.color}40`,
+        color: accent,
+        backgroundColor: tone === "dark" ? `${item.color}26` : `${item.color}14`,
+        borderColor: tone === "dark" ? `color-mix(in srgb, ${item.color} 55%, white)` : `${item.color}40`,
       }}
     >
       <span className="size-1.5 rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true" />
       {withName ? item.name : item.shortName}
+    </span>
+  );
+}
+
+/**
+ * Inline category mention. Unlike the badge it inherits the surrounding text
+ * size and casing, so it can replace plain names inside sentences.
+ */
+export function CategoryText({
+  category,
+  className,
+  short = false,
+  dot = false,
+  tone = "light",
+}: {
+  category: CategorySlug | string;
+  className?: string;
+  short?: boolean;
+  dot?: boolean;
+  tone?: "light" | "dark";
+}) {
+  const item = CATEGORY_BY_SLUG[category as CategorySlug];
+  if (!item) return <span className={className}>{category}</span>;
+  const color =
+    tone === "dark" ? `color-mix(in srgb, ${item.color} 45%, white)` : item.textColor ?? item.color;
+  return (
+    <span className={cn("inline-flex items-baseline gap-1.5", className)} style={{ color }}>
+      {dot && (
+        <span
+          className="size-1.5 shrink-0 self-center rounded-full"
+          style={{ backgroundColor: item.color }}
+          aria-hidden="true"
+        />
+      )}
+      {short ? item.shortName : item.name}
     </span>
   );
 }
