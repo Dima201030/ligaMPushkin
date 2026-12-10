@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pairly · Очки рейтинга: 4 группы по 3 и плей-офф</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #eaece5;
+    --surface: #ffffff;
+    --ink: #23250f;
+    --ink-soft: #4c4e38;
+    --ink-muted: #7a7c66;
+    --ink-faint: #9c9e88;
+    --line: rgba(35, 37, 15, 0.16);
+    --line-strong: rgba(35, 37, 15, 0.34);
+    --divider: rgba(35, 37, 15, 0.1);
+    --positive: #3d6b3a;
+    --positive-soft: #e4ebd8;
+    --warning: #7d5a10;
+    --warning-soft: #efe6cf;
+    --negative: #a23a22;
+    --accent-soft: #e3e6d3;
+    --lime: #d7e354;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .display {
+    font-family: "Prata", "Times New Roman", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  header.top {
+    display: grid;
+    gap: 20px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 58px);
+    line-height: 1.04;
+  }
+
+  .lede {
+    max-width: 760px;
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .meta strong { color: var(--ink); font-weight: 600; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-top: 8px;
+  }
+
+  .fact {
+    padding: 20px 20px 18px 0;
+    border-right: 1px solid var(--divider);
+  }
+
+  .fact:last-child { border-right: 0; }
+
+  .fact b {
+    display: block;
+    font-family: "Prata", Georgia, serif;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .fact span {
+    display: block;
+    margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  section { padding-top: 48px; }
+
+  h2 {
+    margin: 0 0 6px;
+    font-family: "Prata", Georgia, serif;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .section-note {
+    margin: 0 0 22px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    max-width: 780px;
+  }
+
+  h3 {
+    margin: 28px 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  p { margin: 0 0 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  .sheet {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 24px;
+  }
+
+  .formula {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    padding: 20px 24px;
+    font-size: 18px;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+
+  .formula code {
+    font-family: "Manrope", sans-serif;
+    font-weight: 700;
+  }
+
+  .formula .dim { color: var(--ink-muted); font-weight: 400; }
+
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .example {
+    background: var(--surface);
+    padding: 18px 20px;
+  }
+
+  .example dt {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .example dd {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .example dd b {
+    color: var(--ink);
+    font-family: "Prata", Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+
+  table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    caption-side: top;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--divider);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  td.num, th.num { text-align: right; white-space: nowrap; }
+
+  tr.highlight td { background: var(--positive-soft); }
+  tr.muted td { color: var(--ink-muted); }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border: 1px solid var(--line-strong);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .tag.gold { border-color: var(--warning); color: var(--warning); background: var(--warning-soft); }
+  .tag.green { border-color: var(--positive); color: var(--positive); background: var(--positive-soft); }
+  .tag.gray { border-color: var(--line-strong); color: var(--ink-muted); }
+
+  .callout {
+    border-left: 3px solid var(--ink);
+    background: var(--surface);
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .callout b { color: var(--ink); }
+
+  .callout.warn { border-left-color: var(--warning); background: var(--warning-soft); }
+
+  .bracket {
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) minmax(190px, 1fr) minmax(190px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .round {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .round-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .match {
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .match div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .match div:last-child { border-bottom: 0; }
+
+  .match .win { font-weight: 700; }
+  .match .out { color: var(--ink-faint); }
+
+  .match.bronze { border-style: dashed; }
+
+  .round.final { align-self: center; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 20px;
+  }
+
+  .card h3 { margin-top: 0; }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .list li {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--divider);
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .list li:last-child { border-bottom: 0; }
+
+  .list b { color: var(--ink); }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: grid;
+    gap: 6px;
+  }
+
+  .ball {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.18);
+    vertical-align: 1px;
+    margin-right: 8px;
+  }
+
+  @media (max-width: 760px) {
+    .page { padding: 32px 18px 72px; }
+    .bracket { grid-template-columns: 1fr; }
+    .fact { border-right: 0; border-bottom: 1px solid var(--divider); }
+    .fact:last-child { border-bottom: 0; }
+    .sheet, .formula { padding: 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { max-width: none; padding: 0; }
+    section { break-inside: avoid-page; }
+    .table-wrap { overflow: visible; }
+    table { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <p class="eyebrow">Pairly · рейтинг · сезон 2026</p>
+    <h1 class="display">Очки за турнир:<br />4 группы по 3, плей-офф на 8</h1>
+    <p class="lede">
+      Точный расчёт по действующей конфигурации рейтинга. Пример: одиночный турнир
+      категории Futures, 12 подтверждённых участников, четыре группы по три игрока,
+      из каждой группы выходят двое, дальше четвертьфинал, полуфинал и финал.
+    </p>
+    <div class="meta">
+      <span>Конфигурация: <strong>rating_configs, сезон 2026, версия 1</strong></span>
+      <span>Дата: <strong>10.12.2026</strong></span>
+      <span>Формат: <strong>groups_playoff</strong></span>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>12</b><span>участников</span></div>
+      <div class="fact"><b>4 × 3</b><span>группы</span></div>
+      <div class="fact"><b>8</b><span>в плей-офф</span></div>
+      <div class="fact"><b>3</b><span>победы до титула</span></div>
+      <div class="fact"><b>f(12) = 0,866</b><span>коэффициент размера</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Два разных числа</h2>
+    <p class="section-note">Их легко перепутать, поэтому сначала граница между ними.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Очки (points)</h3>
+        <p>Спортивный результат за сезон. Начисляются один раз по итогам турнира — за число побед в плей-офф. Именно они складываются в таблицу и определяют позицию.</p>
+      </div>
+      <div class="card">
+        <h3>Рейтинг Elo</h3>
+        <p>Сила игрока «здесь и сейчас». Меняется после каждого матча, включая групповой. Используется для посева и баланса матчей, но не заменяет очки.</p>
+      </div>
+    </div>
+    <div class="callout warn">
+      <b>Главное для формата «группы + плей-офф»:</b> победы в группе не дают очков.
+      Группа определяет, кто выходит в плей-офф, но в зачёт идут только победы
+      в матчах стадии <span class="mono">playoff</span>. Elo при этом начисляется
+      и за групповые матчи.
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Формула очков за турнир</h2>
+    <p class="section-note">Одна формула на любой размер сетки. Округление — до целого на результате игрока, затем результаты суммируются в сезонном зачёте.</p>
+
+    <div class="formula">
+      <span class="dim">Очки =</span> <code>База(победы) × f(участники) × K(категория) × K(тип)</code>
+    </div>
+
+    <h3>2.1. База за число побед в плей-офф</h3>
+    <div class="table-wrap" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr><th>Побед в плей-офф</th><th>База</th><th>Результат в сетке на 8</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td class="num">30</td><td>проигрыш в 1/4 финала или невыход из группы</td></tr>
+          <tr><td>1</td><td class="num">75</td><td>полуфинал</td></tr>
+          <tr><td>2</td><td class="num">135</td><td>финал</td></tr>
+          <tr><td>3</td><td class="num">210</td><td>победитель</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.2. Коэффициент размера</h3>
+    <p>Считается по числу подтверждённых участников турнира, а не по размеру сетки и не по числу сыгранных матчей. В n входят заявки в статусе confirmed на момент расчёта; отменённые заявки не входят.</p>
+    <div class="formula" style="font-size:15px;margin-bottom:14px">
+      <code>f(n) = clamp(√(n / 16), 0,6; 1,6)</code>
+      <span class="dim">&nbsp;&nbsp;→&nbsp;&nbsp; f(12) = √(12/16) = 0,8660</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Участников</th><th class="num">4</th><th class="num">8</th><th class="num">12</th><th class="num">16</th><th class="num">24</th><th class="num">32</th></tr></thead>
+        <tbody>
+          <tr><td>f(n)</td><td class="num">0,600</td><td class="num">0,707</td><td class="num"><b>0,866</b></td><td class="num">1,000</td><td class="num">1,225</td><td class="num">1,414</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.3. Коэффициенты категории и типа</h3>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="table-wrap">
+        <table>
+          <caption>Категория турнира</caption>
+          <thead><tr><th>Категория</th><th class="num">K</th></tr></thead>
+          <tbody>
+            <tr><td>Newcomers</td><td class="num">0,4</td></tr>
+            <tr><td>Beginners</td><td class="num">0,6</td></tr>
+            <tr><td>Rookies</td><td class="num">0,8</td></tr>
+            <tr><td>Futures</td><td class="num"><b>1,0</b></td></tr>
+            <tr><td>Challenger</td><td class="num">1,3</td></tr>
+            <tr><td>Masters</td><td class="num">1,6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Тип турнира</caption>
+          <thead><tr><th>Тип</th><th class="num">K</th></tr></thead>
+          <tbody>
+            <tr><td>Одиночный</td><td class="num"><b>1,0</b></td></tr>
+            <tr><td>Парный</td><td class="num">0,8</td></tr>
+            <tr><td>Микст</td><td class="num">0,8</td></tr>
+            <tr><td>Кубок</td><td class="num">1,4</td></tr>
+            <tr><td>Итоговый турнир сезона</td><td class="num">1,5</td></tr>
+            <tr><td>Командный</td><td class="num">0,9</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>2.4. Расчёт для примера</h3>
+    <div class="formula" style="font-size:15px">
+      <span class="dim">Futures, одиночный, 12 участников:</span><br />
+      <code>Очки = База × 0,866 × 1,0 × 1,0 = База × 0,866</code>
+    </div>
+    <div class="examples" style="margin-top:14px">
+      <dl class="example"><dt>0 побед</dt><dd>30 × 0,866 = 25,98 → <b>26</b></dd></dl>
+      <dl class="example"><dt>1 победа</dt><dd>75 × 0,866 = 64,95 → <b>65</b></dd></dl>
+      <dl class="example"><dt>2 победы</dt><dd>135 × 0,866 = 116,91 → <b>117</b></dd></dl>
+      <dl class="example"><dt>3 победы</dt><dd>210 × 0,866 = 181,87 → <b>182</b></dd></dl>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Сетка примера</h2>
+    <p class="section-note">Группы A–D по три игрока. Из каждой выходят два: победитель группы и второе место. Восемь участников играют четвертьфиналы, полуфиналы и финал. Бронзовый матч опционален.</p>
+
+    <div class="grid-2" style="margin-bottom:22px">
+      <div class="table-wrap">
+        <table>
+          <caption>Пример группы A: два матча у каждого, три матча в группе</caption>
+          <thead><tr><th>Игрок</th><th class="num">Победы</th><th class="num">Поражения</th><th>Выход</th></tr></thead>
+          <tbody>
+            <tr class="highlight"><td>A1</td><td class="num">2</td><td class="num">0</td><td><span class="tag green">1-е место</span></td></tr>
+            <tr><td>A2</td><td class="num">1</td><td class="num">1</td><td><span class="tag green">2-е место</span></td></tr>
+            <tr class="muted"><td>A3</td><td class="num">0</td><td class="num">2</td><td><span class="tag gray">выбыл</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Сколько матчей в турнире</h3>
+        <ul class="list">
+          <li><b>Группы:</b> 4 группы × 3 матча = 12 матчей</li>
+          <li><b>Плей-офф:</b> 4 четвертьфинала + 2 полуфинала + финал = 7 матчей</li>
+          <li><b>С бронзой:</b> +1 матч, итого 20</li>
+          <li><b>Без бронзы:</b> итого 19 матчей</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bracket">
+      <div class="round">
+        <div class="round-label">1/4 финала</div>
+        <div class="match">
+          <div><span class="win">A1</span></div>
+          <div><span class="out">B2</span></div>
+        </div>
+        <div class="match">
+          <div><span class="win">C1</span></div>
+          <div><span class="out">D2</span></div>
+        </div>
+        <div class="match">
+          <div><span class="win">B1</span></div>
+          <div><span class="out">A2</span></div>
+        </div>
+        <div class="match">
+          <div><span class="win">D1</span></div>
+          <div><span class="out">C2</span></div>
+        </div>
+      </div>
+
+      <div class="round">
+        <div class="round-label">1/2 финала</div>
+        <div class="match">
+          <div><span class="win">A1</span></div>
+          <div><span class="out">C1</span></div>
+        </div>
+        <div class="match">
+          <div><span class="win">B1</span></div>
+          <div><span class="out">D1</span></div>
+        </div>
+        <div class="match bronze">
+          <div><span class="out">C1</span></div>
+          <div><span class="out">D1</span></div>
+          <div><span style="color:var(--ink-muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase">за 3-е место, очков не даёт</span></div>
+        </div>
+      </div>
+
+      <div class="round final">
+        <div class="round-label">Финал</div>
+        <div class="match">
+          <div><span class="win">A1</span></div>
+          <div><span class="out">B1</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Сколько получает каждый</h2>
+    <p class="section-note">Futures, одиночный, 12 участников. В колонке «Расчёт» видно, откуда взялось число.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Результат</th>
+            <th>Путь в плей-офф</th>
+            <th class="num">Побед</th>
+            <th>Расчёт</th>
+            <th class="num">Очки</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td><span class="tag gold">Победитель</span></td>
+            <td>1/4 + 1/2 + финал</td>
+            <td class="num">3</td>
+            <td class="mono">210 × 0,866</td>
+            <td class="num"><b>182</b></td>
+          </tr>
+          <tr>
+            <td><span class="tag green">Финалист</span></td>
+            <td>1/4 + 1/2, поражение в финале</td>
+            <td class="num">2</td>
+            <td class="mono">135 × 0,866</td>
+            <td class="num"><b>117</b></td>
+          </tr>
+          <tr>
+            <td>Полуфиналист</td>
+            <td>победа в 1/4, поражение в 1/2</td>
+            <td class="num">1</td>
+            <td class="mono">75 × 0,866</td>
+            <td class="num"><b>65</b></td>
+          </tr>
+          <tr>
+            <td>Проиграл в 1/4</td>
+            <td>выход из группы, поражение в 1/4</td>
+            <td class="num">0</td>
+            <td class="mono">30 × 0,866</td>
+            <td class="num"><b>26</b></td>
+          </tr>
+          <tr>
+            <td>Не вышел из группы</td>
+            <td>3–4-е место в группе</td>
+            <td class="num">0</td>
+            <td class="mono">30 × 0,866</td>
+            <td class="num"><b>26</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <b>Важное следствие:</b> проиграть в четвертьфинале и не выйти из группы — это
+      одинаковые 26 очков. Формула платит за победы, а не за факт выхода.
+      Разница между этими игроками останется только в Elo.
+    </div>
+
+    <h3>Все 12 участников примера</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Игрок</th><th>Группа</th><th>Плей-офф</th><th class="num">Побед</th><th class="num">Очки за турнир</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>A1</td><td>A, 1-е</td><td>победитель</td><td class="num">3</td><td class="num"><b>182</b></td></tr>
+          <tr><td>B1</td><td>B, 1-е</td><td>финалист</td><td class="num">2</td><td class="num"><b>117</b></td></tr>
+          <tr><td>C1</td><td>C, 1-е</td><td>полуфинал</td><td class="num">1</td><td class="num"><b>65</b></td></tr>
+          <tr><td>D1</td><td>D, 1-е</td><td>полуфинал</td><td class="num">1</td><td class="num"><b>65</b></td></tr>
+          <tr><td>A2</td><td>A, 2-е</td><td>1/4 финала</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr><td>B2</td><td>B, 2-е</td><td>1/4 финала</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr><td>C2</td><td>C, 2-е</td><td>1/4 финала</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr><td>D2</td><td>D, 2-е</td><td>1/4 финала</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr class="muted"><td>A3</td><td>A, 3-е</td><td>—</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr class="muted"><td>B3</td><td>B, 3-е</td><td>—</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr class="muted"><td>C3</td><td>C, 3-е</td><td>—</td><td class="num">0</td><td class="num">26</td></tr>
+          <tr class="muted"><td>D3</td><td>D, 3-е</td><td>—</td><td class="num">0</td><td class="num">26</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <b>Бронзовый матч:</b> стадия <span class="mono">third_place</span> не входит
+      в список зачётных стадий. Победитель бронзы и проигравший остаются при своих
+      65 очках; меняется только Elo и место на подиуме.
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Та же сетка в других категориях и типах</h2>
+    <p class="section-note">12 участников, одиночный турнир для таблицы категорий. Показаны очки за итоговый результат.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Категория</th>
+            <th class="num">0 побед</th>
+            <th class="num">1 победа</th>
+            <th class="num">2 победы</th>
+            <th class="num">3 победы</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Newcomers · 0,4</td><td class="num">10</td><td class="num">26</td><td class="num">47</td><td class="num">73</td></tr>
+          <tr><td>Beginners · 0,6</td><td class="num">16</td><td class="num">39</td><td class="num">70</td><td class="num">109</td></tr>
+          <tr><td>Rookies · 0,8</td><td class="num">21</td><td class="num">52</td><td class="num">94</td><td class="num">145</td></tr>
+          <tr class="highlight"><td>Futures · 1,0</td><td class="num">26</td><td class="num">65</td><td class="num">117</td><td class="num">182</td></tr>
+          <tr><td>Challenger · 1,3</td><td class="num">34</td><td class="num">84</td><td class="num">152</td><td class="num">236</td></tr>
+          <tr><td>Masters · 1,6</td><td class="num">42</td><td class="num">104</td><td class="num">187</td><td class="num">291</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Тип турнира: Futures, 12 участников</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Тип</th>
+            <th class="num">0 побед</th>
+            <th class="num">1 победа</th>
+            <th class="num">2 победы</th>
+            <th class="num">3 победы</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>Одиночный · 1,0</td><td class="num">26</td><td class="num">65</td><td class="num">117</td><td class="num">182</td></tr>
+          <tr><td>Парный · 0,8</td><td class="num">21</td><td class="num">52</td><td class="num">94</td><td class="num">145</td></tr>
+          <tr><td>Микст · 0,8</td><td class="num">21</td><td class="num">52</td><td class="num">94</td><td class="num">145</td></tr>
+          <tr><td>Кубок · 1,4</td><td class="num">36</td><td class="num">91</td><td class="num">164</td><td class="num">255</td></tr>
+          <tr><td>Итоговый турнир сезона · 1,5</td><td class="num">39</td><td class="num">97</td><td class="num">175</td><td class="num">273</td></tr>
+          <tr><td>Командный · 0,9</td><td class="num">23</td><td class="num">58</td><td class="num">105</td><td class="num">164</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <b>Округление делается один раз</b> — после умножения базы на все коэффициенты.
+      Нельзя взять уже округлённые 182 очка одиночного турнира и умножить на 0,8:
+      для парного правильный расчёт 210 × 0,866 × 0,8 = 145,49 → 145, а не 146.
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Что очков не даёт</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Не входит в зачёт</h3>
+        <ul class="list">
+          <li><b>Победы в группе.</b> Стадия <span class="mono">group</span> исключена из подсчёта.</li>
+          <li><b>Бронзовый матч.</b> Стадия <span class="mono">third_place</span> исключена.</li>
+          <li><b>Bye.</b> Пропуск без матча не считается победой и не меняет Elo.</li>
+          <li><b>Утешительная сетка.</b> Победы в <span class="mono">lower</span> / <span class="mono">consolation</span> считаются отдельно и с коэффициентом 0,5.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Особые случаи</h3>
+        <ul class="list">
+          <li><b>Только технические победы.</b> Если все зачётные победы — неявки соперников, очки умножаются на 0,5; Elo за неявку не начисляется.</li>
+          <li><b>Дисквалификация.</b> 0 очков за турнир.</li>
+          <li><b>Снятие по ходу матча.</b> Полные очки за результат, Elo с коэффициентом K × 0,5.</li>
+          <li><b>Неполная сетка.</b> Считаются только реально сыгранные зачётные матчи.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Elo: что происходит за каждый матч</h2>
+    <p class="section-note">Elo — отдельный механизм. В отличие от очков, он реагирует на каждый матч, включая групповой и бронзовый.</p>
+
+    <div class="formula" style="font-size:15px">
+      <code>E = 1 / (1 + 10^((R<sub>соперника</sub> − R<sub>игрока</sub>) / 400))</code><br />
+      <code>Δ = K × (S − E)</code>
+      <span class="dim">&nbsp;&nbsp;S = 1 за победу, 0 за поражение</span>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px">
+      <div class="table-wrap">
+        <table>
+          <caption>Коэффициент K</caption>
+          <thead><tr><th>Опыт</th><th class="num">Одиночный</th><th class="num">Парный</th></tr></thead>
+          <tbody>
+            <tr><td>Первые 10 матчей</td><td class="num">32</td><td class="num">16</td></tr>
+            <tr><td>10–29 матчей</td><td class="num">24</td><td class="num">12</td></tr>
+            <tr><td>30+ матчей</td><td class="num">16</td><td class="num">8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Простой пример</h3>
+        <p>Два игрока начинают с рейтинга 1200 и играют первый матч. Ожидаемый результат для каждого — 0,5. K = 32.</p>
+        <p class="mono" style="margin-top:12px">Δ = 32 × (1 − 0,5) = +16<br />Δ = 32 × (0 − 0,5) = −16</p>
+        <p style="margin-top:12px">Победитель: 1216. Проигравший: 1184. Минимальный рейтинг — 800.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>В примере с четырьмя группами</b> каждый игрок проводит два групповых матча,
+      и оба меняют Elo. Затем Elo меняется в четвертьфинале, полуфинале, финале
+      и бронзовом матче. Очки за турнир при этом начисляются один раз и только
+      за победы в плей-офф.
+    </div>
+
+    <p style="margin-top:12px;font-size:13px;color:var(--ink-muted)">
+      В парном разряде рейтинг команды — среднее рейтингов партнёров, каждый игрок
+      получает одинаковое изменение. K для парного — 16 / 12 / 8.
+    </p>
+  </section>
+
+  <section>
+    <h2>8. Как результат попадает в таблицу</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Сезонный зачёт</h3>
+        <ul class="list">
+          <li><b>Окно:</b> 52 недели от даты пересчёта.</li>
+          <li><b>Одиночные:</b> лучшие 10 результатов.</li>
+          <li><b>Парные и микст:</b> лучшие 5 результатов.</li>
+          <li><b>Один турнир</b> — один результат, даже если матчей было много.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Порядок в таблице</h3>
+        <ul class="list">
+          <li><b>1.</b> Очки по убыванию.</li>
+          <li><b>2.</b> Титулы за 52 недели.</li>
+          <li><b>3.</b> Победы за 52 недели.</li>
+          <li><b>4.</b> Рейтинг Elo.</li>
+          <li><b>5.</b> Фамилия по алфавиту.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:20px">
+      <b>Пример итога для победителя:</b> 182 очка за этот турнир — это ещё не итог
+      в таблице. В сезонный зачёт войдут десять лучших одиночных результатов
+      за 52 недели; 182 просто станут одним из слагаемых.
+    </div>
+  </section>
+
+  <section>
+    <h2>9. Коротко</h2>
+    <div class="sheet">
+      <ul class="list">
+        <li><span class="ball"></span><b>Групповые победы не считаются.</b> Они нужны только для выхода в плей-офф.</li>
+        <li><b>Очки считаются по победам в плей-офф:</b> 0 → 30, 1 → 75, 2 → 135, 3 → 210 (база).</li>
+        <li><b>Для 12 участников коэффициент 0,866.</b> Futures, одиночный: 26 / 65 / 117 / 182 очка.</li>
+        <li><b>Проигрыш в 1/4 = невыход из группы</b> по очкам: 26 и 26. Разница — в Elo.</li>
+        <li><b>Бронза очков не добавляет.</b> Меняет только Elo и подиум.</li>
+        <li><b>Elo идёт за каждый матч</b>, включая групповой. Старт 1200, минимум 800.</li>
+        <li><b>В сезон идут лучшие 10 одиночных и 5 парных</b> результатов за 52 недели.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div>Источники: <span class="mono">docs/RATING.md</span>, <span class="mono">internal/rating/formula.go</span>, <span class="mono">internal/rating/service.go</span>, <span class="mono">sql/queries/ratings.sql</span>, <span class="mono">migrations/00005_ratings.sql</span>.</div>
+    <div>Конфигурация: сезон 2026, версия 1 — сверена с рабочей БД 10.12.2026. Если клуб выпустит новую версию коэффициентов, расчёт изменится только для будущих турниров; уже начисленные очки не переписываются.</div>
+  </footer>
+
+</div>
+</body>
+</html>
