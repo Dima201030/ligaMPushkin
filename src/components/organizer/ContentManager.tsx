@@ -12,11 +12,13 @@ import {
   GraduationCap,
   MapPin,
   Newspaper,
+  Pencil,
   Plus,
   Tent,
   Trophy,
   Users,
 } from "lucide-react";
+import type { NewsImage } from "@/lib/types";
 import { cn, formatDateShort, timeAgo } from "@/lib/utils";
 import {
   createEvent,
@@ -26,11 +28,15 @@ import {
 } from "@/lib/api/organizer-content";
 import { CONTENT_LIMITS, validateEventFields, validateNewsFields } from "@/lib/tournament-limits";
 import { DemoNote } from "./OrganizerUI";
+import { PublicationEditor } from "./PublicationEditor";
 
 interface NewsRow {
   id: string;
   slug: string;
   title: string;
+  excerpt: string;
+  body: string[];
+  images: NewsImage[];
   tag: string;
   author: string;
   publishedAt: string;
@@ -64,6 +70,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [editing, setEditing] = useState<NewsRow | null>(null);
 
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
@@ -209,14 +216,38 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
         <button
           type="button"
           className="btn btn-primary btn-sm ml-auto"
-          onClick={() => setComposerOpen((value) => !value)}
+          onClick={() => {
+            setEditing(null);
+            setComposerOpen((value) => !value);
+          }}
         >
           <Plus className="size-3.5" aria-hidden="true" />
           {tab === "news" ? "Новая публикация" : "Новое событие"}
         </button>
       </div>
 
-      {composerOpen && (
+      {editing ? (
+        <PublicationEditor
+          post={{
+            id: editing.id,
+            slug: editing.slug,
+            title: editing.title,
+            excerpt: editing.excerpt,
+            body: editing.body,
+            tag: editing.tag,
+            author: editing.author,
+            status: editing.status ?? "published",
+            coverUrl: editing.coverUrl,
+            images: editing.images,
+          }}
+          onClose={() => setEditing(null)}
+          onSaved={(message) => {
+            setEditing(null);
+            setNotice(message);
+            router.refresh();
+          }}
+        />
+      ) : composerOpen && (
         <form onSubmit={submitComposer} className="space-y-3 border-y border-line py-4">
           <label className="block">
             <span className="field-label">Заголовок</span>
@@ -335,6 +366,17 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        className="grid size-8 place-items-center border border-line text-ink-muted transition-colors hover:border-ink hover:text-ink"
+                        onClick={() => {
+                          setEditing(post);
+                          setComposerOpen(false);
+                        }}
+                        title="Редактировать публикацию"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </button>
                       <button
                         type="button"
                         className="grid size-8 place-items-center border border-line text-ink-muted transition-colors hover:border-ink hover:text-ink"

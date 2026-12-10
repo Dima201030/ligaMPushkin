@@ -22,6 +22,7 @@ import {
   RatingHistoryTable,
 } from "@/components/domain/CabinetPanels";
 import { DeleteAccountPanel } from "@/components/domain/DeleteAccountPanel";
+import { ResetTipsButton, Tip } from "@/components/tips/TipKit";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/lib/api/auth";
 import { PageHeader } from "@/components/ui/Section";
 
@@ -195,6 +196,10 @@ export default async function CabinetPage() {
             </div>
             <Link href="/tournaments" className="link-arrow text-xs">К турнирам</Link>
           </div>
+          <Tip id="cabinet-registrations" title="Статусы заявок" className="mb-4">
+            «Ожидает» — организатор ещё проверяет заявку, «Подтверждена» — место
+            закреплено. Отменить запись можно до старта турнира, место вернётся в список.
+          </Tip>
           {cabinetRegs.length === 0 ? (
             <p className="border-y border-line py-10 text-sm text-ink-muted">Заявок пока нет.</p>
           ) : (
@@ -263,6 +268,13 @@ export default async function CabinetPage() {
           />
           <NotificationSettings initial={session.notifications ?? DEFAULT_NOTIFICATION_PREFS} />
         </section>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <p className="text-xs text-ink-muted">
+            Подсказки интерфейса сохраняются в этом браузере и больше не повторяются.
+          </p>
+          <ResetTipsButton />
+        </div>
 
         <section className="mt-10 border-t border-line pt-10">
           <DeleteAccountPanel />

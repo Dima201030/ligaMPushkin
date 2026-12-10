@@ -48,6 +48,8 @@ export interface Category {
   name: string;
   shortName: string;
   color: string;
+  /** Darker tone for badge text when the accent itself is too light. */
+  textColor?: string;
   note: string;
 }
 
@@ -192,6 +194,12 @@ export interface Match {
   version?: number;
 }
 
+export interface NewsImage {
+  id: string;
+  url: string;
+  createdAt: string;
+}
+
 export interface NewsPost {
   id: string;
   slug: string;
@@ -199,6 +207,7 @@ export interface NewsPost {
   excerpt: string;
   body: string[];
   coverUrl: string;
+  images?: NewsImage[];
   publishedAt: string;
   tag: string;
   author: string;

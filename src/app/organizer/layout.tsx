@@ -5,6 +5,7 @@ import { CLUB } from "@/lib/domain";
 import { hasFullOrganizerAccess } from "@/lib/api/auth";
 import { requireOrganizerSession } from "@/lib/organizer-access";
 import { ToastProvider } from "@/components/motion/Toast";
+import { TipProvider } from "@/components/tips/TipKit";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
 export const metadata: Metadata = {
@@ -21,18 +22,20 @@ export default async function OrganizerLayout({ children }: { children: React.Re
 
   return (
     <ToastProvider>
-      <div className="page-shell-transition min-h-screen bg-canvas lg:grid lg:grid-cols-[264px_minmax(0,1fr)] print:block print:bg-white">
-        <OrganizerNav
-          organizerName={`${session.user.firstName} ${session.user.lastName}`}
-          organizerEmail={session.user.email}
-          access={fullAccess ? "full" : "tournament"}
-        />
-        <div className="min-w-0">
-          <EmailConfirmBanner />
-          {children}
+      <TipProvider>
+        <div className="page-shell-transition min-h-screen bg-canvas lg:grid lg:grid-cols-[264px_minmax(0,1fr)] print:block print:bg-white">
+          <OrganizerNav
+            organizerName={`${session.user.firstName} ${session.user.lastName}`}
+            organizerEmail={session.user.email}
+            access={fullAccess ? "full" : "tournament"}
+          />
+          <div className="min-w-0">
+            <EmailConfirmBanner />
+            {children}
+          </div>
         </div>
-      </div>
-      <SmoothScroll />
+        <SmoothScroll />
+      </TipProvider>
     </ToastProvider>
   );
 }

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Share2 } from "lucide-react";
+import { ArrowLeft, Clock } from "lucide-react";
 import { getNewsBySlug, listNews } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/ui/Section";
 import { NewsCard } from "@/components/domain/NewsCard";
+import { ShareButton } from "@/components/domain/ShareButton";
 
 export async function generateMetadata({
   params,
@@ -57,14 +58,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
 
           <div className="mt-7 flex items-center justify-between gap-4 border-y border-line py-3">
             <p className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">{post.author}</p>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              title="Поделиться публикацией"
-            >
-              <Share2 className="size-4" aria-hidden="true" />
-              Поделиться
-            </button>
+            <ShareButton title={post.title} text={post.excerpt} />
           </div>
 
           <div className="cover-image mt-7 aspect-[16/9]">
@@ -79,6 +73,20 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
               </p>
             ))}
           </div>
+
+          {post.images && post.images.length > 0 ? (
+            <div className="mt-10">
+              <p className="eyebrow text-ink-muted">Фотографии</p>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {post.images.map((image) => (
+                  <div key={image.id} className="cover-image aspect-square">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image.url} alt="" loading="lazy" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <div>

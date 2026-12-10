@@ -8,6 +8,8 @@ import { cancelRegistration, createRegistration } from "@/lib/api/tournaments";
 import { formatDateTime, relativeDeadline } from "@/lib/utils";
 import { SuccessBurst } from "@/components/motion/SuccessBurst";
 import { Countdown } from "@/components/motion/Countdown";
+import { Tip } from "@/components/tips/TipKit";
+import { useToast } from "@/components/motion/Toast";
 import { playUiTick } from "@/lib/polish/sounds";
 import { readPolishPrefs } from "@/lib/polish/prefs";
 
@@ -30,6 +32,7 @@ export function RegistrationPanel({
   /** UI hint only — server returns 403 if profile verification ≠ approved. */
   isProfileVerified: boolean;
 }) {
+  const toast = useToast();
   const [registered, setRegistered] = useState(initiallyRegistered);
   const [status, setStatus] = useState(initialStatus);
   const isPairs = ["doubles", "mixed", "teams"].includes(tournament.type);
@@ -76,11 +79,20 @@ export function RegistrationPanel({
     setStatus(result.status);
     setBurst(true);
     if (readPolishPrefs().sounds) playUiTick("ok");
+    const waitlisted = result.status === "waitlist";
     setNotice(
-      result.status === "waitlist"
+      waitlisted
         ? "Мест нет — вы добавлены в лист ожидания."
         : "Заявка принята. Место закреплено за вами.",
     );
+    toast.push({
+      tone: waitlisted ? "warning" : "positive",
+      title: waitlisted ? "Вы в листе ожидания" : "Вы записаны на турнир",
+      message: tournament.title,
+      description: waitlisted
+        ? "Мест на турнире нет. Мы сообщим, если место освободится."
+        : "Заявка ушла организатору. Отменить запись можно на этой странице.",
+    });
   }
 
   async function cancel() {
@@ -101,6 +113,11 @@ export function RegistrationPanel({
       return;
     }
     setNotice("Регистрация отменена. Место освобождено для другого игрока.");
+    toast.push({
+      title: "Запись отменена",
+      message: tournament.title,
+      description: "Место вернулось в список свободных.",
+    });
   }
 
   return (
@@ -188,6 +205,10 @@ export function RegistrationPanel({
           </div>
         ) : (
           <div className="space-y-3">
+            <Tip id="tournament-registration" title="Как проходит запись">
+              Заявка сразу уходит организатору, а место закрепляется за вами. Отменить запись
+              можно здесь же — до дедлайна регистрации.
+            </Tip>
             {isPairs && isOpen && (
               <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-soft">
                 <input

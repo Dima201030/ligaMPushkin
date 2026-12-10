@@ -1,6 +1,12 @@
-import type { ClubEvent, NewsPost } from "@/lib/types";
+import type { ClubEvent, NewsImage, NewsPost } from "@/lib/types";
 import { resolveCoverUrl } from "@/lib/media";
 import { ApiError, apiRequest, type ApiErrorBody } from "./client";
+
+interface ApiNewsImage {
+  id: string;
+  url: string;
+  created_at: string;
+}
 
 interface ApiNews {
   id: string;
@@ -9,11 +15,16 @@ interface ApiNews {
   excerpt: string;
   body: string[];
   cover_url?: string | null;
+  images?: ApiNewsImage[];
   tag: string;
   author: string;
   status: string;
   published_at?: string | null;
   reading_time: number;
+}
+
+function mapNewsImage(raw: ApiNewsImage): NewsImage {
+  return { id: raw.id, url: resolveCoverUrl(raw.url), createdAt: raw.created_at };
 }
 
 interface ApiEvent {
@@ -37,6 +48,7 @@ function mapNews(raw: ApiNews): NewsPost & { status: string } {
     excerpt: raw.excerpt,
     body: raw.body ?? [],
     coverUrl: resolveCoverUrl(raw.cover_url || "/images/hero.jpg"),
+    images: (raw.images ?? []).map(mapNewsImage),
     publishedAt: raw.published_at || "",
     tag: raw.tag || "Pairly",
     author: raw.author || "",
@@ -113,6 +125,90 @@ export async function updateNewsStatus(
   });
   if (response.ok) return { ok: true };
   return { ok: false, error: data?.message ?? "Не удалось обновить новость" };
+}
+
+export async function updateNews(
+  id: string,
+  input: {
+    title: string;
+    excerpt: string;
+    body: string[];
+    tag: string;
+    authorName: string;
+    status: "draft" | "published" | "archived";
+  },
+): Promise<{ ok: true; news: NewsPost } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<{ news: ApiNews } & ApiErrorBody>(
+    `/organizer/news/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        title: input.title,
+        excerpt: input.excerpt,
+        body: input.body,
+        tag: input.tag,
+        author_name: input.authorName,
+        status: input.status,
+      }),
+    },
+  );
+  if (response.ok && data?.news) return { ok: true, news: mapNews(data.news) };
+  return { ok: false, error: data?.message ?? "Не удалось сохранить публикацию" };
+}
+
+export async function uploadNewsCover(
+  id: string,
+  file: File,
+): Promise<{ ok: true; coverUrl: string } | { ok: false; error: string }> {
+  const body = new FormData();
+  body.append("file", file);
+  const { response, data } = await apiRequest<{ cover_url?: string | null } & ApiErrorBody>(
+    `/organizer/news/${encodeURIComponent(id)}/cover`,
+    { method: "POST", body },
+  );
+  if (!response.ok || !data?.cover_url) {
+    return { ok: false, error: data?.message ?? "Не удалось загрузить обложку" };
+  }
+  return { ok: true, coverUrl: resolveCoverUrl(data.cover_url) };
+}
+
+export async function deleteNewsCover(
+  id: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<ApiErrorBody>(
+    `/organizer/news/${encodeURIComponent(id)}/cover`,
+    { method: "DELETE" },
+  );
+  if (response.ok) return { ok: true };
+  return { ok: false, error: data?.message ?? "Не удалось удалить обложку" };
+}
+
+export async function uploadNewsImage(
+  id: string,
+  file: File,
+): Promise<{ ok: true; image: NewsImage } | { ok: false; error: string }> {
+  const body = new FormData();
+  body.append("file", file);
+  const { response, data } = await apiRequest<{ image: ApiNewsImage } & ApiErrorBody>(
+    `/organizer/news/${encodeURIComponent(id)}/images`,
+    { method: "POST", body },
+  );
+  if (!response.ok || !data?.image) {
+    return { ok: false, error: data?.message ?? "Не удалось загрузить фотографию" };
+  }
+  return { ok: true, image: mapNewsImage(data.image) };
+}
+
+export async function deleteNewsImage(
+  id: string,
+  imageId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<ApiErrorBody>(
+    `/organizer/news/${encodeURIComponent(id)}/images/${encodeURIComponent(imageId)}`,
+    { method: "DELETE" },
+  );
+  if (response.ok) return { ok: true };
+  return { ok: false, error: data?.message ?? "Не удалось удалить фотографию" };
 }
 
 export async function createEvent(input: {

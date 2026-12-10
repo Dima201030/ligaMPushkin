@@ -2,6 +2,12 @@ import type { ClubEvent, NewsPost } from "@/lib/types";
 import { resolveCoverUrl } from "@/lib/media";
 import { ApiError, apiRequest, type ApiErrorBody } from "./client";
 
+interface ApiNewsImage {
+  id: string;
+  url: string;
+  created_at: string;
+}
+
 interface ApiNews {
   id: string;
   slug: string;
@@ -9,6 +15,7 @@ interface ApiNews {
   excerpt: string;
   body: string[];
   cover_url?: string | null;
+  images?: ApiNewsImage[];
   tag: string;
   author: string;
   status?: string;
@@ -49,6 +56,11 @@ function mapNews(raw: ApiNews): NewsPost {
     excerpt: raw.excerpt,
     body: raw.body ?? [],
     coverUrl: resolveCoverUrl(raw.cover_url || "/images/hero.jpg"),
+    images: (raw.images ?? []).map((image) => ({
+      id: image.id,
+      url: resolveCoverUrl(image.url),
+      createdAt: image.created_at,
+    })),
     publishedAt: raw.published_at || "",
     tag: raw.tag || "Pairly",
     author: raw.author || "",

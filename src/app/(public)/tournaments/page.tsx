@@ -4,6 +4,7 @@ import { CalendarDays, CheckCircle2, CircleDot, Trophy } from "lucide-react";
 import { listTournamentsChecked } from "@/lib/data";
 import { PageHeader } from "@/components/ui/Section";
 import { TournamentsExplorer } from "@/components/domain/TournamentsExplorer";
+import { Tip } from "@/components/tips/TipKit";
 import type { Tournament } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -61,6 +62,10 @@ export default async function TournamentsPage({
       </PageHeader>
 
       <div className="page-shell section">
+        <Tip id="tournament-calendar" title="Календарь и архив" className="mb-6">
+          «Актуальные» — турниры с расписанием и открытой записью, «Завершённые» —
+          результаты и призёры. Фильтры и поиск работают внутри выбранного списка.
+        </Tip>
         <TournamentsExplorer
           tournaments={tournaments}
           completed={finished}
