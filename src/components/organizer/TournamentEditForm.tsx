@@ -8,6 +8,7 @@ import { AutosaveIndicator } from "@/components/motion/AutosaveIndicator";
 import type {
   CategorySlug,
   Surface,
+  TeamConfig,
   Tournament,
   TournamentFormat,
   TournamentStatus,
@@ -24,6 +25,7 @@ import {
 import { TOURNAMENT_LIMITS, validateTournamentFields } from "@/lib/tournament-limits";
 import { cn } from "@/lib/utils";
 import { Panel } from "./OrganizerUI";
+import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
 
 function toLocalInput(value: string | undefined) {
   if (!value) return "";
@@ -61,6 +63,7 @@ export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
     entryFee: String(tournament.entryFee),
     maxParticipants: String(tournament.maxParticipants),
     regulations: tournament.regulations,
+    teamConfig: tournament.teamConfig ?? defaultTeamConfig(),
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +124,7 @@ export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
       entryFee: Number(form.entryFee) || 0,
       maxParticipants: Number(form.maxParticipants) || tournament.maxParticipants,
       regulations: form.regulations.trim(),
+      teamConfig: form.type === "teams" ? form.teamConfig : undefined,
       clubSlug: tournament.clubSlug,
     });
     setBusy(false);
@@ -227,6 +231,21 @@ export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
                 ))}
               </select>
             </label>
+            {form.type === "teams" ? (
+              <div className="border-t border-line pt-4">
+                <div className="mb-3">
+                  <h3 className="text-[0.82rem] font-medium text-ink">Регламент командной встречи</h3>
+                  <p className="mt-1 text-[0.68rem] leading-relaxed text-ink-muted">
+                    Меняйте до генерации сетки: количество мини-матчей, порог победы и ограничения на игрока.
+                  </p>
+                </div>
+                <TeamConfigEditor
+                  value={form.teamConfig}
+                  onChange={(next) => update("teamConfig", next)}
+                  idPrefix="edit"
+                />
+              </div>
+            ) : null}
           </div>
         </Panel>
 

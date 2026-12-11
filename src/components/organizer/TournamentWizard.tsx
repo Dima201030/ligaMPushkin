@@ -13,7 +13,7 @@ import {
   Rocket,
   Save,
 } from "lucide-react";
-import type { CategorySlug, Surface, TournamentFormat, TournamentType, Venue } from "@/lib/types";
+import type { CategorySlug, Surface, TeamConfig, TournamentFormat, TournamentType, Venue } from "@/lib/types";
 import { createOrganizerTournament } from "@/lib/api/tournaments";
 import {
   CATEGORIES,
@@ -28,6 +28,7 @@ import { REGULATION_PRESETS } from "@/lib/handbook";
 import { cn, formatDate, formatMoney, formatTime } from "@/lib/utils";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { MiniLabel, Panel } from "./OrganizerUI";
+import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
 
 export type WizardClubOption = {
   id: string;
@@ -48,6 +49,7 @@ interface FormState {
   entryFee: string;
   maxParticipants: string;
   regulations: string;
+  teamConfig: TeamConfig;
   publish: "draft" | "registration_soon" | "registration_open";
   clubSlug: string;
 }
@@ -101,6 +103,7 @@ export function TournamentWizard({
     entryFee: "3000",
     maxParticipants: "16",
     regulations: REGULATION_PRESETS.olympic,
+    teamConfig: defaultTeamConfig(),
     publish: "registration_soon",
     clubSlug: defaultClubSlug,
   });
@@ -181,6 +184,7 @@ export function TournamentWizard({
       entryFee: Number(form.entryFee) || 0,
       maxParticipants: Number(form.maxParticipants) || 16,
       regulations: form.regulations.trim(),
+      teamConfig: form.type === "teams" ? form.teamConfig : undefined,
       clubId: club?.id,
       clubSlug: form.clubSlug,
     });
@@ -448,6 +452,22 @@ export function TournamentWizard({
               </label>
             ))}
           </div>
+
+          {form.type === "teams" ? (
+            <div className="mt-6 border-t border-line pt-5">
+              <div className="mb-3">
+                <h3 className="text-[0.82rem] font-medium text-ink">Регламент командной встречи</h3>
+                <p className="mt-1 text-[0.68rem] leading-relaxed text-ink-muted">
+                  Набор мини-матчей и правила победы. Настройки можно изменить до генерации сетки.
+                </p>
+              </div>
+              <TeamConfigEditor
+                value={form.teamConfig}
+                onChange={(next) => update("teamConfig", next)}
+                idPrefix="wizard"
+              />
+            </div>
+          ) : null}
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <label className="block">

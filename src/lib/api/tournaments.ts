@@ -1,5 +1,6 @@
 import type {
   CategorySlug,
+  TeamConfig,
   Registration,
   RegistrationStatus,
   Surface,
@@ -61,6 +62,48 @@ interface ApiTournament {
   waitlist_count?: number;
   created_by_id?: string;
   created_by?: ApiCreator | null;
+  team_config?: ApiTeamConfig | null;
+}
+
+export interface ApiTeamConfig {
+  roster_min: number;
+  roster_max: number;
+  rubbers: { kind: "singles" | "doubles"; label: string }[];
+  win_target: number;
+  allow_draw: boolean;
+  tiebreak: "games" | "sets" | "none";
+  lineup_mode: "blind" | "open";
+  player_can_play_multiple: boolean;
+  max_rubbers_per_player: number;
+}
+
+export function mapTeamConfig(raw: ApiTeamConfig | null | undefined): TeamConfig | undefined {
+  if (!raw) return undefined;
+  return {
+    rosterMin: raw.roster_min,
+    rosterMax: raw.roster_max,
+    rubbers: (raw.rubbers ?? []).map((item) => ({ kind: item.kind, label: item.label })),
+    winTarget: raw.win_target,
+    allowDraw: raw.allow_draw,
+    tiebreak: raw.tiebreak,
+    lineupMode: raw.lineup_mode,
+    playerCanPlayMultiple: raw.player_can_play_multiple,
+    maxRubbersPerPlayer: raw.max_rubbers_per_player,
+  };
+}
+
+export function serializeTeamConfig(config: TeamConfig): ApiTeamConfig {
+  return {
+    roster_min: config.rosterMin,
+    roster_max: config.rosterMax,
+    rubbers: config.rubbers.map((item) => ({ kind: item.kind, label: item.label })),
+    win_target: config.winTarget,
+    allow_draw: config.allowDraw,
+    tiebreak: config.tiebreak,
+    lineup_mode: config.lineupMode,
+    player_can_play_multiple: config.playerCanPlayMultiple,
+    max_rubbers_per_player: config.maxRubbersPerPlayer,
+  };
 }
 
 interface ApiTournamentImage {
@@ -149,6 +192,7 @@ export function mapTournament(
     regulations: raw.regulations,
     participants,
     images: images.map(mapTournamentImage),
+    teamConfig: mapTeamConfig(raw.team_config),
     season: raw.season,
     isHidden: raw.is_hidden ?? false,
     createdById: raw.created_by_id ? normalizeUuid(raw.created_by_id) : undefined,
@@ -346,6 +390,7 @@ export type CreateTournamentInput = {
   coverUrl?: string;
   regulations: string;
   season?: number;
+  teamConfig?: TeamConfig;
   /** Club on the tournament card — not a global current-club switcher. */
   clubId?: string;
   clubSlug?: string;
@@ -380,6 +425,7 @@ export async function createOrganizerTournament(
         cover_url: input.coverUrl,
         regulations: input.regulations,
         season: input.season,
+        team_config: input.teamConfig ? serializeTeamConfig(input.teamConfig) : undefined,
         club_id: input.clubId,
         club_slug: input.clubSlug,
       }),
@@ -419,6 +465,7 @@ export async function updateOrganizerTournament(
   if (input.coverUrl !== undefined) body.cover_url = input.coverUrl;
   if (input.regulations !== undefined) body.regulations = input.regulations;
   if (input.season !== undefined) body.season = input.season;
+  if (input.teamConfig !== undefined) body.team_config = serializeTeamConfig(input.teamConfig);
 
   const { response, data } = await apiRequest<{ tournament: ApiTournament } & ApiErrorBody>(
     `/organizer/tournaments/${encodeURIComponent(id)}`,

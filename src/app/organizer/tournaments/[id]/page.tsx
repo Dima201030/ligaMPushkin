@@ -26,6 +26,8 @@ import { TournamentCover } from "@/components/organizer/TournamentCover";
 import { TournamentGallery } from "@/components/organizer/TournamentGallery";
 import { TournamentDangerZone } from "@/components/organizer/TournamentDangerZone";
 import { TournamentPlaces } from "@/components/organizer/TournamentPlaces";
+import { TeamTournamentManager } from "@/components/organizer/TeamTournamentManager";
+import { defaultTeamConfig } from "@/components/organizer/TeamConfigEditor";
 
 export async function generateMetadata({
   params,
@@ -47,7 +49,8 @@ export default async function OrganizerTournamentPage({
   if (!data) notFound();
 
   const { tournament, participants, matches, confirmed, pending, waitlist, revenue } = data;
-  const isPairs = ["doubles", "mixed", "teams"].includes(tournament.type);
+  const isPairs = ["doubles", "mixed"].includes(tournament.type);
+  const isTeams = tournament.type === "teams";
   const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
   const placeOptions = (() => {
     const byId = new Map<string, { id: string; name: string }>();
@@ -62,6 +65,32 @@ export default async function OrganizerTournamentPage({
           ? `${entry.partner.firstName} ${entry.partner.lastName}`.trim()
           : entry.partnerId;
         byId.set(entry.partnerId, { id: entry.partnerId, name: name || entry.partnerId });
+      }
+    }
+    return [...byId.values()];
+  })();
+
+  const teamPlayers = (() => {
+    const byId = new Map<string, { id: string; firstName: string; lastName: string; level: string; rating: number }>();
+    for (const entry of participants) {
+      if (entry.status !== "confirmed") continue;
+      if (entry.playerId) {
+        byId.set(entry.playerId, {
+          id: entry.playerId,
+          firstName: entry.player.firstName,
+          lastName: entry.player.lastName,
+          level: entry.player.category,
+          rating: entry.player.rating,
+        });
+      }
+      if (entry.partnerId) {
+        byId.set(entry.partnerId, {
+          id: entry.partnerId,
+          firstName: entry.partner?.firstName ?? "",
+          lastName: entry.partner?.lastName ?? "",
+          level: entry.partner?.category ?? entry.player.category,
+          rating: entry.partner?.rating ?? 0,
+        });
       }
     }
     return [...byId.values()];
@@ -183,6 +212,7 @@ export default async function OrganizerTournamentPage({
               />
             </Panel>
 
+            {!isTeams ? (
             <Panel
               title="Призёры и места"
               description="Первое–четвёртое место на публичной странице турнира"
@@ -200,39 +230,57 @@ export default async function OrganizerTournamentPage({
                 suggestedPlaces={tournament.suggestedPlaces ?? []}
               />
             </Panel>
+            ) : null}
 
-            <Panel
-              title="Матчи турнира"
-              description={`${matches.length} матчей в расписании`}
-              action={
-                <Link href={`/organizer/matches?tournament=${tournament.id}`} className="link-arrow text-xs">
-                  Внести счёт
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              }
-              flush
-            >
-              {matches.length > 0 ? (
-                <div className="divide-y divide-line">
-                  {matches.map((match) => (
-                    <MatchRow key={match.id} match={match} showTournament={false} />
-                  ))}
-                </div>
-              ) : (
-                <div className="p-4">
-                  <EmptyState
-                    title="Матчи ещё не созданы"
-                    description="Сгенерируйте сетку после закрытия регистрации — матчи появятся в расписании автоматически."
-                    action={
-                      <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-primary btn-sm">
-                        <Network className="size-3.5" aria-hidden="true" />
-                        Сгенерировать сетку
-                      </Link>
-                    }
-                  />
-                </div>
-              )}
-            </Panel>
+            {isTeams ? (
+              <Panel
+                title="Командный турнир"
+                description="Команды, составы, сетка встреч и расстановки"
+              >
+                <TeamTournamentManager
+                  tournamentId={tournament.id}
+                  tournamentSlug={tournament.slug}
+                  format={tournament.format}
+                  config={tournament.teamConfig ?? defaultTeamConfig()}
+                  players={teamPlayers}
+                />
+              </Panel>
+            ) : null}
+
+            {!isTeams ? (
+              <Panel
+                title="Матчи турнира"
+                description={`${matches.length} матчей в расписании`}
+                action={
+                  <Link href={`/organizer/matches?tournament=${tournament.id}`} className="link-arrow text-xs">
+                    Внести счёт
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                }
+                flush
+              >
+                {matches.length > 0 ? (
+                  <div className="divide-y divide-line">
+                    {matches.map((match) => (
+                      <MatchRow key={match.id} match={match} showTournament={false} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4">
+                    <EmptyState
+                      title="Матчи ещё не созданы"
+                      description="Сгенерируйте сетку после закрытия регистрации — матчи появятся в расписании автоматически."
+                      action={
+                        <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-primary btn-sm">
+                          <Network className="size-3.5" aria-hidden="true" />
+                          Сгенерировать сетку
+                        </Link>
+                      }
+                    />
+                  </div>
+                )}
+              </Panel>
+            ) : null}
 
             <Panel title="Регламент и условия" description="Информация, которую видят игроки">
               <p className="text-[0.82rem] leading-relaxed text-ink-soft">{tournament.regulations}</p>

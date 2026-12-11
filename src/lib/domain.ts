@@ -51,7 +51,7 @@ export const TOURNAMENT_TYPES: { value: TournamentType; label: string; short: st
   { value: "mixed", label: "Микст", short: "Микст" },
   { value: "final", label: "Итоговый", short: "Финал" },
   { value: "cup", label: "Кубок", short: "Кубок" },
-  { value: "teams", label: "Матчевая встреча", short: "Команды" },
+  { value: "teams", label: "Командный турнир", short: "Команды" },
 ];
 
 export const TYPE_BY_VALUE = Object.fromEntries(

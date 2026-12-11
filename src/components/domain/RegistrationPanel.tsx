@@ -35,7 +35,7 @@ export function RegistrationPanel({
   const toast = useToast();
   const [registered, setRegistered] = useState(initiallyRegistered);
   const [status, setStatus] = useState(initialStatus);
-  const isPairs = ["doubles", "mixed", "teams"].includes(tournament.type);
+  const isPairs = ["doubles", "mixed"].includes(tournament.type);
   const [lookingForPartner, setLookingForPartner] = useState(isPairs);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);

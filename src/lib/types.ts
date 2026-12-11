@@ -119,6 +119,96 @@ export interface TournamentCreator {
   lastName: string;
 }
 
+export type TeamRubberKind = "singles" | "doubles";
+
+export interface TeamRubberConfig {
+  kind: TeamRubberKind;
+  label: string;
+}
+
+/** Per-tournament regulation for team meetings. */
+export interface TeamConfig {
+  rosterMin: number;
+  rosterMax: number;
+  rubbers: TeamRubberConfig[];
+  /** 0 = play every mini-match. */
+  winTarget: number;
+  allowDraw: boolean;
+  tiebreak: "games" | "sets" | "none";
+  lineupMode: "blind" | "open";
+  playerCanPlayMultiple: boolean;
+  maxRubbersPerPlayer: number;
+}
+
+export interface TeamMember {
+  playerId: string;
+  firstName: string;
+  lastName: string;
+  slug: string;
+  level: CategorySlug;
+  rating: number;
+  role: "main" | "reserve";
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  seed?: number;
+  captainId?: string;
+  status: "active" | "withdrawn";
+  members: TeamMember[];
+}
+
+export interface TeamLineupPlayer {
+  playerId: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface TeamRubber {
+  id: string;
+  position: number;
+  kind: TeamRubberKind;
+  label: string;
+  matchId?: string;
+  home: TeamLineupPlayer[];
+  away: TeamLineupPlayer[];
+  status?: MatchStatus;
+  winnerSide?: 1 | 2;
+  scoreText?: string;
+  scoreSets?: { side1: number; side2: number }[];
+  scheduledAt?: string;
+  court?: string;
+}
+
+export interface TeamTieTeam {
+  id: string;
+  name: string;
+  seed?: number;
+}
+
+export interface TeamTie {
+  id: string;
+  bracketKey: string;
+  stage: string;
+  roundIndex: number;
+  roundLabel: string;
+  position: number;
+  homeTeam?: TeamTieTeam;
+  awayTeam?: TeamTieTeam;
+  status: MatchStatus;
+  scheduledAt?: string;
+  court?: string;
+  homePoints: number;
+  awayPoints: number;
+  winnerTeamId?: string;
+  version: number;
+  homeLineupPublished: boolean;
+  awayLineupPublished: boolean;
+  lineupHidden?: boolean;
+  rubbers: TeamRubber[];
+}
+
 export interface Tournament {
   id: string;
   slug: string;
@@ -147,6 +237,7 @@ export interface Tournament {
   suggestedPlaces?: TournamentWinner[];
   placesMismatch?: boolean;
   images?: TournamentImage[];
+  teamConfig?: TeamConfig;
   season: number;
   isHidden?: boolean;
   createdById?: string;
@@ -255,6 +346,7 @@ export interface TournamentDraft {
   maxParticipants: number;
   venueId: string;
   regulations: string;
+  teamConfig?: TeamConfig;
 }
 
 export interface AuditEntry {

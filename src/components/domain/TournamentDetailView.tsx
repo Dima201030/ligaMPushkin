@@ -16,6 +16,7 @@ import { cn, formatDateTime, formatMoney } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
 import { CategoryBadge, CategoryText } from "@/components/ui/Badges";
 import { TournamentMatchBoard } from "@/components/domain/TournamentMatchBoard";
+import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
 import { Avatar } from "@/components/ui/Avatar";
@@ -31,7 +32,7 @@ export async function TournamentDetailView({
   if (!page) notFound();
 
   const { tournament, matches, participants, similar } = page;
-  const isPairs = ["doubles", "mixed", "teams"].includes(tournament.type);
+  const isPairs = ["doubles", "mixed"].includes(tournament.type);
   const session = await fetchSession();
   const user = session?.user ?? null;
   const myRegistration = user
@@ -200,12 +201,17 @@ export async function TournamentDetailView({
               </section>
             )}
 
-            <TournamentMatchBoard
-              slug={tournament.slug}
-              clubSlug={clubSlug ?? tournament.clubSlug}
-              initialMatches={matches}
-            />
+            {tournament.type === "teams" ? (
+              <TeamTournamentView slug={tournament.slug} />
+            ) : (
+              <TournamentMatchBoard
+                slug={tournament.slug}
+                clubSlug={clubSlug ?? tournament.clubSlug}
+                initialMatches={matches}
+              />
+            )}
 
+            {tournament.type === "teams" ? null : (
             <section className="card overflow-hidden">
               <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
                 <h2 className="text-lg">Участники</h2>
@@ -262,6 +268,7 @@ export async function TournamentDetailView({
                 </div>
               )}
             </section>
+            )}
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
