@@ -11,10 +11,10 @@ import { fetchSession } from "@/lib/api/auth";
 import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
 import { getTournamentPage } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORY_BY_SLUG, FORMAT_LABEL, STATUS_BY_VALUE, SURFACE_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
-import { cn, formatDateTime, formatMoney } from "@/lib/utils";
+import { CATEGORY_BY_SLUG, FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
+import { cn, formatDateTime, formatMoney, plural, relativeDeadline } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
-import { CategoryBadge, CategoryText } from "@/components/ui/Badges";
+import { CategoryBadge, CategoryText, StatusPill } from "@/components/ui/Badges";
 import { TournamentMatchBoard } from "@/components/domain/TournamentMatchBoard";
 import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
@@ -44,6 +44,14 @@ export async function TournamentDetailView({
   const isEmailVerified = Boolean(session?.user.emailVerified);
   const isProfileVerified = session?.profile?.verificationStatus === "approved";
   const winners = tournament.winners ?? [];
+  const filled = participants.filter((item) => item.status !== "cancelled").length;
+  const free = Math.max(0, tournament.maxParticipants - filled);
+  const daysLeft = Math.ceil(
+    (new Date(tournament.registrationClosesAt).getTime() - Date.now()) / 86_400_000,
+  );
+  const deadlineTone =
+    daysLeft < 0 ? "text-ink-muted" : daysLeft <= 1 ? "text-negative" : daysLeft <= 5 ? "text-warning" : "text-ink";
+  const spotsTone = free <= 0 ? "text-negative" : free <= 4 ? "text-warning" : "text-positive";
 
   return (
     <>
@@ -70,10 +78,7 @@ export async function TournamentDetailView({
             <span className="badge border-white/35 text-white/85">{TYPE_BY_VALUE[tournament.type].label}</span>
             <CategoryBadge category={tournament.category} tone="dark" />
             <span className="badge border-white/35 text-white/85">{SURFACE_LABEL[tournament.surface]}</span>
-            <span className="badge border-white/60 text-white">
-              <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-              {STATUS_BY_VALUE[tournament.status].label}
-            </span>
+            <StatusPill status={tournament.status} tone="dark" />
           </div>
 
           <h1 className="mt-4 max-w-[24ch] text-white">{tournament.title}</h1>
@@ -145,8 +150,22 @@ export async function TournamentDetailView({
                   <p className="mt-1.5 text-sm font-semibold">{tournament.entryFee ? formatMoney(tournament.entryFee) : "Бесплатно"}</p>
                 </div>
                 <div>
+                  <p className="stat-label">Свободно</p>
+                  <p className={cn("mt-1.5 text-sm font-semibold", spotsTone)}>
+                    {free > 0
+                      ? `${free} ${
+                          isPairs
+                            ? plural(free, "пара", "пары", "пар")
+                            : plural(free, "место", "места", "мест")
+                        }`
+                      : "мест нет"}
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">из {tournament.maxParticipants}</p>
+                </div>
+                <div>
                   <p className="stat-label">Дедлайн регистрации</p>
-                  <p className="mt-1.5 text-sm font-semibold">{formatDateTime(tournament.registrationClosesAt)}</p>
+                  <p className={cn("mt-1.5 text-sm font-semibold", deadlineTone)}>{formatDateTime(tournament.registrationClosesAt)}</p>
+                  <p className={cn("mt-1 text-xs font-medium", deadlineTone)}>{relativeDeadline(tournament.registrationClosesAt)}</p>
                 </div>
               </div>
 

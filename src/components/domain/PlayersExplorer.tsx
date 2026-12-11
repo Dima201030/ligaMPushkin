@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { CategorySlug, Player } from "@/lib/types";
-import { CATEGORIES } from "@/lib/domain";
+import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/domain";
 import { cn, formatNumber, publicCity, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
@@ -196,7 +196,13 @@ export function PlayersExplorer({ rows }: { rows: { player: Player; rank: number
                     <td>
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-hover">
-                          <div className="h-full rounded-full bg-accent" style={{ width: `${rate}%` }} />
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${rate}%`,
+                              backgroundColor: CATEGORY_BY_SLUG[player.category]?.color ?? "var(--color-ink)",
+                            }}
+                          />
                         </div>
                         <span className="w-8 text-right text-xs font-bold tabular-nums text-ink">{rate}%</span>
                       </div>

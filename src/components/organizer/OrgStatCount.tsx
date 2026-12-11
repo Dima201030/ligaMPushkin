@@ -8,12 +8,14 @@ export function OrgStatCount({
   label,
   value,
   hint,
+  hintTone,
   icon,
   tone,
 }: {
   label: string;
   value: number;
   hint?: string;
+  hintTone?: "muted" | "positive" | "warning" | "negative";
   icon?: React.ReactNode;
   tone?: "accent" | "positive" | "warning" | "negative" | "neutral";
 }) {
@@ -22,6 +24,7 @@ export function OrgStatCount({
       label={label}
       value={<CountUp value={value} />}
       hint={hint}
+      hintTone={hintTone}
       icon={icon}
       tone={tone}
     />

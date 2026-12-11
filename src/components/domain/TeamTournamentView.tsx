@@ -148,7 +148,7 @@ function PublicTie({ tie }: { tie: TeamTie }) {
               className={cn(
                 "badge text-[0.55rem]",
                 tie.status === "live"
-                  ? "badge-warning"
+                  ? "badge-negative"
                   : finished
                     ? "badge-positive"
                     : "badge-neutral",

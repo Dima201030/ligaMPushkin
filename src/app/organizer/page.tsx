@@ -80,6 +80,7 @@ export default async function OrganizerDashboardPage() {
             label="Активные турниры"
             value={data.stats.activeTournaments}
             hint={live.length > 0 ? `${live.length} матчей идут сейчас` : "Матчи не начаты"}
+            hintTone={live.length > 0 ? "negative" : "muted"}
             icon={<Trophy className="size-4" />}
             tone="warning"
           />
@@ -94,6 +95,7 @@ export default async function OrganizerDashboardPage() {
             label="Завершено матчей"
             value={data.stats.completedMatches}
             hint={data.stats.missingScores > 0 ? `${data.stats.missingScores} без счёта` : "Все результаты внесены"}
+            hintTone={data.stats.missingScores > 0 ? "warning" : "positive"}
             icon={<UserPlus className="size-4" />}
             tone="positive"
           />
@@ -105,10 +107,15 @@ export default async function OrganizerDashboardPage() {
               title="Заявки на подтверждение"
               description="Свежие регистрации по всем турнирам"
               action={
-                <Link href="/organizer/tournaments" className="link-arrow text-xs">
-                  Все турниры
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                  {data.registrations.length > 0 ? (
+                    <span className="badge badge-warning">{data.registrations.length} новых</span>
+                  ) : null}
+                  <Link href="/organizer/tournaments" className="link-arrow text-xs">
+                    Все турниры
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               }
               flush
             >
@@ -351,8 +358,13 @@ export default async function OrganizerDashboardPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[0.66rem] text-ink-muted">
           <span>Данные обновлены {formatTime(new Date())}</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Trophy className="size-3.5 text-ink-faint" aria-hidden="true" />
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5",
+              data.stats.activeTournaments > 0 && "font-medium text-negative",
+            )}
+          >
+            <Trophy className="size-3.5" aria-hidden="true" />
             {data.stats.activeTournaments > 0
               ? `${STATUS_BY_VALUE.live.label}: ${data.stats.activeTournaments}`
               : "Активных турниров нет"}

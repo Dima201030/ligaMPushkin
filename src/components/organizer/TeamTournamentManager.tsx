@@ -59,7 +59,7 @@ function playerName(player: { firstName: string; lastName: string }) {
 }
 
 function tieStatusClass(status: string) {
-  if (status === "live") return "badge badge-warning";
+  if (status === "live") return "badge badge-negative";
   if (status === "completed") return "badge badge-positive";
   if (status === "cancelled") return "badge badge-negative";
   return "badge badge-neutral";

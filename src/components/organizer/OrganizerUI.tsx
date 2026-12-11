@@ -76,6 +76,7 @@ export function OrgStat({
   label,
   value,
   hint,
+  hintTone = "muted",
   icon,
   tone = "accent",
   trend,
@@ -83,6 +84,7 @@ export function OrgStat({
   label: string;
   value: React.ReactNode;
   hint?: string;
+  hintTone?: "muted" | "positive" | "warning" | "negative";
   icon?: React.ReactNode;
   tone?: keyof typeof ICON_TONES;
   trend?: { value: string; positive?: boolean };
@@ -105,7 +107,19 @@ export function OrgStat({
           </span>
         )}
       </div>
-      {hint && <p className="mt-2 text-[0.66rem] text-ink-faint">{hint}</p>}
+      {hint && (
+        <p
+          className={cn(
+            "mt-2 text-[0.66rem]",
+            hintTone === "positive" && "font-medium text-positive",
+            hintTone === "warning" && "font-medium text-warning",
+            hintTone === "negative" && "font-medium text-negative",
+            hintTone === "muted" && "text-ink-faint",
+          )}
+        >
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatMoney, weekday } from "@/lib/utils";
 import { PrefetchLink } from "@/components/motion/PrefetchLink";
 import { BlurImage } from "@/components/motion/BlurImage";
-import { StatusPill, CategoryText } from "@/components/ui/Badges";
+import { StatusPill, CategoryBadge, CategoryText } from "@/components/ui/Badges";
 
 const MONTHS_GENITIVE = [
   "января",
@@ -37,7 +37,10 @@ export function TournamentCard({
 }) {
   const startsAt = new Date(tournament.startsAt);
   const filled = tournament.participants.filter((item) => item.status !== "cancelled").length;
+  const free = Math.max(0, tournament.maxParticipants - filled);
   const isCompleted = tournament.status === "completed";
+  const isOpen = tournament.status === "registration_open";
+  const spotsTone = free <= 0 ? "text-negative" : free <= 4 ? "text-warning" : "text-positive";
   const winners = tournament.winners?.filter((item) => item.place === 1);
   const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
 
@@ -51,7 +54,10 @@ export function TournamentCard({
             <div className="size-full court-pattern-static" aria-hidden="true" />
           )}
           <span className="absolute left-0 top-0 bg-canvas px-2.5 py-1.5">
-            <StatusPill status={tournament.status} className="border-0 bg-transparent px-0" />
+            <StatusPill status={tournament.status} />
+          </span>
+          <span className="absolute right-0 top-0 bg-canvas px-2.5 py-1.5">
+            <CategoryBadge category={tournament.category} />
           </span>
         </div>
 
@@ -85,6 +91,11 @@ export function TournamentCard({
               <span>
                 {TYPE_BY_VALUE[tournament.type].label} · {filled} / {tournament.maxParticipants}{" "}
                 {isPairs(tournament.type) ? "пар" : "игроков"}
+                {isOpen ? (
+                  <span className={cn("ml-1.5 font-semibold", spotsTone)}>
+                    · {free > 0 ? `${free} свободно` : "мест нет"}
+                  </span>
+                ) : null}
               </span>
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink">
                 {isCompleted

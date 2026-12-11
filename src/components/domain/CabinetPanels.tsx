@@ -108,7 +108,7 @@ export function MyRegistrations({ items }: { items: CabinetRegistration[] }) {
       {notice && (
         <p
           role="status"
-          className="mx-4 mb-4 flex items-start gap-2 rounded-md border border-accent-line bg-accent-soft px-3 py-2 text-[0.7rem] leading-relaxed text-accent-strong md:mx-5"
+          className="mx-4 mb-4 flex items-start gap-2 rounded-md border border-positive/40 bg-positive-soft px-3 py-2 text-[0.7rem] leading-relaxed text-positive md:mx-5"
         >
           <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>{notice}</span>

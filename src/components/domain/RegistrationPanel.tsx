@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Check, Clock, Users } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import { cancelRegistration, createRegistration } from "@/lib/api/tournaments";
-import { formatDateTime, relativeDeadline } from "@/lib/utils";
+import { cn, formatDateTime, plural, relativeDeadline } from "@/lib/utils";
+import { CATEGORY_BY_SLUG } from "@/lib/domain";
+import { StatusPill } from "@/components/ui/Badges";
 import { SuccessBurst } from "@/components/motion/SuccessBurst";
 import { Countdown } from "@/components/motion/Countdown";
 import { Tip } from "@/components/tips/TipKit";
@@ -39,6 +41,7 @@ export function RegistrationPanel({
   const [lookingForPartner, setLookingForPartner] = useState(isPairs);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeTone, setNoticeTone] = useState<"positive" | "warning">("positive");
   const [error, setError] = useState<string | null>(null);
   const [burst, setBurst] = useState(false);
   const [shake, setShake] = useState(false);
@@ -49,6 +52,14 @@ export function RegistrationPanel({
   const free = Math.max(0, tournament.maxParticipants - confirmed);
   const isOpen = tournament.status === "registration_open";
   const isCompleted = tournament.status === "completed";
+  const daysLeft = Math.ceil(
+    (new Date(tournament.registrationClosesAt).getTime() - Date.now()) / 86_400_000,
+  );
+  const filledPercent = Math.min(100, Math.round((confirmed / Math.max(1, tournament.maxParticipants)) * 100));
+  const spotsTone = free <= 0 ? "text-negative" : free <= 4 ? "text-warning" : "text-positive";
+  const meterTone = free <= 0 ? "bg-negative" : free <= 4 ? "bg-warning" : "bg-positive";
+  const deadlineTone =
+    daysLeft < 0 ? "badge-neutral" : daysLeft <= 1 ? "badge-negative" : daysLeft <= 5 ? "badge-warning" : "badge-neutral";
 
   function fail(message: string) {
     setError(message);
@@ -80,6 +91,7 @@ export function RegistrationPanel({
     setBurst(true);
     if (readPolishPrefs().sounds) playUiTick("ok");
     const waitlisted = result.status === "waitlist";
+    setNoticeTone(waitlisted ? "warning" : "positive");
     setNotice(
       waitlisted
         ? "Мест нет — вы добавлены в лист ожидания."
@@ -113,6 +125,7 @@ export function RegistrationPanel({
       return;
     }
     setNotice("Регистрация отменена. Место освобождено для другого игрока.");
+    setNoticeTone("positive");
     toast.push({
       title: "Запись отменена",
       message: tournament.title,
@@ -122,7 +135,10 @@ export function RegistrationPanel({
 
   return (
     <aside className={`card p-5 md:p-6 ${shake ? "form-shake" : ""}`}>
-      <p className="eyebrow eyebrow-plain text-[0.65rem]">Участие</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="eyebrow eyebrow-plain text-[0.65rem]">Участие</p>
+        <StatusPill status={tournament.status} className="text-[0.58rem]" />
+      </div>
       <div className="mt-4 flex items-end justify-between gap-4">
         <div>
           <p className="text-2xl font-extrabold tracking-tight text-navy">
@@ -131,13 +147,31 @@ export function RegistrationPanel({
           <p className="mt-1 text-xs text-ink-muted">взнос за участие</p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-extrabold tracking-tight text-navy">{free}</p>
-          <p className="mt-1 text-xs text-ink-muted">{isPairs ? "свободных пар" : "свободных мест"}</p>
+          <p className={cn("text-2xl font-extrabold tracking-tight", spotsTone)}>{free}</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            {isPairs
+              ? plural(free, "свободная пара", "свободные пары", "свободных пар")
+              : plural(free, "свободное место", "свободных места", "свободных мест")}
+          </p>
         </div>
       </div>
 
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-hover" aria-hidden="true">
+        <div className={cn("h-full rounded-full", meterTone)} style={{ width: `${filledPercent}%` }} />
+      </div>
+      {isOpen && free === 0 ? (
+        <p className="mt-2 text-[0.68rem] font-medium text-warning">
+          Свободных мест нет — новые заявки пойдут в лист ожидания.
+        </p>
+      ) : null}
+
       {isOpen ? (
-        <Countdown targetIso={tournament.startsAt} className="mt-5 border-t border-divider pt-5" />
+        <div
+          className="mt-5 border-l-2 pl-4"
+          style={{ borderColor: CATEGORY_BY_SLUG[tournament.category]?.color ?? "var(--color-sky)" }}
+        >
+          <Countdown targetIso={tournament.startsAt} />
+        </div>
       ) : null}
 
       <div className="mt-5 space-y-3 border-t border-divider pt-5 text-xs text-ink-muted">
@@ -147,7 +181,9 @@ export function RegistrationPanel({
             Дедлайн регистрации:{" "}
             <span className="font-semibold text-ink">{formatDateTime(tournament.registrationClosesAt)}</span>
             {isOpen && (
-              <span className="mt-1 block text-accent">({relativeDeadline(tournament.registrationClosesAt)})</span>
+              <span className={cn("badge mt-1.5 text-[0.56rem]", deadlineTone)}>
+                {relativeDeadline(tournament.registrationClosesAt)}
+              </span>
             )}
           </span>
         </p>
@@ -181,7 +217,7 @@ export function RegistrationPanel({
           </div>
         ) : !isAuthenticated ? (
           <div className="space-y-2">
-            <Link href="/login" className="btn btn-primary w-full">
+            <Link href="/login" className="btn btn-accent w-full">
               Войти, чтобы записаться
             </Link>
             <p className="text-center text-[0.68rem] text-ink-muted">
@@ -222,7 +258,7 @@ export function RegistrationPanel({
             )}
             <button
               type="button"
-              className="btn btn-primary w-full"
+              className="btn btn-accent w-full"
               onClick={register}
               disabled={!isOpen || busy || (isPairs && !lookingForPartner)}
             >
@@ -247,7 +283,12 @@ export function RegistrationPanel({
       {notice && (
         <p
           role="status"
-          className="mt-3 rounded-md border border-accent-line bg-accent-soft px-3 py-2 text-[0.7rem] leading-relaxed text-accent-strong"
+          className={cn(
+            "mt-3 rounded-md border px-3 py-2 text-[0.7rem] leading-relaxed",
+            noticeTone === "warning"
+              ? "border-warning/40 bg-warning-soft text-warning"
+              : "border-positive/40 bg-positive-soft text-positive",
+          )}
         >
           {notice}
         </p>

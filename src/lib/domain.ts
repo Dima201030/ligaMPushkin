@@ -27,8 +27,8 @@ export const CLUB = {
 
 export const CATEGORIES: Category[] = [
   { slug: "masters", name: "Masters", shortName: "M", color: "#b02a1f", note: "Высшая категория" },
-  { slug: "challenger", name: "Challenger", shortName: "CH", color: "#b0551b", note: "Сильные игроки, турнирный опыт" },
-  { slug: "futures", name: "Futures", shortName: "F", color: "#7d6e0f", note: "Уверенная игра и стабильный результат" },
+  { slug: "challenger", name: "Challenger", shortName: "CH", color: "#b0551b", textColor: "#8a3f0c", note: "Сильные игроки, турнирный опыт" },
+  { slug: "futures", name: "Futures", shortName: "F", color: "#7d6e0f", textColor: "#5c5108", note: "Уверенная игра и стабильный результат" },
   { slug: "rookies", name: "Rookies", shortName: "R", color: "#25705f", note: "Первый соревновательный опыт" },
   { slug: "beginners", name: "Beginners", shortName: "B", color: "#2f5f92", note: "Начинающие взрослые игроки" },
   {

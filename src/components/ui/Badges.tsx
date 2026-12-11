@@ -28,8 +28,8 @@ export function CategoryBadge({
       className={cn("badge border", className)}
       style={{
         color: accent,
-        backgroundColor: tone === "dark" ? `${item.color}26` : `${item.color}14`,
-        borderColor: tone === "dark" ? `color-mix(in srgb, ${item.color} 55%, white)` : `${item.color}40`,
+        backgroundColor: tone === "dark" ? `${item.color}26` : `${item.color}1f`,
+        borderColor: tone === "dark" ? `color-mix(in srgb, ${item.color} 55%, white)` : `${item.color}4d`,
       }}
     >
       <span className="size-1.5 rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true" />
@@ -81,24 +81,37 @@ const STATUS_TONE = {
   warning: "badge-warning",
 } as const;
 
+/** Readable semantic accents for dark heroes. */
+const DARK_STATUS_TONE = {
+  neutral: { color: "#e2e4d6", background: "rgba(255,255,255,.08)", border: "rgba(255,255,255,.32)" },
+  blue: { color: "#a8c4e2", background: "rgba(47,95,146,.28)", border: "rgba(168,196,226,.48)" },
+  positive: { color: "#b9d6ae", background: "rgba(61,107,58,.3)", border: "rgba(185,214,174,.5)" },
+  negative: { color: "#e3a08e", background: "rgba(162,58,34,.32)", border: "rgba(227,160,142,.5)" },
+  warning: { color: "#d8bd83", background: "rgba(125,90,16,.3)", border: "rgba(216,189,131,.5)" },
+} as const;
+
 export function StatusPill({
   status,
   className,
   dot = true,
+  tone = "light",
 }: {
   status: TournamentStatus;
   className?: string;
   dot?: boolean;
+  tone?: "light" | "dark";
 }) {
   const item = STATUS_BY_VALUE[status];
+  const dark = tone === "dark" ? DARK_STATUS_TONE[item.tone] : null;
   return (
     <span
       className={cn(
         "badge",
-        STATUS_TONE[item.tone],
+        dark ? "border" : STATUS_TONE[item.tone],
         status === "registration_open" && "badge-breathe",
         className,
       )}
+      style={dark ?? undefined}
     >
       {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
       {item.label}
