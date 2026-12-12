@@ -672,30 +672,75 @@ export async function getBracketSources() {
     const sources = await Promise.all(
       list.map(async (tournament) => {
         let entries: { playerId: string; name: string; seed?: number; rating: number }[] = [];
+        let teamPlayers: {
+          id: string;
+          firstName: string;
+          lastName: string;
+          level: string;
+          rating: number;
+        }[] = [];
+        let teamConfig = tournament.teamConfig;
+        let slug = tournament.slug;
         try {
           const detail = await fetchOrganizerTournament(tournament.id, { cookie });
-          entries = (detail?.registrations ?? [])
-            .filter((registration) => registration.status === "confirmed")
-            .map((registration) => ({
-              playerId: registration.playerId,
-              name: registration.player
-                ? `${registration.player.lastName} ${registration.player.firstName.charAt(0)}.`
-                : registration.playerId,
-              seed: registration.seed,
-              rating: registration.player?.rating ?? 0,
-            }));
+          if (detail?.tournament) {
+            slug = detail.tournament.slug;
+            teamConfig = detail.tournament.teamConfig ?? teamConfig;
+          }
+          const confirmed = (detail?.registrations ?? []).filter(
+            (registration) => registration.status === "confirmed",
+          );
+          entries = confirmed.map((registration) => ({
+            playerId: registration.playerId,
+            name: registration.player
+              ? `${registration.player.lastName} ${registration.player.firstName.charAt(0)}.`
+              : registration.playerId,
+            seed: registration.seed,
+            rating: registration.player?.rating ?? 0,
+          }));
+          if (tournament.type === "teams") {
+            const byId = new Map<
+              string,
+              { id: string; firstName: string; lastName: string; level: string; rating: number }
+            >();
+            for (const registration of confirmed) {
+              if (registration.playerId) {
+                byId.set(registration.playerId, {
+                  id: registration.playerId,
+                  firstName: registration.player?.firstName ?? "",
+                  lastName: registration.player?.lastName ?? "",
+                  level: registration.player?.category ?? "challenger",
+                  rating: registration.player?.rating ?? 0,
+                });
+              }
+              if (registration.partnerId) {
+                byId.set(registration.partnerId, {
+                  id: registration.partnerId,
+                  firstName: registration.partner?.firstName ?? "",
+                  lastName: registration.partner?.lastName ?? "",
+                  level: registration.partner?.category ?? registration.player?.category ?? "challenger",
+                  rating: registration.partner?.rating ?? 0,
+                });
+              }
+            }
+            teamPlayers = [...byId.values()];
+          }
         } catch {
           entries = [];
+          teamPlayers = [];
         }
         return {
           id: tournament.id,
           title: tournament.title,
+          slug,
           format: tournament.format,
           type: tournament.type,
           category: tournament.category,
           maxParticipants: tournament.maxParticipants,
           status: tournament.status,
+          teamConfig,
           entries,
+          teamPlayers,
         };
       }),
     );

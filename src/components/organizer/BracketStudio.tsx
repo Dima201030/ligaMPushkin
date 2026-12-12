@@ -15,7 +15,7 @@ import {
   Upload,
   Users,
 } from "lucide-react";
-import type { Match, TournamentFormat } from "@/lib/types";
+import type { Match, TeamConfig, TournamentFormat } from "@/lib/types";
 import { FORMATS, FORMAT_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import {
@@ -37,18 +37,23 @@ import {
 import { ApiError } from "@/lib/api/client";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { DemoNote, Panel } from "./OrganizerUI";
+import { TeamTournamentManager, type TeamPlayerOption } from "./TeamTournamentManager";
+import { defaultTeamConfig } from "./TeamConfigEditor";
 
 const SLOT_DND_MIME = "application/x-pairly-bracket-slot";
 
 export interface BracketSource {
   id: string;
   title: string;
+  slug: string;
   format: TournamentFormat;
   type: keyof typeof TYPE_BY_VALUE;
   category: Parameters<typeof CategoryBadge>[0]["category"];
   maxParticipants: number;
   status: string;
+  teamConfig?: TeamConfig;
   entries: { playerId: string; name: string; seed?: number; rating: number }[];
+  teamPlayers?: TeamPlayerOption[];
 }
 
 type Seeding = "seed" | "rating" | "random";
@@ -423,11 +428,13 @@ export function BracketStudio({
   const [loadingBracket, setLoadingBracket] = useState(false);
 
   const source = sources.find((item) => item.id === sourceId);
+  const isTeamTournament = source?.type === "teams";
 
   useEffect(() => {
-    if (!sourceId) {
+    if (!sourceId || isTeamTournament) {
       setApiMatches([]);
       setBracketMeta(null);
+      setLoadingBracket(false);
       return;
     }
     let cancelled = false;
@@ -454,7 +461,7 @@ export function BracketStudio({
     return () => {
       cancelled = true;
     };
-  }, [sourceId]);
+  }, [sourceId, isTeamTournament]);
 
   const entries = useMemo<BracketEntry[]>(() => {
     if (!source) return [];
@@ -588,6 +595,86 @@ export function BracketStudio({
   const canUseThirdPlace = format === "olympic";
   const isGroups = format === "groups_playoff";
   const hasContent = showApi ? apiRounds.length > 0 : Boolean(draw);
+  const teamConfig = source?.teamConfig ?? defaultTeamConfig();
+  const rubberSummary = teamConfig.rubbers.map((rubber) => rubber.label).join(", ");
+
+  if (isTeamTournament && source) {
+    return (
+      <div className="space-y-8">
+        <div className="grid gap-8 xl:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="space-y-8">
+            <Panel
+              title="Командная встреча"
+              description="Индивидуальные системы жеребьёвки здесь не используются"
+            >
+              <div className="space-y-3">
+                <label className="block">
+                  <span className="field-label">Турнир</span>
+                  <select className="field text-xs" value={sourceId} onChange={(event) => pickSource(event.target.value)}>
+                    {sources.length === 0 && <option value="">Нет турниров</option>}
+                    {sources.map((item) => (
+                      <option key={item.id} value={item.id}>{item.title}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <CategoryBadge category={source.category} withName={false} />
+                  <span className="badge badge-neutral text-[0.55rem]">{TYPE_BY_VALUE[source.type].label}</span>
+                  <span className="badge badge-outline text-[0.55rem]">
+                    {source.teamPlayers?.length ?? source.entries.length} игроков в заявках
+                  </span>
+                </div>
+
+                <p className="text-[0.72rem] leading-relaxed text-ink-muted">
+                  Организатор собирает команды, создаёт встречи и назначает пары «кто с кем» только между
+                  командами. Число одиночек и пар задаётся в регламенте встречи.
+                </p>
+
+                <dl className="space-y-2 border-t border-line pt-3 text-[0.68rem]">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-ink-muted">Состав встречи</dt>
+                    <dd className="text-right text-ink">{rubberSummary || "не задан"}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-ink-muted">Геймы</dt>
+                    <dd className="text-right text-ink">
+                      {(teamConfig.gameTarget ?? 0) === 0 ? "полный сет" : `до ${teamConfig.gameTarget}`}
+                    </dd>
+                  </div>
+                </dl>
+
+                <Link href={`/organizer/tournaments/${source.id}`} className="btn btn-secondary btn-sm w-full">
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  Карточка турнира
+                </Link>
+              </div>
+            </Panel>
+
+            <DemoNote>
+              Олимпийская, круговая, группы и двойное выбывание — только для личных турниров. Для командного
+              используйте встречи команд и редактор пар ниже.
+            </DemoNote>
+          </aside>
+
+          <div className="min-w-0">
+            <Panel
+              title="Встречи и пары"
+              description="Создайте встречу, затем назначьте мини-матчи между командами. Можно подсказать пары по рейтингу."
+            >
+              <TeamTournamentManager
+                tournamentId={source.id}
+                tournamentSlug={source.slug}
+                format={source.format}
+                config={teamConfig}
+                players={source.teamPlayers ?? []}
+              />
+            </Panel>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-8 xl:grid-cols-[300px_minmax(0,1fr)]">
