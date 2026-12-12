@@ -382,6 +382,24 @@ export async function suggestTiePairings(
   return { ok: true, rubbers };
 }
 
+export async function addTieRubber(
+  tieId: string,
+  kind: "singles" | "doubles",
+  label?: string,
+): Promise<{ ok: true; tie: TeamTie } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<ApiTie & ApiErrorBody>(
+    `/organizer/team-ties/${encodeURIComponent(tieId)}/rubbers`,
+    {
+      method: "POST",
+      body: JSON.stringify({ kind, label: label || undefined }),
+    },
+  );
+  if ((response.status === 201 || response.ok) && data?.id) {
+    return { ok: true, tie: mapTie(data as ApiTie) };
+  }
+  return { ok: false, error: data?.message ?? "Не удалось добавить мини-матч" };
+}
+
 export async function createOrganizerTeamTie(
   tournamentId: string,
   input: { homeTeamId: string; awayTeamId: string; roundLabel?: string },
