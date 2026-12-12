@@ -47,18 +47,20 @@ export function TournamentCard({
   return (
     <article className={cn("group flex h-full flex-col card-stagger-item", className)}>
       <PrefetchLink href={tournamentPath(tournament.clubSlug, tournament.slug)} className="flex h-full flex-col">
-        <div className="cover-image relative aspect-[4/3] shrink-0 overflow-hidden">
+        <div className="cover-image relative aspect-[4/3] shrink-0 overflow-hidden rounded-[1.75rem]">
           {tournament.coverUrl ? (
             <BlurImage src={tournament.coverUrl} alt="" className="size-full" imgClassName="cover-kenburns size-full object-cover" />
           ) : (
             <div className="size-full court-pattern-static" aria-hidden="true" />
           )}
-          <span className="absolute left-0 top-0 bg-canvas px-2.5 py-1.5">
-            <StatusPill status={tournament.status} />
-          </span>
-          <span className="absolute right-0 top-0 bg-canvas px-2.5 py-1.5">
-            <CategoryBadge category={tournament.category} />
-          </span>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-3.5 pt-3.5 sm:px-4 sm:pt-4">
+            <span className="pointer-events-auto max-w-[62%] rounded-full bg-navy/55 p-0.5">
+              <StatusPill status={tournament.status} tone="dark" className="max-w-full" />
+            </span>
+            <span className="pointer-events-auto shrink-0 rounded-full bg-navy/55 p-0.5">
+              <CategoryBadge category={tournament.category} tone="dark" />
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-1 flex-col pt-4">
