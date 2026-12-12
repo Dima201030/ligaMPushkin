@@ -75,6 +75,7 @@ export interface ApiTeamConfig {
   lineup_mode: "blind" | "open";
   player_can_play_multiple: boolean;
   max_rubbers_per_player: number;
+  game_target?: number;
 }
 
 export function mapTeamConfig(raw: ApiTeamConfig | null | undefined): TeamConfig | undefined {
@@ -89,6 +90,7 @@ export function mapTeamConfig(raw: ApiTeamConfig | null | undefined): TeamConfig
     lineupMode: raw.lineup_mode,
     playerCanPlayMultiple: raw.player_can_play_multiple,
     maxRubbersPerPlayer: raw.max_rubbers_per_player,
+    gameTarget: raw.game_target ?? 0,
   };
 }
 
@@ -103,6 +105,7 @@ export function serializeTeamConfig(config: TeamConfig): ApiTeamConfig {
     lineup_mode: config.lineupMode,
     player_can_play_multiple: config.playerCanPlayMultiple,
     max_rubbers_per_player: config.maxRubbersPerPlayer,
+    game_target: config.gameTarget ?? 0,
   };
 }
 
