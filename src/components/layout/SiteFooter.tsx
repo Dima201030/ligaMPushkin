@@ -16,6 +16,7 @@ const LINK_GROUPS = [
     title: "Платформа",
     links: [
       { href: "/about", label: "Организаторам" },
+      { href: "/clubs", label: "Клубы" },
       { href: "/#features", label: "Возможности" },
       { href: "/#how", label: "Как это работает" },
       { href: "/#faq", label: "Вопросы" },
