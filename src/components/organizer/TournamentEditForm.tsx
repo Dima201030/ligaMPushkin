@@ -26,6 +26,13 @@ import { TOURNAMENT_LIMITS, validateTournamentFields } from "@/lib/tournament-li
 import { cn } from "@/lib/utils";
 import { Panel } from "./OrganizerUI";
 import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
+import { TournamentCreatorField, type CreatorOption } from "./TournamentCreatorField";
+
+export type EditFormUser = {
+  id: string;
+  firstName: string;
+  lastName: string;
+};
 
 function toLocalInput(value: string | undefined) {
   if (!value) return "";
@@ -42,7 +49,13 @@ function fromLocalInput(value: string) {
   return date.toISOString();
 }
 
-export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
+export function TournamentEditForm({
+  tournament,
+  currentUser,
+}: {
+  tournament: Tournament;
+  currentUser: EditFormUser;
+}) {
   const router = useRouter();
   const [form, setForm] = useState({
     title: tournament.title,
@@ -64,11 +77,28 @@ export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
     maxParticipants: String(tournament.maxParticipants),
     regulations: tournament.regulations,
     teamConfig: tournament.teamConfig ?? defaultTeamConfig(),
+    createdById: tournament.createdById ?? tournament.createdBy?.id ?? "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempted, setAttempted] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+
+  const creatorBaseOptions = useMemo<CreatorOption[]>(() => {
+    const options: CreatorOption[] = [
+      {
+        id: currentUser.id,
+        label: `${currentUser.firstName} ${currentUser.lastName}`.trim() || "Вы",
+      },
+    ];
+    if (tournament.createdBy?.id) {
+      options.push({
+        id: tournament.createdBy.id,
+        label: `${tournament.createdBy.firstName} ${tournament.createdBy.lastName}`.trim(),
+      });
+    }
+    return options;
+  }, [currentUser, tournament.createdBy]);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -125,6 +155,7 @@ export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
       maxParticipants: Number(form.maxParticipants) || tournament.maxParticipants,
       regulations: form.regulations.trim(),
       teamConfig: form.type === "teams" ? form.teamConfig : undefined,
+      createdById: form.createdById,
       clubSlug: tournament.clubSlug,
     });
     setBusy(false);
@@ -152,6 +183,12 @@ export function TournamentEditForm({ tournament }: { tournament: Tournament }) {
                 Клуб на карточке только для чтения. Чтобы провести турнир под другим клубом, создайте новый.
               </span>
             </div>
+            <TournamentCreatorField
+              value={form.createdById}
+              onChange={(next) => update("createdById", next)}
+              clubSlug={tournament.clubSlug}
+              baseOptions={creatorBaseOptions}
+            />
             <label className="block">
               <span className="field-label">Название турнира</span>
               <input

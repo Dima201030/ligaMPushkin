@@ -391,6 +391,8 @@ export type CreateTournamentInput = {
   regulations: string;
   season?: number;
   teamConfig?: TeamConfig;
+  /** Optional public creator; empty string clears. Omit to keep API default/existing. */
+  createdById?: string;
   /** Club on the tournament card — not a global current-club switcher. */
   clubId?: string;
   clubSlug?: string;
@@ -426,6 +428,7 @@ export async function createOrganizerTournament(
         regulations: input.regulations,
         season: input.season,
         team_config: input.teamConfig ? serializeTeamConfig(input.teamConfig) : undefined,
+        created_by_id: input.createdById !== undefined ? input.createdById : undefined,
         club_id: input.clubId,
         club_slug: input.clubSlug,
       }),
@@ -466,6 +469,7 @@ export async function updateOrganizerTournament(
   if (input.regulations !== undefined) body.regulations = input.regulations;
   if (input.season !== undefined) body.season = input.season;
   if (input.teamConfig !== undefined) body.team_config = serializeTeamConfig(input.teamConfig);
+  if (input.createdById !== undefined) body.created_by_id = input.createdById;
 
   const { response, data } = await apiRequest<{ tournament: ApiTournament } & ApiErrorBody>(
     `/organizer/tournaments/${encodeURIComponent(id)}`,

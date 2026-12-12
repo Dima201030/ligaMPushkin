@@ -4,6 +4,9 @@ import { Plus, Trash2 } from "lucide-react";
 import type { TeamConfig, TeamRubberKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** Safety ceiling aligned with Go teams.MaxRubbersPerTie — not a product “meeting = N” rule. */
+export const MAX_RUBBERS_PER_TIE = 32;
+
 const DEFAULT_TEAM_CONFIG: TeamConfig = {
   rosterMin: 3,
   rosterMax: 8,
@@ -59,7 +62,7 @@ export function TeamConfigEditor({
   }
 
   function addRubber(kind: TeamRubberKind) {
-    if (value.rubbers.length >= 9) return;
+    if (value.rubbers.length >= MAX_RUBBERS_PER_TIE) return;
     const count = value.rubbers.filter((item) => item.kind === kind).length + 1;
     patch({
       rubbers: [
@@ -111,18 +114,30 @@ export function TeamConfigEditor({
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => addRubber("singles")} disabled={value.rubbers.length >= 9}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => addRubber("singles")}
+            disabled={value.rubbers.length >= MAX_RUBBERS_PER_TIE}
+          >
             <Plus className="size-3.5" aria-hidden="true" />
             Одиночка
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => addRubber("doubles")} disabled={value.rubbers.length >= 9}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => addRubber("doubles")}
+            disabled={value.rubbers.length >= MAX_RUBBERS_PER_TIE}
+          >
             <Plus className="size-3.5" aria-hidden="true" />
             Пара
           </button>
         </div>
         <p className="mt-2 text-[0.66rem] leading-relaxed text-ink-muted">
-          Встреча состоит из {value.rubbers.length} мини-матчей. Для расстановки нужно минимум {required}{" "}
-          {required === 1 ? "игрок" : required < 5 ? "игрока" : "игроков"} в составе с учётом лимита выходов.
+          Сейчас в регламенте {value.rubbers.length}{" "}
+          {value.rubbers.length === 1 ? "мини-матч" : value.rubbers.length < 5 ? "мини-матча" : "мини-матчей"}
+          — число одиночек и пар задаёте вы. Для расстановки нужно минимум {required}{" "}
+          {required === 1 ? "игрок" : required < 5 ? "игрока" : "игроков"} с учётом лимита выходов.
         </p>
       </div>
 
