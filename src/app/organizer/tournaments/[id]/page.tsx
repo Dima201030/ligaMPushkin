@@ -353,7 +353,7 @@ export default async function OrganizerTournamentPage({
               </div>
               <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-secondary mt-3 w-full">
                 <Network className="size-4" aria-hidden="true" />
-                Открыть генератор сеток
+                {isTeams ? "Встречи и пары команд" : "Открыть генератор сеток"}
               </Link>
             </Panel>
 
