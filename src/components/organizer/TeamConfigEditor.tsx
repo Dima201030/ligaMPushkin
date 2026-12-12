@@ -192,6 +192,10 @@ export function TeamConfigEditor({
         </label>
       </div>
       <p className="text-[0.66rem] leading-relaxed text-ink-muted">
+        У команд могут быть разные составы — важно уложиться в минимум и максимум. Число
+        одиночек и пар во встрече задаёте отдельно выше.
+      </p>
+      <p className="text-[0.66rem] leading-relaxed text-ink-muted">
         Если сыграли больше геймов, чем в регламенте (например, полный сет при «до 4»), счёт всё равно принимается.
       </p>
 
