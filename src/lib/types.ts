@@ -138,6 +138,11 @@ export interface TeamConfig {
   lineupMode: "blind" | "open";
   playerCanPlayMultiple: boolean;
   maxRubbersPerPlayer: number;
+  /**
+   * Games to win one mini-match set.
+   * 0 = full tennis set; N = play to N. Overshooting N is still accepted.
+   */
+  gameTarget: number;
 }
 
 export interface TeamMember {

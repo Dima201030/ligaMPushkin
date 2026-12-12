@@ -18,6 +18,7 @@ const DEFAULT_TEAM_CONFIG: TeamConfig = {
   lineupMode: "blind",
   playerCanPlayMultiple: true,
   maxRubbersPerPlayer: 2,
+  gameTarget: 0,
 };
 
 export function minPlayersToField(config: TeamConfig): number {
@@ -126,7 +127,7 @@ export function TeamConfigEditor({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="block">
           <span className="field-label">Победа во встрече</span>
           <select className="field" value={value.winTarget} onChange={(event) => patch({ winTarget: Number(event.target.value) })}>
@@ -136,6 +137,20 @@ export function TeamConfigEditor({
                 До {index + 1} {index === 0 ? "победы" : "побед"}
               </option>
             ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="field-label">Регламент геймов</span>
+          <select
+            className="field"
+            value={value.gameTarget ?? 0}
+            onChange={(event) => patch({ gameTarget: Number(event.target.value) })}
+          >
+            <option value={0}>Полный сет</option>
+            <option value={4}>До 4 геймов</option>
+            <option value={6}>До 6 геймов</option>
+            <option value={8}>До 8 геймов</option>
+            <option value={10}>До 10 геймов</option>
           </select>
         </label>
         <label className="block">
@@ -161,6 +176,9 @@ export function TeamConfigEditor({
           />
         </label>
       </div>
+      <p className="text-[0.66rem] leading-relaxed text-ink-muted">
+        Если сыграли больше геймов, чем в регламенте (например, полный сет при «до 4»), счёт всё равно принимается.
+      </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">

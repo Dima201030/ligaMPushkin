@@ -320,6 +320,89 @@ export async function unpublishTieLineup(
   return { ok: false, error: data?.message ?? "Не удалось снять публикацию" };
 }
 
+export type TiePairingRubber = {
+  position: number;
+  homePlayerId: string;
+  homePartnerId?: string;
+  awayPlayerId: string;
+  awayPartnerId?: string;
+};
+
+export async function saveTiePairings(
+  tieId: string,
+  rubbers: TiePairingRubber[],
+  publish: boolean,
+): Promise<{ ok: true; tie: TeamTie } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<ApiTie & ApiErrorBody>(
+    `/organizer/team-ties/${encodeURIComponent(tieId)}/pairings`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        publish,
+        rubbers: rubbers.map((item) => ({
+          position: item.position,
+          homePlayerId: item.homePlayerId,
+          homePartnerId: item.homePartnerId,
+          awayPlayerId: item.awayPlayerId,
+          awayPartnerId: item.awayPartnerId,
+        })),
+      }),
+    },
+  );
+  if (response.ok && data?.id) {
+    return { ok: true, tie: mapTie(data as ApiTie) };
+  }
+  return { ok: false, error: data?.message ?? "Не удалось сохранить пары" };
+}
+
+export async function suggestTiePairings(
+  tieId: string,
+): Promise<{ ok: true; rubbers: TiePairingRubber[] } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<
+    {
+      rubbers?: Array<{
+        position: number;
+        homePlayerId: string;
+        homePartnerId?: string;
+        awayPlayerId: string;
+        awayPartnerId?: string;
+      }>;
+    } & ApiErrorBody
+  >(`/organizer/team-ties/${encodeURIComponent(tieId)}/pairings/suggest`, { method: "POST" });
+  if (!response.ok) {
+    return { ok: false, error: data?.message ?? "Не удалось подобрать пары" };
+  }
+  const rubbers = (data?.rubbers ?? []).map((item) => ({
+    position: item.position,
+    homePlayerId: item.homePlayerId,
+    homePartnerId: item.homePartnerId || undefined,
+    awayPlayerId: item.awayPlayerId,
+    awayPartnerId: item.awayPartnerId || undefined,
+  }));
+  return { ok: true, rubbers };
+}
+
+export async function createOrganizerTeamTie(
+  tournamentId: string,
+  input: { homeTeamId: string; awayTeamId: string; roundLabel?: string },
+): Promise<{ ok: true; tie: TeamTie } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<ApiTie & ApiErrorBody>(
+    `/organizer/tournaments/${encodeURIComponent(tournamentId)}/team-ties`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        homeTeamId: input.homeTeamId,
+        awayTeamId: input.awayTeamId,
+        roundLabel: input.roundLabel,
+      }),
+    },
+  );
+  if (response.ok && data?.id) {
+    return { ok: true, tie: mapTie(data as ApiTie) };
+  }
+  return { ok: false, error: data?.message ?? "Не удалось создать встречу" };
+}
+
 export async function updateTieSchedule(
   tieId: string,
   input: { scheduledAt?: string; court?: string; version: number },

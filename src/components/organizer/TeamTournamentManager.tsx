@@ -10,6 +10,7 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Sparkles,
   Star,
   Trash2,
   Trophy,
@@ -20,6 +21,7 @@ import type { Team, TeamConfig, TeamTie } from "@/lib/types";
 import {
   addOrganizerTeamMember,
   createOrganizerTeam,
+  createOrganizerTeamTie,
   deleteOrganizerTeam,
   generateOrganizerTies,
   listOrganizerTeams,
@@ -28,9 +30,12 @@ import {
   removeOrganizerTeamMember,
   resetOrganizerTies,
   saveTieLineup,
+  saveTiePairings,
+  suggestTiePairings,
   unpublishTieLineup,
   updateOrganizerTeam,
   updateTieSchedule,
+  type TiePairingRubber,
 } from "@/lib/api/teams";
 import { cn, formatDateTime } from "@/lib/utils";
 import { minPlayersToField } from "./TeamConfigEditor";
@@ -44,6 +49,10 @@ export interface TeamPlayerOption {
 }
 
 type Draft = Record<number, { playerId: string; partnerId: string }>;
+type PairingDraft = Record<
+  number,
+  { homePlayerId: string; homePartnerId: string; awayPlayerId: string; awayPartnerId: string }
+>;
 
 const MATCH_STATUS_LABEL: Record<string, string> = {
   scheduled: "Запланирована",
@@ -90,7 +99,11 @@ export function TeamTournamentManager({
   const [expandedTie, setExpandedTie] = useState<string | null>(null);
   const [lineupTeam, setLineupTeam] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [pairingDrafts, setPairingDrafts] = useState<Record<string, PairingDraft>>({});
   const [scheduleDraft, setScheduleDraft] = useState<Record<string, { at: string; court: string }>>({});
+  const [customHome, setCustomHome] = useState("");
+  const [customAway, setCustomAway] = useState("");
+  const [customLabel, setCustomLabel] = useState("Встреча");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -260,6 +273,20 @@ export function TeamTournamentManager({
     setDrafts((prev) => ({ ...prev, [key]: next }));
   }
 
+  function ensurePairingDraft(tie: TeamTie) {
+    if (pairingDrafts[tie.id]) return;
+    const next: PairingDraft = {};
+    for (const rubber of tie.rubbers) {
+      next[rubber.position] = {
+        homePlayerId: rubber.home[0]?.playerId ?? "",
+        homePartnerId: rubber.home[1]?.playerId ?? "",
+        awayPlayerId: rubber.away[0]?.playerId ?? "",
+        awayPartnerId: rubber.away[1]?.playerId ?? "",
+      };
+    }
+    setPairingDrafts((prev) => ({ ...prev, [tie.id]: next }));
+  }
+
   function openTie(tie: TeamTie) {
     const next = expandedTie === tie.id ? null : tie.id;
     setExpandedTie(next);
@@ -268,6 +295,7 @@ export function TeamTournamentManager({
       const team = side === "home" ? tie.homeTeam : tie.awayTeam;
       setLineupTeam(team?.id ?? null);
       ensureDraft(tie, side);
+      ensurePairingDraft(tie);
       setScheduleDraft((prev) => ({
         ...prev,
         [tie.id]: {
@@ -347,6 +375,104 @@ export function TeamTournamentManager({
       return;
     }
     await load();
+  }
+
+  function updatePairingDraft(
+    tieId: string,
+    position: number,
+    patch: Partial<{ homePlayerId: string; homePartnerId: string; awayPlayerId: string; awayPartnerId: string }>,
+  ) {
+    setPairingDrafts((prev) => ({
+      ...prev,
+      [tieId]: {
+        ...(prev[tieId] ?? {}),
+        [position]: {
+          ...(prev[tieId]?.[position] ?? {
+            homePlayerId: "",
+            homePartnerId: "",
+            awayPlayerId: "",
+            awayPartnerId: "",
+          }),
+          ...patch,
+        },
+      },
+    }));
+  }
+
+  async function handleSavePairings(tie: TeamTie, publish: boolean) {
+    const draft = pairingDrafts[tie.id];
+    if (!draft) return;
+    setBusy(`pairings-${tie.id}`);
+    const rubbers: TiePairingRubber[] = config.rubbers.map((_, index) => {
+      const position = index + 1;
+      const row = draft[position] ?? {
+        homePlayerId: "",
+        homePartnerId: "",
+        awayPlayerId: "",
+        awayPartnerId: "",
+      };
+      return {
+        position,
+        homePlayerId: row.homePlayerId,
+        homePartnerId: row.homePartnerId || undefined,
+        awayPlayerId: row.awayPlayerId,
+        awayPartnerId: row.awayPartnerId || undefined,
+      };
+    });
+    const result = await saveTiePairings(tie.id, rubbers, publish);
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    replaceTie(result.tie);
+    setPairingDrafts((prev) => {
+      const next = { ...prev };
+      delete next[tie.id];
+      return next;
+    });
+    setError(null);
+  }
+
+  async function handleSuggestPairings(tie: TeamTie) {
+    setBusy(`suggest-${tie.id}`);
+    const result = await suggestTiePairings(tie.id);
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    const next: PairingDraft = {};
+    for (const rubber of result.rubbers) {
+      next[rubber.position] = {
+        homePlayerId: rubber.homePlayerId,
+        homePartnerId: rubber.homePartnerId ?? "",
+        awayPlayerId: rubber.awayPlayerId,
+        awayPartnerId: rubber.awayPartnerId ?? "",
+      };
+    }
+    setPairingDrafts((prev) => ({ ...prev, [tie.id]: next }));
+    setError(null);
+  }
+
+  async function handleCreateCustomTie(event: React.FormEvent) {
+    event.preventDefault();
+    if (!customHome || !customAway || customHome === customAway || busy) return;
+    setBusy("create-tie");
+    const result = await createOrganizerTeamTie(tournamentId, {
+      homeTeamId: customHome,
+      awayTeamId: customAway,
+      roundLabel: customLabel.trim() || "Встреча",
+    });
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setTies((prev) => [...prev, result.tie]);
+    setCustomHome("");
+    setCustomAway("");
+    setError(null);
   }
 
   async function handleSchedule(tie: TeamTie) {
@@ -554,7 +680,8 @@ export function TeamTournamentManager({
             <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-muted">
               {config.rubbers.length} мини-матчей во встрече:{" "}
               {config.rubbers.map((rubber) => rubber.label).join(", ")}. Победа —{" "}
-              {config.winTarget === 0 ? "после всех мини-матчей" : `до ${config.winTarget}`}.
+              {config.winTarget === 0 ? "после всех мини-матчей" : `до ${config.winTarget}`}.{" "}
+              Геймы: {(config.gameTarget ?? 0) === 0 ? "полный сет" : `до ${config.gameTarget}`}.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -600,11 +727,53 @@ export function TeamTournamentManager({
           </p>
         ) : null}
 
+        {activeTeams.length >= 2 ? (
+          <form onSubmit={handleCreateCustomTie} className="mb-4 flex flex-wrap items-end gap-2 border-y border-line py-3">
+            <label className="block min-w-[8rem] flex-1">
+              <span className="field-label">Хозяева</span>
+              <select className="field" value={customHome} onChange={(event) => setCustomHome(event.target.value)}>
+                <option value="">Команда…</option>
+                {activeTeams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block min-w-[8rem] flex-1">
+              <span className="field-label">Гости</span>
+              <select className="field" value={customAway} onChange={(event) => setCustomAway(event.target.value)}>
+                <option value="">Команда…</option>
+                {activeTeams
+                  .filter((team) => team.id !== customHome)
+                  .map((team) => (
+                    <option key={team.id} value={team.id}>
+                      {team.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="block w-36">
+              <span className="field-label">Подпись</span>
+              <input className="field" value={customLabel} maxLength={60} onChange={(event) => setCustomLabel(event.target.value)} />
+            </label>
+            <button
+              type="submit"
+              className="btn btn-secondary btn-sm"
+              disabled={!customHome || !customAway || customHome === customAway || busy === "create-tie"}
+            >
+              {busy === "create-tie" ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Plus className="size-3.5" aria-hidden="true" />}
+              Добавить встречу
+            </button>
+          </form>
+        ) : null}
+
         {loading ? (
           <p className="py-6 text-[0.78rem] text-ink-muted">Загружаем команды и встречи…</p>
         ) : ties.length === 0 ? (
           <p className="border-y border-line py-6 text-[0.78rem] text-ink-muted">
-            Сетка ещё не создана. Проверьте составы и сгенерируйте встречи.
+            Сетка ещё не создана. Сгенерируйте олимпийскую/круговую или добавьте встречу вручную — организатор сам
+            выбирает, кто с кем играет.
           </p>
         ) : (
           <div className="space-y-6">
@@ -659,48 +828,71 @@ export function TeamTournamentManager({
                         {isOpen ? (
                           <div className="border-t border-line bg-surface/40 px-3 py-4">
                             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  {([tie.homeTeam, tie.awayTeam] as const).map((team) =>
-                                    team ? (
-                                      <button
-                                        key={team.id}
-                                        type="button"
-                                        className={cn(
-                                          "btn btn-sm",
-                                          lineupTeam === team.id ? "btn-primary" : "btn-secondary",
-                                        )}
-                                        onClick={() => selectLineupTeam(tie, team.id)}
-                                      >
-                                        {team.name}
-                                      </button>
-                                    ) : null,
-                                  )}
-                                </div>
-
-                                {lineupTeam ? (
-                                  <LineupEditor
+                              <div className="min-w-0 space-y-5">
+                                {tie.homeTeam && tie.awayTeam ? (
+                                  <PairingsEditor
                                     tie={tie}
-                                    team={teams.find((team) => team.id === lineupTeam)}
+                                    homeTeam={teams.find((team) => team.id === tie.homeTeam?.id)}
+                                    awayTeam={teams.find((team) => team.id === tie.awayTeam?.id)}
                                     config={config}
-                                    draft={drafts[draftKey(tie.id, lineupTeam)]}
-                                    published={lineupTeam === tie.homeTeam?.id ? homePublished : awayPublished}
-                                    busy={busy === `lineup-${tie.id}` || busy === `publish-${tie.id}`}
-                                    onChange={(position, patch) => updateDraft(tie.id, lineupTeam, position, patch)}
-                                    onSave={(publish) => {
-                                      const team = teams.find((item) => item.id === lineupTeam);
-                                      if (team) void handleSaveLineup(tie, team, publish);
-                                    }}
-                                    onUnpublish={() => {
-                                      const team = teams.find((item) => item.id === lineupTeam);
-                                      if (team) void handleUnpublish(tie, team);
-                                    }}
+                                    draft={pairingDrafts[tie.id]}
+                                    busy={busy === `pairings-${tie.id}` || busy === `suggest-${tie.id}`}
+                                    onChange={(position, patch) => updatePairingDraft(tie.id, position, patch)}
+                                    onSuggest={() => void handleSuggestPairings(tie)}
+                                    onSave={(publish) => void handleSavePairings(tie, publish)}
                                   />
                                 ) : (
-                                  <p className="mt-3 text-[0.72rem] text-ink-muted">
-                                    Соперник ещё не определён — расстановка станет доступна после предыдущих встреч.
+                                  <p className="text-[0.72rem] text-ink-muted">
+                                    Соперник ещё не определён — пары станут доступны после предыдущих встреч.
                                   </p>
                                 )}
+
+                                <div>
+                                  <span className="field-label">Расстановка по командам</span>
+                                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    {([tie.homeTeam, tie.awayTeam] as const).map((team) =>
+                                      team ? (
+                                        <button
+                                          key={team.id}
+                                          type="button"
+                                          className={cn(
+                                            "btn btn-sm",
+                                            lineupTeam === team.id ? "btn-primary" : "btn-secondary",
+                                          )}
+                                          onClick={() => selectLineupTeam(tie, team.id)}
+                                        >
+                                          {team.name}
+                                          {team.id === tie.homeTeam?.id
+                                            ? homePublished
+                                              ? " · сдано"
+                                              : ""
+                                            : awayPublished
+                                              ? " · сдано"
+                                              : ""}
+                                        </button>
+                                      ) : null,
+                                    )}
+                                  </div>
+                                  {lineupTeam ? (
+                                    <LineupEditor
+                                      tie={tie}
+                                      team={teams.find((team) => team.id === lineupTeam)}
+                                      config={config}
+                                      draft={drafts[draftKey(tie.id, lineupTeam)]}
+                                      published={lineupTeam === tie.homeTeam?.id ? homePublished : awayPublished}
+                                      busy={busy === `lineup-${tie.id}` || busy === `publish-${tie.id}`}
+                                      onChange={(position, patch) => updateDraft(tie.id, lineupTeam, position, patch)}
+                                      onSave={(publish) => {
+                                        const team = teams.find((item) => item.id === lineupTeam);
+                                        if (team) void handleSaveLineup(tie, team, publish);
+                                      }}
+                                      onUnpublish={() => {
+                                        const team = teams.find((item) => item.id === lineupTeam);
+                                        if (team) void handleUnpublish(tie, team);
+                                      }}
+                                    />
+                                  ) : null}
+                                </div>
                               </div>
 
                               <div className="space-y-4">
@@ -780,6 +972,157 @@ export function TeamTournamentManager({
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+function PairingsEditor({
+  tie,
+  homeTeam,
+  awayTeam,
+  config,
+  draft,
+  busy,
+  onChange,
+  onSuggest,
+  onSave,
+}: {
+  tie: TeamTie;
+  homeTeam?: Team;
+  awayTeam?: Team;
+  config: TeamConfig;
+  draft?: PairingDraft;
+  busy: boolean;
+  onChange: (
+    position: number,
+    patch: Partial<{ homePlayerId: string; homePartnerId: string; awayPlayerId: string; awayPartnerId: string }>,
+  ) => void;
+  onSuggest: () => void;
+  onSave: (publish: boolean) => void;
+}) {
+  if (!homeTeam || !awayTeam) {
+    return <p className="text-[0.72rem] text-ink-muted">Нужны обе команды, чтобы назначить пары.</p>;
+  }
+  const homeMembers = homeTeam.members;
+  const awayMembers = awayTeam.members;
+  const ready = config.rubbers.every((rubber, index) => {
+    const row = draft?.[index + 1];
+    if (!row?.homePlayerId || !row.awayPlayerId) return false;
+    if (rubber.kind === "doubles" && (!row.homePartnerId || !row.awayPartnerId)) return false;
+    return true;
+  });
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h4 className="text-[0.82rem] font-medium text-ink">Кто с кем</h4>
+          <p className="mt-1 text-[0.66rem] leading-relaxed text-ink-muted">
+            Организатор назначает пары сам: только игроки разных команд. Подсказка по рейтингу — черновик, его можно
+            править.
+          </p>
+        </div>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onSuggest} disabled={busy}>
+          {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Sparkles className="size-3.5" aria-hidden="true" />}
+          По рейтингу
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        {config.rubbers.map((rubber, index) => {
+          const position = index + 1;
+          const row = draft?.[position] ?? {
+            homePlayerId: "",
+            homePartnerId: "",
+            awayPlayerId: "",
+            awayPartnerId: "",
+          };
+          return (
+            <div key={`${tie.id}-pair-${position}`} className="border-t border-line pt-3">
+              <span className="text-[0.68rem] text-ink-muted">{rubber.label}</span>
+              <div className="mt-2 grid gap-2 md:grid-cols-2">
+                <div className="space-y-2">
+                  <span className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-faint">{homeTeam.name}</span>
+                  <select
+                    className="field"
+                    value={row.homePlayerId}
+                    onChange={(event) => onChange(position, { homePlayerId: event.target.value })}
+                    aria-label={`${rubber.label}: хозяин`}
+                  >
+                    <option value="">Игрок…</option>
+                    {homeMembers.map((member) => (
+                      <option key={member.playerId} value={member.playerId}>
+                        {playerName(member)} · {Math.round(member.rating)}
+                      </option>
+                    ))}
+                  </select>
+                  {rubber.kind === "doubles" ? (
+                    <select
+                      className="field"
+                      value={row.homePartnerId}
+                      onChange={(event) => onChange(position, { homePartnerId: event.target.value })}
+                      aria-label={`${rubber.label}: партнёр хозяев`}
+                    >
+                      <option value="">Партнёр…</option>
+                      {homeMembers
+                        .filter((member) => member.playerId !== row.homePlayerId)
+                        .map((member) => (
+                          <option key={member.playerId} value={member.playerId}>
+                            {playerName(member)} · {Math.round(member.rating)}
+                          </option>
+                        ))}
+                    </select>
+                  ) : null}
+                </div>
+                <div className="space-y-2">
+                  <span className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-faint">{awayTeam.name}</span>
+                  <select
+                    className="field"
+                    value={row.awayPlayerId}
+                    onChange={(event) => onChange(position, { awayPlayerId: event.target.value })}
+                    aria-label={`${rubber.label}: гость`}
+                  >
+                    <option value="">Игрок…</option>
+                    {awayMembers.map((member) => (
+                      <option key={member.playerId} value={member.playerId}>
+                        {playerName(member)} · {Math.round(member.rating)}
+                      </option>
+                    ))}
+                  </select>
+                  {rubber.kind === "doubles" ? (
+                    <select
+                      className="field"
+                      value={row.awayPartnerId}
+                      onChange={(event) => onChange(position, { awayPartnerId: event.target.value })}
+                      aria-label={`${rubber.label}: партнёр гостей`}
+                    >
+                      <option value="">Партнёр…</option>
+                      {awayMembers
+                        .filter((member) => member.playerId !== row.awayPlayerId)
+                        .map((member) => (
+                          <option key={member.playerId} value={member.playerId}>
+                            {playerName(member)} · {Math.round(member.rating)}
+                          </option>
+                        ))}
+                    </select>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => onSave(true)} disabled={!ready || busy}>
+          {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : <Lock className="size-3.5" aria-hidden="true" />}
+          Сохранить и зафиксировать
+        </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => onSave(false)} disabled={!ready || busy}>
+          <Save className="size-3.5" aria-hidden="true" />
+          Черновик пар
+        </button>
+      </div>
     </div>
   );
 }
