@@ -29,11 +29,18 @@ import { cn, formatDate, formatMoney, formatTime } from "@/lib/utils";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { MiniLabel, Panel } from "./OrganizerUI";
 import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
+import { TournamentCreatorField, type CreatorOption } from "./TournamentCreatorField";
 
 export type WizardClubOption = {
   id: string;
   slug: string;
   name: string;
+};
+
+export type WizardUser = {
+  id: string;
+  firstName: string;
+  lastName: string;
 };
 
 interface FormState {
@@ -52,6 +59,7 @@ interface FormState {
   teamConfig: TeamConfig;
   publish: "draft" | "registration_soon" | "registration_open";
   clubSlug: string;
+  createdById: string;
 }
 
 function toLocalInput(date: Date) {
@@ -73,10 +81,12 @@ export function TournamentWizard({
   venues,
   clubs = [],
   ownedClubs = [],
+  currentUser,
 }: {
   venues: Venue[];
   clubs?: WizardClubOption[];
   ownedClubs?: WizardClubOption[];
+  currentUser: WizardUser;
 }) {
   const dates = defaultDates();
   const clubOptions = useMemo(() => {
@@ -89,6 +99,15 @@ export function TournamentWizard({
   }, [clubs, ownedClubs]);
   const defaultClubSlug = ownedClubs[0]?.slug ?? clubOptions[0]?.slug ?? "";
   const isOwnerPrefill = ownedClubs.length > 0;
+  const creatorBaseOptions = useMemo<CreatorOption[]>(
+    () => [
+      {
+        id: currentUser.id,
+        label: `${currentUser.firstName} ${currentUser.lastName}`.trim() || "Вы",
+      },
+    ],
+    [currentUser],
+  );
 
   const [form, setForm] = useState<FormState>({
     title: "",
@@ -106,6 +125,7 @@ export function TournamentWizard({
     teamConfig: defaultTeamConfig(),
     publish: "registration_soon",
     clubSlug: defaultClubSlug,
+    createdById: currentUser.id,
   });
   const [submitted, setSubmitted] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -185,6 +205,7 @@ export function TournamentWizard({
       maxParticipants: Number(form.maxParticipants) || 16,
       regulations: form.regulations.trim(),
       teamConfig: form.type === "teams" ? form.teamConfig : undefined,
+      createdById: form.createdById,
       clubId: club?.id,
       clubSlug: form.clubSlug,
     });
@@ -364,6 +385,13 @@ export function TournamentWizard({
                 <span className="mt-1 block text-[0.68rem] text-negative">{errors.clubSlug}</span>
               )}
             </label>
+
+            <TournamentCreatorField
+              value={form.createdById}
+              onChange={(next) => update("createdById", next)}
+              clubSlug={form.clubSlug}
+              baseOptions={creatorBaseOptions}
+            />
 
             <label className="block">
               <span className="field-label">Название турнира</span>

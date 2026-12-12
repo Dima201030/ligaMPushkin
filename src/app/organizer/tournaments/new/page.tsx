@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function NewTournamentPage() {
-  await requireOrganizerSession();
+  const session = await requireOrganizerSession();
   const [catalog, memberships] = await Promise.all([
     fetchClubs().catch(() => []),
     fetchMyClubs().catch(() => []),
@@ -35,7 +35,16 @@ export default async function NewTournamentPage() {
         description="Клуб выбирается на карточке турнира. Глобальный «текущий клуб» не нужен — владельцы видят свой клуб по умолчанию, организаторы выбирают клуб при публикации."
       />
       <div className="px-4 py-7 md:px-8 lg:px-10">
-        <TournamentWizard venues={CLUB_VENUES} clubs={clubs} ownedClubs={ownedClubs} />
+        <TournamentWizard
+          venues={CLUB_VENUES}
+          clubs={clubs}
+          ownedClubs={ownedClubs}
+          currentUser={{
+            id: session.user.id,
+            firstName: session.user.firstName,
+            lastName: session.user.lastName,
+          }}
+        />
       </div>
     </>
   );

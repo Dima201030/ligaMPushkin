@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { getOrganizerTournament } from "@/lib/data";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { TournamentEditForm } from "@/components/organizer/TournamentEditForm";
+import { requireOrganizerSession } from "@/lib/organizer-access";
 
 export async function generateMetadata({
   params,
@@ -22,7 +23,10 @@ export default async function OrganizerTournamentEditPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const data = await getOrganizerTournament(id);
+  const [session, data] = await Promise.all([
+    requireOrganizerSession(),
+    getOrganizerTournament(id),
+  ]);
   if (!data) notFound();
 
   return (
@@ -39,7 +43,14 @@ export default async function OrganizerTournamentEditPage({
         }
       />
       <div className="px-4 py-7 md:px-8 lg:px-10">
-        <TournamentEditForm tournament={data.tournament} />
+        <TournamentEditForm
+          tournament={data.tournament}
+          currentUser={{
+            id: session.user.id,
+            firstName: session.user.firstName,
+            lastName: session.user.lastName,
+          }}
+        />
       </div>
     </>
   );
