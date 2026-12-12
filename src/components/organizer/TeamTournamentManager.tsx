@@ -518,11 +518,12 @@ export function TeamTournamentManager({
           <div>
             <h2 className="text-[0.95rem] font-medium text-ink">Команды</h2>
             <p className="mt-1 text-[0.72rem] leading-relaxed text-ink-muted">
-              Соберите команды из подтверждённых участников. Игрок может быть только в одной команде турнира.
+              Соберите команды из подтверждённых участников. Число игроков в командах может отличаться.
+              Игрок может быть только в одной команде турнира.
             </p>
           </div>
           <span className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">
-            {teams.length} команд · нужно от {config.rosterMin} до {config.rosterMax} игроков
+            {teams.length} команд · в каждой от {config.rosterMin} до {config.rosterMax} (составы могут отличаться)
           </span>
         </div>
 
@@ -570,7 +571,8 @@ export function TeamTournamentManager({
                         {team.status === "withdrawn" ? <span className="badge badge-negative text-[0.55rem]">Снята</span> : null}
                         {short ? (
                           <span className="badge badge-warning text-[0.55rem]">
-                            нужно {requiredPlayers} игроков
+                            минимум {requiredPlayers}{" "}
+                            {requiredPlayers === 1 ? "игрок" : requiredPlayers < 5 ? "игрока" : "игроков"}
                           </span>
                         ) : null}
                       </div>

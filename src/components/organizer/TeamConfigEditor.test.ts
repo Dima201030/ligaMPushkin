@@ -31,4 +31,10 @@ describe("team config rubber counts", () => {
   it("exposes a safety ceiling above nine", () => {
     expect(MAX_RUBBERS_PER_TIE).toBeGreaterThan(9);
   });
+
+  it("keeps a roster range so teams may differ in size", () => {
+    const config = defaultTeamConfig();
+    expect(config.rosterMin).toBeLessThan(config.rosterMax);
+    expect(minPlayersToField(config)).toBeLessThanOrEqual(config.rosterMin);
+  });
 });
