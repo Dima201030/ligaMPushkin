@@ -444,9 +444,11 @@ export async function updateTieSchedule(
 
 export async function getPublicTeams(
   slug: string,
+  opts?: { clubSlug?: string },
 ): Promise<{ ok: true; teams: Team[] } | { ok: false; error: string }> {
   const { response, data } = await apiRequest<{ teams: ApiTeam[] } & ApiErrorBody>(
     `/tournaments/${encodeURIComponent(slug)}/teams`,
+    { clubSlug: opts?.clubSlug },
   );
   if (response.ok) return { ok: true, teams: (data?.teams ?? []).map(mapTeam) };
   return { ok: false, error: data?.message ?? "Не удалось загрузить команды" };
@@ -454,9 +456,11 @@ export async function getPublicTeams(
 
 export async function getPublicTies(
   slug: string,
+  opts?: { clubSlug?: string },
 ): Promise<{ ok: true; format: string; ties: TeamTie[] } | { ok: false; error: string }> {
   const { response, data } = await apiRequest<{ format: string; ties: ApiTie[] } & ApiErrorBody>(
     `/tournaments/${encodeURIComponent(slug)}/team-ties`,
+    { clubSlug: opts?.clubSlug },
   );
   if (response.ok) {
     return { ok: true, format: data?.format ?? "", ties: (data?.ties ?? []).map(mapTie) };

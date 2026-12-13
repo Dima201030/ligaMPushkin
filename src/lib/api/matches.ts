@@ -277,7 +277,7 @@ export async function fetchOrganizerBracket(
 
 export async function fetchOrganizerTournamentMatches(
   tournamentId: string,
-  opts?: { cookie?: string; absolute?: boolean },
+  opts?: { cookie?: string; absolute?: boolean; clubSlug?: string },
 ): Promise<Match[]> {
   const { response, data } = await apiRequest<{ matches: ApiMatch[] }>(
     `/organizer/tournaments/${encodeURIComponent(tournamentId)}/matches`,

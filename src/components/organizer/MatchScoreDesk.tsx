@@ -18,6 +18,7 @@ import { ApiError } from "@/lib/api/client";
 import {
   disqualifyMatch,
   fetchOrganizerMatches,
+  fetchOrganizerTournamentMatches,
   parseScoreDraft,
   retireMatch,
   submitScore,
@@ -169,8 +170,11 @@ export function MatchScoreDesk({ matches, lockTournament = false }: { matches: M
   /** Reload full list so next-round / A1·B1 qualifier slots update after a result. */
   async function refreshAfterResult(fallback: Match) {
     try {
-      const all = await fetchOrganizerMatches();
-      setItems(all);
+      if (liveTournamentId) {
+        setItems(await fetchOrganizerTournamentMatches(liveTournamentId));
+      } else {
+        setItems(await fetchOrganizerMatches());
+      }
     } catch {
       replaceMatch(fallback);
     }
