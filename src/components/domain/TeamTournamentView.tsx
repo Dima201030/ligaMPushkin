@@ -6,6 +6,7 @@ import { ChevronDown, Lock, Star, Users } from "lucide-react";
 import type { Team, TeamTie } from "@/lib/types";
 import { getPublicTeams, getPublicTies } from "@/lib/api/teams";
 import { cn, formatDateTime } from "@/lib/utils";
+import { canSeePublicLineup } from "@/components/domain/publicLineupVisibility";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Запланирована",
@@ -20,7 +21,7 @@ function fullName(player: { firstName: string; lastName: string }) {
   return `${player.firstName} ${player.lastName}`.trim();
 }
 
-export function TeamTournamentView({ slug }: { slug: string }) {
+export function TeamTournamentView({ slug, clubSlug }: { slug: string; clubSlug?: string }) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [ties, setTies] = useState<TeamTie[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -28,7 +29,11 @@ export function TeamTournamentView({ slug }: { slug: string }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [teamsResult, tiesResult] = await Promise.all([getPublicTeams(slug), getPublicTies(slug)]);
+      const opts = clubSlug ? { clubSlug } : undefined;
+      const [teamsResult, tiesResult] = await Promise.all([
+        getPublicTeams(slug, opts),
+        getPublicTies(slug, opts),
+      ]);
       if (cancelled) return;
       if (teamsResult.ok) setTeams(teamsResult.teams);
       if (tiesResult.ok) setTies(tiesResult.ties);
@@ -37,7 +42,7 @@ export function TeamTournamentView({ slug }: { slug: string }) {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, clubSlug]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, TeamTie[]>();
@@ -125,11 +130,16 @@ export function TeamTournamentView({ slug }: { slug: string }) {
 
 function PublicTie({ tie }: { tie: TeamTie }) {
   const [open, setOpen] = useState(false);
+  const canSeeLineup = canSeePublicLineup(tie);
   const bothPublished = tie.homeLineupPublished && tie.awayLineupPublished;
-  const canSeeLineup = !tie.lineupHidden && bothPublished;
   const homeName = tie.homeTeam?.name ?? "Победитель пары";
   const awayName = tie.awayTeam?.name ?? "Победитель пары";
   const finished = tie.status === "completed";
+  const lineupStatus = !canSeeLineup
+    ? "составы закрыты"
+    : bothPublished
+      ? "составы опубликованы"
+      : "составы открыты";
 
   return (
     <li>
@@ -168,7 +178,7 @@ function PublicTie({ tie }: { tie: TeamTie }) {
             <span className="text-ink-faint">·</span>
             <span className="inline-flex items-center gap-1">
               <Lock className="size-2.5" aria-hidden="true" />
-              {bothPublished ? "составы опубликованы" : "составы закрыты"}
+              {lineupStatus}
             </span>
           </div>
         </div>

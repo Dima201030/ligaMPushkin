@@ -599,10 +599,21 @@ export async function getOrganizerTournament(id: string) {
 export async function getMatchDeskSelection(tournamentId?: string) {
   const cookie = await requestCookieHeader();
   try {
-    const [matches, tournaments] = await Promise.all([
-      fetchOrganizerMatches({ cookie }),
-      fetchOrganizerTournaments({ cookie }),
-    ]);
+    const tournaments = await fetchOrganizerTournaments({ cookie });
+    const selected = tournamentId
+      ? tournaments.find((item) => item.id === tournamentId) ?? null
+      : null;
+
+    // Tournament-scoped desk must use the tournament matches endpoint: the global
+    // /organizer/matches list is filtered by X-Club-Slug (default tenant) and
+    // drops cross-club team rubbers (e.g. Kaliningrad).
+    const matches = selected
+      ? await fetchOrganizerTournamentMatches(selected.id, {
+          cookie,
+          clubSlug: selected.clubSlug,
+        })
+      : await fetchOrganizerMatches({ cookie });
+
     const counts = new Map<string, { live: number; scheduled: number; completed: number; total: number }>();
     for (const match of matches) {
       const entry = counts.get(match.tournamentId) ?? { live: 0, scheduled: 0, completed: 0, total: 0 };
@@ -612,13 +623,8 @@ export async function getMatchDeskSelection(tournamentId?: string) {
       else if (match.status === "completed" || match.status === "walkover") entry.completed += 1;
       counts.set(match.tournamentId, entry);
     }
-    const selected = tournamentId
-      ? tournaments.find((item) => item.id === tournamentId) ?? null
-      : null;
-    const scoped = selected
-      ? matches.filter((match) => match.tournamentId === selected.id)
-      : [];
-    return { tournaments, matches: scoped, selected, counts };
+
+    return { tournaments, matches: selected ? matches : [], selected, counts };
   } catch {
     return {
       tournaments: [] as Tournament[],

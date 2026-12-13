@@ -221,7 +221,10 @@ export async function TournamentDetailView({
             )}
 
             {tournament.type === "teams" ? (
-              <TeamTournamentView slug={tournament.slug} />
+              <TeamTournamentView
+                slug={tournament.slug}
+                clubSlug={clubSlug ?? tournament.clubSlug}
+              />
             ) : (
               <TournamentMatchBoard
                 slug={tournament.slug}
