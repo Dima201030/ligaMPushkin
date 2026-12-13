@@ -40,6 +40,7 @@ import {
 } from "@/lib/api/teams";
 import { cn, formatDateTime } from "@/lib/utils";
 import { minPlayersToField } from "./TeamConfigEditor";
+import { pairingDraftFromRubbers, type PairingDraft } from "./pairingDraft";
 
 export interface TeamPlayerOption {
   id: string;
@@ -50,10 +51,6 @@ export interface TeamPlayerOption {
 }
 
 type Draft = Record<number, { playerId: string; partnerId: string }>;
-type PairingDraft = Record<
-  number,
-  { homePlayerId: string; homePartnerId: string; awayPlayerId: string; awayPartnerId: string }
->;
 
 const MATCH_STATUS_LABEL: Record<string, string> = {
   scheduled: "Запланирована",
@@ -124,8 +121,18 @@ export function TeamTournamentManager({
     ]);
     if (teamsResult.ok) setTeams(teamsResult.teams);
     else setError(teamsResult.error);
-    if (tiesResult.ok) setTies(tiesResult.ties);
-    else setError(tiesResult.error);
+    if (tiesResult.ok) {
+      setTies(tiesResult.ties);
+      setPairingDrafts((prev) => {
+        const next = { ...prev };
+        const byId = new Map(tiesResult.ties.map((tie) => [tie.id, tie]));
+        for (const id of Object.keys(next)) {
+          const tie = byId.get(id);
+          if (tie) next[id] = pairingDraftFromRubbers(tie.rubbers, next[id]);
+        }
+        return next;
+      });
+    } else setError(tiesResult.error);
     setLoading(false);
   }, [tournamentId]);
 
@@ -284,17 +291,10 @@ export function TeamTournamentManager({
   }
 
   function ensurePairingDraft(tie: TeamTie) {
-    if (pairingDrafts[tie.id]) return;
-    const next: PairingDraft = {};
-    for (const rubber of tie.rubbers) {
-      next[rubber.position] = {
-        homePlayerId: rubber.home[0]?.playerId ?? "",
-        homePartnerId: rubber.home[1]?.playerId ?? "",
-        awayPlayerId: rubber.away[0]?.playerId ?? "",
-        awayPartnerId: rubber.away[1]?.playerId ?? "",
-      };
-    }
-    setPairingDrafts((prev) => ({ ...prev, [tie.id]: next }));
+    setPairingDrafts((prev) => ({
+      ...prev,
+      [tie.id]: pairingDraftFromRubbers(tie.rubbers, prev[tie.id]),
+    }));
   }
 
   function openTie(tie: TeamTie) {
@@ -506,19 +506,10 @@ export function TeamTournamentManager({
         ],
       };
     });
-    setPairingDrafts((prev) => {
-      const next = { ...(prev[tie.id] ?? {}) };
-      for (const rubber of result.tie.rubbers) {
-        if (next[rubber.position]) continue;
-        next[rubber.position] = {
-          homePlayerId: rubber.home[0]?.playerId ?? "",
-          homePartnerId: rubber.home[1]?.playerId ?? "",
-          awayPlayerId: rubber.away[0]?.playerId ?? "",
-          awayPartnerId: rubber.away[1]?.playerId ?? "",
-        };
-      }
-      return { ...prev, [tie.id]: next };
-    });
+    setPairingDrafts((prev) => ({
+      ...prev,
+      [tie.id]: pairingDraftFromRubbers(result.tie.rubbers, prev[tie.id]),
+    }));
     setDrafts((prev) => {
       const updated = { ...prev };
       for (const side of [result.tie.homeTeam, result.tie.awayTeam]) {
