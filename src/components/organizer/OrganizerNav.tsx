@@ -14,6 +14,7 @@ import {
   Menu,
   Network,
   Newspaper,
+  ScrollText,
   Settings,
   Trophy,
   UserCheck,
@@ -54,6 +55,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/organizer/players", label: "Игроки", icon: Users },
       { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, scope: "full" },
       { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, scope: "full" },
+      { href: "/organizer/audit", label: "Журнал", icon: ScrollText, scope: "full" },
       { href: "/organizer/content", label: "Контент", icon: Newspaper, scope: "full" },
       { href: "/organizer/about", label: "О проекте", icon: Info },
     ],
@@ -66,6 +68,7 @@ const BADGES: Record<string, string> = {
   "/organizer/members": "new",
   "/organizer/settings": "new",
   "/organizer/analytics": "new",
+  "/organizer/audit": "new",
   "/organizer/bracket": "new",
 };
 

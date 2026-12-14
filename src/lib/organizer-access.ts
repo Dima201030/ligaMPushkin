@@ -16,6 +16,7 @@ const FULL_ONLY_PREFIXES = [
   "/organizer/settings",
   "/organizer/ratings",
   "/organizer/analytics",
+  "/organizer/audit",
   "/organizer/content",
 ];
 
