@@ -631,6 +631,21 @@ export async function updateOrganizerRegistrationStatus(
   };
 }
 
+export async function hardRemoveOrganizerRegistration(
+  tournamentId: string,
+  registrationId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<{ ok?: boolean } & ApiErrorBody>(
+    `/organizer/tournaments/${encodeURIComponent(tournamentId)}/registrations/${encodeURIComponent(registrationId)}`,
+    { method: "DELETE" },
+  );
+  if (response.ok) return { ok: true };
+  return {
+    ok: false,
+    error: (data as ApiErrorBody | undefined)?.message ?? "Не удалось удалить заявку",
+  };
+}
+
 export async function addOrganizerRegistration(
   tournamentId: string,
   input: { playerId: string; partnerId?: string; lookingForPartner?: boolean },

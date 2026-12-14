@@ -19,7 +19,7 @@ import { TournamentMatchBoard } from "@/components/domain/TournamentMatchBoard";
 import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
-import { Avatar } from "@/components/ui/Avatar";
+import { PlayerMiniPair } from "@/components/domain/PlayerMini";
 
 export async function TournamentDetailView({
   slug,
@@ -264,24 +264,31 @@ export async function TournamentDetailView({
                   return (
                     <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="registrant-join flex items-center gap-3 px-5 py-3 md:px-6">
                       <span className="w-6 text-xs font-bold tabular-nums text-ink-faint">{registration.seed ?? "—"}</span>
-                      <Avatar firstName={player.firstName} lastName={player.lastName} size="sm" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold">
-                          <Link href={`/players/${player.slug}`} className="hover:text-accent">
-                            {player.firstName} {player.lastName}
-                          </Link>
-                          {partner ? (
-                            <>
-                              <span className="font-normal text-ink-muted"> / </span>
-                              <Link href={`/players/${partner.slug}`} className="font-normal text-ink-muted hover:text-accent">
-                                {partner.firstName} {partner.lastName}
-                              </Link>
-                            </>
-                          ) : registration.lookingForPartner ? (
-                            <span className="font-normal text-warning"> · ищу партнёра</span>
-                          ) : null}
-                        </p>
-                        <p className="mt-0.5 text-[0.66rem] text-ink-muted">{player.category} · {player.rating}</p>
+                        <PlayerMiniPair
+                          player={{
+                            id: player.id,
+                            firstName: player.firstName,
+                            lastName: player.lastName,
+                            slug: player.slug,
+                            category: player.category,
+                            rating: player.rating,
+                          }}
+                          partner={
+                            partner
+                              ? {
+                                  id: partner.id,
+                                  firstName: partner.firstName,
+                                  lastName: partner.lastName,
+                                  slug: partner.slug,
+                                  category: partner.category,
+                                  rating: partner.rating,
+                                }
+                              : null
+                          }
+                          lookingForPartner={registration.lookingForPartner}
+                          showRating
+                        />
                       </div>
                       <span
                         className={cn(

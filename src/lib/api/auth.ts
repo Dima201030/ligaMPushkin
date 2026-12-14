@@ -79,6 +79,13 @@ export interface MyRegistration {
   lookingForPartner: boolean;
   partnerId?: string;
   partnerName?: string;
+  partner?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    slug: string;
+    category: CategorySlug;
+  };
   seed?: number;
   registeredAt: string;
 }
@@ -551,6 +558,13 @@ export async function fetchMyRegistrations(): Promise<MyRegistration[]> {
       looking_for_partner: boolean;
       partner_id?: string | null;
       partner_name?: string | null;
+      partner?: {
+        id: string;
+        first_name: string;
+        last_name: string;
+        slug?: string;
+        level?: string;
+      } | null;
       seed?: number | null;
       registered_at: string;
     }>;
@@ -571,6 +585,15 @@ export async function fetchMyRegistrations(): Promise<MyRegistration[]> {
     lookingForPartner: row.looking_for_partner,
     partnerId: row.partner_id ?? undefined,
     partnerName: row.partner_name ?? undefined,
+    partner: row.partner
+      ? {
+          id: row.partner.id,
+          firstName: row.partner.first_name,
+          lastName: row.partner.last_name,
+          slug: row.partner.slug?.trim() || row.partner.id,
+          category: (row.partner.level || "challenger") as CategorySlug,
+        }
+      : undefined,
     seed: row.seed ?? undefined,
     registeredAt: row.registered_at,
   }));

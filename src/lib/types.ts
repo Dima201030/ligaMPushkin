@@ -254,6 +254,7 @@ export interface MatchSidePlayer {
   slug?: string;
   firstName?: string;
   lastName?: string;
+  category?: CategorySlug;
 }
 
 export interface MatchSide {

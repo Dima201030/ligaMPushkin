@@ -11,6 +11,7 @@ import {
   Loader2,
   Plus,
   Search,
+  Trash2,
   UserCheck,
   Users,
   UserX,
@@ -19,6 +20,7 @@ import {
 import type { CategorySlug, RegistrationStatus, TournamentStatus } from "@/lib/types";
 import {
   addOrganizerRegistration,
+  hardRemoveOrganizerRegistration,
   updateOrganizerRegistrationPair,
   updateOrganizerRegistrationStatus,
   updateOrganizerTournament,
@@ -29,6 +31,7 @@ import { cn, formatDateTime, formatMoney } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
+import { PlayerMini } from "@/components/domain/PlayerMini";
 import { DemoNote, MiniLabel, Panel } from "./OrganizerUI";
 
 type ClubPlayerOption = {
@@ -174,6 +177,11 @@ export interface ManageParticipant {
   seed?: number;
   partnerId?: string;
   partnerName?: string;
+  partnerFirstName?: string;
+  partnerLastName?: string;
+  partnerSlug?: string;
+  partnerCategory?: CategorySlug;
+  partnerRating?: number;
   lookingForPartner?: boolean;
   registeredAt: string;
 }
@@ -214,6 +222,7 @@ export function ParticipantsManager({
 }) {
   const router = useRouter();
   const [statuses, setStatuses] = useState<Record<string, RegistrationStatus>>({});
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("all");
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -234,11 +243,13 @@ export function ParticipantsManager({
 
   const rows = useMemo(
     () =>
-      participants.map((participant) => ({
-        ...participant,
-        status: statuses[participant.registrationId] ?? participant.status,
-      })),
-    [participants, statuses],
+      participants
+        .filter((participant) => !removedIds.includes(participant.registrationId))
+        .map((participant) => ({
+          ...participant,
+          status: statuses[participant.registrationId] ?? participant.status,
+        })),
+    [participants, removedIds, statuses],
   );
 
   const activePlayerIds = useMemo(() => {
@@ -345,6 +356,30 @@ export function ParticipantsManager({
     }
     setStatuses((prev) => ({ ...prev, [row.registrationId]: result.status }));
     setNotice(`${row.firstName} ${row.lastName}: ${REGISTRATION_STATUS_LABEL[result.status]}`);
+    router.refresh();
+  }
+
+  async function hardRemove(row: ManageParticipant) {
+    if (busyId) return;
+    const pairHint = row.partnerName ? ` (пара с ${row.partnerName})` : "";
+    if (
+      !window.confirm(
+        `Удалить заявку ${row.firstName} ${row.lastName}${pairHint} из турнира?\n\nЗаявка исчезнет полностью, не в лист ожидания. Действие необратимо.`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(row.registrationId);
+    setNotice(null);
+    setError(null);
+    const result = await hardRemoveOrganizerRegistration(tournamentId, row.registrationId);
+    setBusyId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setRemovedIds((current) => [...current, row.registrationId]);
+    setNotice(`${row.firstName} ${row.lastName}: удалён из турнира`);
     router.refresh();
   }
 
@@ -663,8 +698,17 @@ export function ParticipantsManager({
                         </button>
                       </div>
                     </div>
-                  ) : row.partnerName ? (
-                    row.partnerName
+                  ) : row.partnerId && (row.partnerFirstName || row.partnerName) ? (
+                    <PlayerMini
+                      player={{
+                        id: row.partnerId,
+                        firstName: row.partnerFirstName || row.partnerName || "",
+                        lastName: row.partnerLastName || "",
+                        slug: row.partnerSlug,
+                        category: row.partnerCategory,
+                        rating: row.partnerRating,
+                      }}
+                    />
                   ) : row.lookingForPartner ? (
                     <span className="text-warning">ищу партнёра</span>
                   ) : (
@@ -741,6 +785,16 @@ export function ParticipantsManager({
                         <X className="size-3.5" />
                       </button>
                     )}
+                    <button
+                      type="button"
+                      disabled={busyId === row.registrationId}
+                      className="grid size-7 place-items-center border border-line text-negative transition-colors hover:border-negative disabled:opacity-40"
+                      title="Удалить из турнира"
+                      aria-label={`Удалить из турнира ${row.firstName} ${row.lastName}`}
+                      onClick={() => void hardRemove(row)}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
                   </div>
                 </td>
               </tr>

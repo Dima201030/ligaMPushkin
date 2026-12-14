@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import type { Match } from "@/lib/types";
+import type { CategorySlug, Match } from "@/lib/types";
 import { cn, formatDateShort, formatTime } from "@/lib/utils";
 import { MatchStatusPill } from "@/components/ui/Badges";
 import { ScoreFlip } from "@/components/motion/ScoreFlip";
+import { PlayerMini } from "@/components/domain/PlayerMini";
 
 function sidePlayers(side: Match["side1"]): NonNullable<Match["side1"]["players"]> {
   if (side.players && side.players.length > 0) return side.players;
@@ -44,39 +45,41 @@ function Side({
       {align === "right" && side.seed && <Seed seed={side.seed} />}
       <div
         className={cn(
-          "min-w-0 truncate text-sm",
+          "min-w-0",
           winner ? "font-bold text-ink" : "font-medium text-ink-soft",
           empty && "italic text-ink-faint",
+          align === "right" && "flex flex-col items-end",
         )}
       >
         {named.length > 0 ? (
-          named.map((player, index) => {
-            const name = `${player.lastName} ${player.firstName!.charAt(0)}.`;
-            const node = player.slug ? (
-              <Link href={`/players/${player.slug}`} className="hover:text-accent">
-                {name}
-              </Link>
-            ) : (
-              <span>{name}</span>
-            );
-            return (
+          <div className={cn("flex min-w-0 flex-col gap-1.5", align === "right" && "items-end")}>
+            {named.map((player) => (
+              <PlayerMini
+                key={player.id}
+                className={cn(align === "right" && "flex-row-reverse text-right")}
+                player={{
+                  id: player.id,
+                  firstName: player.firstName!,
+                  lastName: player.lastName!,
+                  slug: player.slug,
+                  category: player.category as CategorySlug | undefined,
+                }}
+              />
+            ))}
+          </div>
+        ) : side.label ? (
+          <span className="truncate text-sm">{side.label}</span>
+        ) : empty ? (
+          <span className="truncate text-sm">Победитель пары матчей</span>
+        ) : (
+          <span className="truncate text-sm">
+            {players.map((player, index) => (
               <span key={player.id}>
                 {index > 0 ? " / " : null}
-                {node}
+                {player.id.slice(0, 8)}
               </span>
-            );
-          })
-        ) : side.label ? (
-          side.label
-        ) : empty ? (
-          "Победитель пары матчей"
-        ) : (
-          players.map((player, index) => (
-            <span key={player.id}>
-              {index > 0 ? " / " : null}
-              {player.id.slice(0, 8)}
-            </span>
-          ))
+            ))}
+          </span>
         )}
       </div>
       {align === "left" && side.seed && <Seed seed={side.seed} />}
