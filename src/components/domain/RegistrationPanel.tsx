@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Clock, Users } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import { cancelRegistration, createRegistration } from "@/lib/api/tournaments";
+import { fetchPlayers } from "@/lib/api/players";
 import { cn, formatDateTime, plural, relativeDeadline } from "@/lib/utils";
 import { CATEGORY_BY_SLUG } from "@/lib/domain";
 import { StatusPill } from "@/components/ui/Badges";
@@ -15,6 +16,8 @@ import { useToast } from "@/components/motion/Toast";
 import { playUiTick } from "@/lib/polish/sounds";
 import { readPolishPrefs } from "@/lib/polish/prefs";
 
+type PartnerMode = "partner" | "looking";
+
 export function RegistrationPanel({
   tournament,
   initiallyRegistered,
@@ -23,6 +26,7 @@ export function RegistrationPanel({
   isApproved,
   isEmailVerified,
   isProfileVerified,
+  currentPlayerId,
 }: {
   tournament: Tournament;
   initiallyRegistered: boolean;
@@ -33,12 +37,19 @@ export function RegistrationPanel({
   isEmailVerified: boolean;
   /** UI hint only — server returns 403 if profile verification ≠ approved. */
   isProfileVerified: boolean;
+  currentPlayerId?: string;
 }) {
   const toast = useToast();
   const [registered, setRegistered] = useState(initiallyRegistered);
   const [status, setStatus] = useState(initialStatus);
   const isPairs = ["doubles", "mixed"].includes(tournament.type);
-  const [lookingForPartner, setLookingForPartner] = useState(isPairs);
+  const [pairMode, setPairMode] = useState<PartnerMode>("partner");
+  const [partnerQuery, setPartnerQuery] = useState("");
+  const [partnerId, setPartnerId] = useState("");
+  const [partnerOptions, setPartnerOptions] = useState<
+    Array<{ id: string; firstName: string; lastName: string; category: string }>
+  >([]);
+  const [partnersLoading, setPartnersLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [noticeTone, setNoticeTone] = useState<"positive" | "warning">("positive");
@@ -61,6 +72,43 @@ export function RegistrationPanel({
   const deadlineTone =
     daysLeft < 0 ? "badge-neutral" : daysLeft <= 1 ? "badge-negative" : daysLeft <= 5 ? "badge-warning" : "badge-neutral";
 
+  const canSubmitPair = !isPairs || pairMode === "looking" || Boolean(partnerId);
+
+  const filteredPartners = useMemo(() => {
+    return partnerOptions.filter((player) => player.id !== currentPlayerId);
+  }, [currentPlayerId, partnerOptions]);
+
+  useEffect(() => {
+    if (!isPairs || !isOpen || !isAuthenticated || pairMode !== "partner") return;
+    const needle = partnerQuery.trim();
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setPartnersLoading(true);
+      void fetchPlayers({ query: needle || undefined, limit: 40 })
+        .then((rows) => {
+          if (cancelled) return;
+          setPartnerOptions(
+            rows.map((row) => ({
+              id: row.id,
+              firstName: row.firstName,
+              lastName: row.lastName,
+              category: row.category,
+            })),
+          );
+        })
+        .catch(() => {
+          if (!cancelled) setPartnerOptions([]);
+        })
+        .finally(() => {
+          if (!cancelled) setPartnersLoading(false);
+        });
+    }, 220);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isAuthenticated, isOpen, isPairs, pairMode, partnerQuery]);
+
   function fail(message: string) {
     setError(message);
     setShake(true);
@@ -69,6 +117,10 @@ export function RegistrationPanel({
   }
 
   async function register() {
+    if (isPairs && !canSubmitPair) {
+      fail("Выберите партнёра или отметьте «ищу партнёра».");
+      return;
+    }
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -76,7 +128,8 @@ export function RegistrationPanel({
     setRegistered(true);
     setStatus("pending");
     const result = await createRegistration(tournament.slug, {
-      lookingForPartner: isPairs ? lookingForPartner : false,
+      lookingForPartner: isPairs ? pairMode === "looking" : false,
+      partnerId: isPairs && pairMode === "partner" ? partnerId : undefined,
       clubSlug: tournament.clubSlug,
     });
     setBusy(false);
@@ -95,15 +148,19 @@ export function RegistrationPanel({
     setNotice(
       waitlisted
         ? "Мест нет — вы добавлены в лист ожидания."
-        : "Заявка принята. Место закреплено за вами.",
+        : pairMode === "looking"
+          ? "Заявка принята. Организатор сведёт вас с партнёром."
+          : "Пара записана. Место закреплено за вами.",
     );
     toast.push({
       tone: waitlisted ? "warning" : "positive",
-      title: waitlisted ? "Вы в листе ожидания" : "Вы записаны на турнир",
+      title: waitlisted ? "Вы в листе ожидания" : isPairs ? "Пара записана" : "Вы записаны на турнир",
       message: tournament.title,
       description: waitlisted
         ? "Мест на турнире нет. Мы сообщим, если место освободится."
-        : "Заявка ушла организатору. Отменить запись можно на этой странице.",
+        : isPairs && pairMode === "looking"
+          ? "Вы в пуле «ищу партнёра». Организатор соберёт пару до жеребьёвки."
+          : "Заявка ушла организатору. Отменить запись можно на этой странице.",
     });
   }
 
@@ -242,33 +299,90 @@ export function RegistrationPanel({
         ) : (
           <div className="space-y-3">
             <Tip id="tournament-registration" title="Как проходит запись">
-              Заявка сразу уходит организатору, а место закрепляется за вами. Отменить запись
-              можно здесь же — до дедлайна регистрации.
+              {isPairs
+                ? "Парный турнир считает вместимость в парах. Выберите партнёра сразу или встаньте в пул «ищу партнёра» — организатор сведёт вас до жеребьёвки."
+                : "Заявка сразу уходит организатору, а место закрепляется за вами. Отменить запись можно здесь же — до дедлайна регистрации."}
             </Tip>
-            {isPairs && isOpen && (
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-soft">
-                <input
-                  type="checkbox"
-                  checked={lookingForPartner}
-                  onChange={(event) => setLookingForPartner(event.target.checked)}
-                  className="size-3.5 accent-[var(--color-ink)]"
-                />
-                Ищу партнёра
-              </label>
-            )}
+            {isPairs && isOpen ? (
+              <div className="space-y-3 border border-line px-3 py-3">
+                <p className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">Пара</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={cn("btn btn-sm", pairMode === "partner" ? "btn-primary" : "btn-secondary")}
+                    onClick={() => setPairMode("partner")}
+                  >
+                    С партнёром
+                  </button>
+                  <button
+                    type="button"
+                    className={cn("btn btn-sm", pairMode === "looking" ? "btn-primary" : "btn-secondary")}
+                    onClick={() => {
+                      setPairMode("looking");
+                      setPartnerId("");
+                    }}
+                  >
+                    Ищу партнёра
+                  </button>
+                </div>
+                {pairMode === "partner" ? (
+                  <div className="space-y-2">
+                    <label className="block">
+                      <span className="field-label">Найти партнёра</span>
+                      <input
+                        className="field min-h-[36px] text-xs"
+                        placeholder="Фамилия или имя"
+                        value={partnerQuery}
+                        onChange={(event) => setPartnerQuery(event.target.value)}
+                        disabled={busy}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="sr-only">Партнёр</span>
+                      <select
+                        className="field min-h-[40px] text-sm"
+                        value={partnerId}
+                        onChange={(event) => setPartnerId(event.target.value)}
+                        disabled={busy || partnersLoading}
+                        required
+                      >
+                        <option value="">
+                          {partnersLoading ? "Загрузка…" : "Выберите партнёра"}
+                        </option>
+                        {filteredPartners.map((player) => (
+                          <option key={player.id} value={player.id}>
+                            {player.lastName} {player.firstName} · {player.category}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <p className="text-[0.64rem] leading-relaxed text-ink-muted">
+                      Партнёр должен быть подтверждённым игроком. Отдельная заявка ему не нужна.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-[0.64rem] leading-relaxed text-ink-muted">
+                    Вы попадёте в пул без пары. Организатор соберёт пару вручную — без партнёра в сетку не попасть.
+                  </p>
+                )}
+              </div>
+            ) : null}
             <button
               type="button"
               className="btn btn-accent w-full"
               onClick={register}
-              disabled={!isOpen || busy || (isPairs && !lookingForPartner)}
+              disabled={!isOpen || busy || !canSubmitPair}
             >
-              {isOpen ? (busy ? "Отправка…" : "Записаться на турнир") : "Регистрация закрыта"}
+              {isOpen
+                ? busy
+                  ? "Отправка…"
+                  : isPairs
+                    ? pairMode === "looking"
+                      ? "Записаться без партнёра"
+                      : "Записать пару"
+                    : "Записаться на турнир"
+                : "Регистрация закрыта"}
             </button>
-            {isPairs && isOpen && !lookingForPartner && (
-              <p className="text-center text-[0.68rem] text-ink-muted">
-                Для парного турнира отметьте «ищу партнёра» или дождитесь выбора партнёра в кабинете.
-              </p>
-            )}
           </div>
         )}
         {!isOpen && !isCompleted && (
