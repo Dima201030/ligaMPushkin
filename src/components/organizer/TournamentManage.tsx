@@ -12,18 +12,21 @@ import {
   Plus,
   Search,
   UserCheck,
+  Users,
   UserX,
   X,
 } from "lucide-react";
 import type { CategorySlug, RegistrationStatus, TournamentStatus } from "@/lib/types";
 import {
   addOrganizerRegistration,
+  updateOrganizerRegistrationPair,
   updateOrganizerRegistrationStatus,
   updateOrganizerTournament,
 } from "@/lib/api/tournaments";
 import { fetchOrganizerPlayersList } from "@/lib/api/organizer-ratings";
 import { REGISTRATION_STATUS_LABEL, FORMAT_LABEL, STATUS_BY_VALUE } from "@/lib/domain";
 import { cn, formatDateTime, formatMoney } from "@/lib/utils";
+import { uuidsEqual } from "@/lib/uuid";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
 import { DemoNote, MiniLabel, Panel } from "./OrganizerUI";
@@ -169,7 +172,9 @@ export interface ManageParticipant {
   rating: number;
   status: RegistrationStatus;
   seed?: number;
+  partnerId?: string;
   partnerName?: string;
+  lookingForPartner?: boolean;
   registeredAt: string;
 }
 
@@ -197,6 +202,7 @@ export function ParticipantsManager({
   participants,
   maxParticipants,
   entryFee,
+  isPairs = false,
 }: {
   tournamentId: string;
   tournamentSlug: string;
@@ -204,6 +210,7 @@ export function ParticipantsManager({
   participants: ManageParticipant[];
   maxParticipants: number;
   entryFee: number;
+  isPairs?: boolean;
 }) {
   const router = useRouter();
   const [statuses, setStatuses] = useState<Record<string, RegistrationStatus>>({});
@@ -217,8 +224,13 @@ export function ParticipantsManager({
   const [playersLoading, setPlayersLoading] = useState(false);
   const [playersError, setPlayersError] = useState<string | null>(null);
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
+  const [selectedPartnerId, setSelectedPartnerId] = useState("");
+  const [addLooking, setAddLooking] = useState(false);
   const [playerFilter, setPlayerFilter] = useState("");
   const [adding, setAdding] = useState(false);
+  const [editingPairId, setEditingPairId] = useState<string | null>(null);
+  const [editPartnerId, setEditPartnerId] = useState("");
+  const [editLooking, setEditLooking] = useState(false);
 
   const rows = useMemo(
     () =>
@@ -234,6 +246,7 @@ export function ParticipantsManager({
     for (const row of rows) {
       if (row.status === "confirmed" || row.status === "pending" || row.status === "waitlist") {
         ids.add(row.playerId);
+        if (row.partnerId) ids.add(row.partnerId);
       }
     }
     return ids;
@@ -252,6 +265,28 @@ export function ParticipantsManager({
         if (a.isPlaceholder !== b.isPlaceholder) return a.isPlaceholder ? -1 : 1;
         return `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`, "ru");
       });
+  }, [activePlayerIds, clubPlayers, playerFilter]);
+
+  const partnerCandidatesFor = useMemo(() => {
+    return (excludePlayerId: string, keepPartnerId?: string) => {
+      const needle = playerFilter.trim().toLowerCase();
+      return clubPlayers
+        .filter((player) => player.userStatus === "approved")
+        .filter((player) => !uuidsEqual(player.id, excludePlayerId))
+        .filter(
+          (player) =>
+            !activePlayerIds.has(player.id) ||
+            (keepPartnerId ? uuidsEqual(player.id, keepPartnerId) : false),
+        )
+        .filter((player) =>
+          needle
+            ? `${player.lastName} ${player.firstName}`.toLowerCase().includes(needle)
+            : true,
+        )
+        .sort((a, b) =>
+          `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`, "ru"),
+        );
+    };
   }, [activePlayerIds, clubPlayers, playerFilter]);
 
   useEffect(() => {
@@ -288,10 +323,8 @@ export function ParticipantsManager({
 
   const filtered = rows.filter((row) => {
     const needle = query.trim().toLowerCase();
-    return (
-      (tab === "all" || row.status === tab) &&
-      (needle ? `${row.firstName} ${row.lastName}`.toLowerCase().includes(needle) : true)
-    );
+    const hay = `${row.firstName} ${row.lastName} ${row.partnerName ?? ""}`.toLowerCase();
+    return (tab === "all" || row.status === tab) && (needle ? hay.includes(needle) : true);
   });
 
   const confirmed = rows.filter((row) => row.status === "confirmed").length;
@@ -318,11 +351,19 @@ export function ParticipantsManager({
   async function addPlayer(event: React.FormEvent) {
     event.preventDefault();
     if (!selectedPlayerId || adding) return;
+    if (isPairs && !addLooking && !selectedPartnerId) {
+      setError("Для парного турнира выберите партнёра или отметьте «ищу партнёра»");
+      return;
+    }
     setAdding(true);
     setNotice(null);
     setError(null);
     const selected = clubPlayers.find((player) => player.id === selectedPlayerId);
-    const result = await addOrganizerRegistration(tournamentId, { playerId: selectedPlayerId });
+    const result = await addOrganizerRegistration(tournamentId, {
+      playerId: selectedPlayerId,
+      partnerId: isPairs && !addLooking ? selectedPartnerId : undefined,
+      lookingForPartner: isPairs ? addLooking : false,
+    });
     setAdding(false);
     if (!result.ok) {
       setError(result.error);
@@ -331,7 +372,58 @@ export function ParticipantsManager({
     const name = selected ? `${selected.firstName} ${selected.lastName}` : "Игрок";
     setNotice(`${name}: добавлен · ${REGISTRATION_STATUS_LABEL[result.status]}`);
     setSelectedPlayerId("");
+    setSelectedPartnerId("");
+    setAddLooking(false);
     setAddOpen(false);
+    router.refresh();
+  }
+
+  function openPairEditor(row: ManageParticipant) {
+    setEditingPairId(row.registrationId);
+    setEditPartnerId(row.partnerId ?? "");
+    setEditLooking(Boolean(row.lookingForPartner) && !row.partnerId);
+    setError(null);
+    setNotice(null);
+    if (clubPlayers.length === 0) {
+      setPlayersLoading(true);
+      void fetchOrganizerPlayersList()
+        .then((rows) => {
+          setClubPlayers(
+            rows.map((row) => ({
+              id: row.id,
+              firstName: row.first_name,
+              lastName: row.last_name,
+              level: row.level,
+              isPlaceholder: Boolean(row.is_placeholder),
+              userStatus: row.user_status ?? "approved",
+            })),
+          );
+        })
+        .catch(() => setPlayersError("Не удалось загрузить игроков"))
+        .finally(() => setPlayersLoading(false));
+    }
+  }
+
+  async function savePair(row: ManageParticipant) {
+    if (busyId) return;
+    if (!editLooking && !editPartnerId) {
+      setError("Укажите партнёра или отметьте «ищу партнёра»");
+      return;
+    }
+    setBusyId(row.registrationId);
+    setError(null);
+    setNotice(null);
+    const result = await updateOrganizerRegistrationPair(tournamentId, row.registrationId, {
+      partnerId: editLooking ? undefined : editPartnerId,
+      lookingForPartner: editLooking,
+    });
+    setBusyId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setEditingPairId(null);
+    setNotice(`${row.firstName} ${row.lastName}: пара обновлена`);
     router.refresh();
   }
 
@@ -379,7 +471,7 @@ export function ParticipantsManager({
           }}
         >
           <Plus className="size-3.5" aria-hidden="true" />
-          Добавить в турнир
+          {isPairs ? "Добавить пару" : "Добавить в турнир"}
         </button>
       </div>
 
@@ -387,7 +479,7 @@ export function ParticipantsManager({
         <form onSubmit={addPlayer} className="space-y-3 border-b border-line px-1 py-4 sm:px-2">
           <div className="flex flex-wrap items-end gap-3">
             <label className="block min-w-[12rem] flex-1">
-              <span className="field-label">Игрок платформы / заготовка</span>
+              <span className="field-label">{isPairs ? "Игрок 1" : "Игрок платформы / заготовка"}</span>
               <input
                 className="field mb-2 min-h-[36px] text-xs"
                 placeholder="Фильтр по ФИО"
@@ -398,7 +490,10 @@ export function ParticipantsManager({
               <select
                 className="field min-h-[40px] text-sm"
                 value={selectedPlayerId}
-                onChange={(event) => setSelectedPlayerId(event.target.value)}
+                onChange={(event) => {
+                  setSelectedPlayerId(event.target.value);
+                  if (uuidsEqual(event.target.value, selectedPartnerId)) setSelectedPartnerId("");
+                }}
                 disabled={playersLoading || adding || availablePlayers.length === 0}
                 required
               >
@@ -417,13 +512,58 @@ export function ParticipantsManager({
                 ))}
               </select>
             </label>
-            <button type="submit" className="btn btn-primary" disabled={!selectedPlayerId || adding || playersLoading}>
+            {isPairs && !addLooking ? (
+              <label className="block min-w-[12rem] flex-1">
+                <span className="field-label">Игрок 2 (партнёр)</span>
+                <select
+                  className="field min-h-[40px] text-sm"
+                  value={selectedPartnerId}
+                  onChange={(event) => setSelectedPartnerId(event.target.value)}
+                  disabled={playersLoading || adding || !selectedPlayerId}
+                  required
+                >
+                  <option value="">Выберите партнёра</option>
+                  {partnerCandidatesFor(selectedPlayerId).map((player) => (
+                    <option key={player.id} value={player.id}>
+                      {player.lastName} {player.firstName}
+                      {player.isPlaceholder ? " · заготовка" : ""} · {player.level}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={
+                !selectedPlayerId ||
+                adding ||
+                playersLoading ||
+                (isPairs && !addLooking && !selectedPartnerId)
+              }
+            >
               {adding ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-              {adding ? "Добавление…" : "Добавить"}
+              {adding ? "Добавление…" : isPairs ? "Добавить пару" : "Добавить"}
             </button>
           </div>
+          {isPairs ? (
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-ink-soft">
+              <input
+                type="checkbox"
+                checked={addLooking}
+                onChange={(event) => {
+                  setAddLooking(event.target.checked);
+                  if (event.target.checked) setSelectedPartnerId("");
+                }}
+                className="size-3.5 accent-[var(--color-ink)]"
+              />
+              Ищу партнёра (без второго игрока)
+            </label>
+          ) : null}
           <p className="text-[0.64rem] leading-relaxed text-ink-muted">
-            Участник попадёт в основной состав (или лист ожидания, если мест нет). Саморегистрация не нужна.
+            {isPairs
+              ? "Вместимость считается в парах. Без партнёра заявка остаётся в пуле «ищу партнёра» и не попадёт в сетку."
+              : "Участник попадёт в основной состав (или лист ожидания, если мест нет). Саморегистрация не нужна."}
           </p>
           {playersError && (
             <p role="alert" className="text-[0.7rem] text-negative">
@@ -474,7 +614,63 @@ export function ParticipantsManager({
                 </td>
                 <td><CategoryBadge category={row.category} withName={false} /></td>
                 <td className="text-right text-[0.72rem] tabular-nums">{row.rating}</td>
-                <td className="text-[0.7rem] text-ink-soft">{row.partnerName ?? "—"}</td>
+                <td className="text-[0.7rem] text-ink-soft">
+                  {isPairs && editingPairId === row.registrationId ? (
+                    <div className="min-w-[12rem] space-y-2 py-1">
+                      <label className="flex items-center gap-2 text-[0.64rem]">
+                        <input
+                          type="checkbox"
+                          checked={editLooking}
+                          onChange={(event) => {
+                            setEditLooking(event.target.checked);
+                            if (event.target.checked) setEditPartnerId("");
+                          }}
+                          className="size-3.5 accent-[var(--color-ink)]"
+                        />
+                        Ищу партнёра
+                      </label>
+                      {!editLooking ? (
+                        <select
+                          className="field min-h-[32px] text-xs"
+                          value={editPartnerId}
+                          onChange={(event) => setEditPartnerId(event.target.value)}
+                          disabled={playersLoading || busyId === row.registrationId}
+                        >
+                          <option value="">Выберите партнёра</option>
+                          {partnerCandidatesFor(row.playerId, row.partnerId).map((player) => (
+                            <option key={player.id} value={player.id}>
+                              {player.lastName} {player.firstName}
+                            </option>
+                          ))}
+                        </select>
+                      ) : null}
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-primary"
+                          disabled={busyId === row.registrationId}
+                          onClick={() => void savePair(row)}
+                        >
+                          Сохранить
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-secondary"
+                          disabled={busyId === row.registrationId}
+                          onClick={() => setEditingPairId(null)}
+                        >
+                          Отмена
+                        </button>
+                      </div>
+                    </div>
+                  ) : row.partnerName ? (
+                    row.partnerName
+                  ) : row.lookingForPartner ? (
+                    <span className="text-warning">ищу партнёра</span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td className="whitespace-nowrap text-[0.66rem] text-ink-muted">
                   {new Date(row.registeredAt).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })}
                 </td>
@@ -483,6 +679,21 @@ export function ParticipantsManager({
                 </td>
                 <td>
                   <div className="flex justify-end gap-1">
+                    {isPairs &&
+                    row.status !== "cancelled" &&
+                    row.status !== "rejected" &&
+                    editingPairId !== row.registrationId ? (
+                      <button
+                        type="button"
+                        disabled={busyId === row.registrationId}
+                        className="grid size-7 place-items-center border border-line text-ink-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
+                        title="Собрать / изменить пару"
+                        aria-label={`Изменить пару ${row.firstName} ${row.lastName}`}
+                        onClick={() => openPairEditor(row)}
+                      >
+                        <Users className="size-3.5" />
+                      </button>
+                    ) : null}
                     {row.status !== "confirmed" && (
                       <button
                         type="button"

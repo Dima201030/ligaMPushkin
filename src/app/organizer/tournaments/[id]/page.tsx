@@ -169,6 +169,7 @@ export default async function OrganizerTournamentPage({
                 tournamentTitle={tournament.title}
                 maxParticipants={tournament.maxParticipants}
                 entryFee={tournament.entryFee}
+                isPairs={isPairs}
                 participants={participants.map((entry) => ({
                   registrationId: entry.registrationId,
                   playerId: entry.playerId,
@@ -179,9 +180,11 @@ export default async function OrganizerTournamentPage({
                   rating: entry.player.rating,
                   status: entry.status,
                   seed: entry.seed,
+                  partnerId: entry.partnerId,
                   partnerName: entry.partner
                     ? `${entry.partner.firstName} ${entry.partner.lastName}`
                     : undefined,
+                  lookingForPartner: entry.lookingForPartner,
                   registeredAt: entry.registeredAt,
                 }))}
               />

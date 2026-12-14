@@ -655,6 +655,30 @@ export async function addOrganizerRegistration(
   };
 }
 
+export async function updateOrganizerRegistrationPair(
+  tournamentId: string,
+  registrationId: string,
+  input: { partnerId?: string; lookingForPartner?: boolean },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<{ registration: ApiRegistration } & ApiErrorBody>(
+    `/organizer/tournaments/${encodeURIComponent(tournamentId)}/registrations/${encodeURIComponent(registrationId)}/pair`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        partner_id: input.partnerId ?? null,
+        looking_for_partner: input.lookingForPartner ?? false,
+      }),
+    },
+  );
+  if (response.ok && data && "registration" in data && data.registration) {
+    return { ok: true };
+  }
+  return {
+    ok: false,
+    error: (data as ApiErrorBody | undefined)?.message ?? "Не удалось обновить пару",
+  };
+}
+
 export async function uploadTournamentCover(
   tournamentId: string,
   file: File,

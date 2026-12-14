@@ -37,7 +37,10 @@ export async function TournamentDetailView({
   const user = session?.user ?? null;
   const myRegistration = user
     ? tournament.participants.find(
-        (item) => uuidsEqual(item.playerId, user.id) && item.status !== "cancelled",
+        (item) =>
+          item.status !== "cancelled" &&
+          (uuidsEqual(item.playerId, user.id) ||
+            (item.partnerId ? uuidsEqual(item.partnerId, user.id) : false)),
       )
     : undefined;
   const registered = Boolean(myRegistration);
@@ -274,6 +277,8 @@ export async function TournamentDetailView({
                                 {partner.firstName} {partner.lastName}
                               </Link>
                             </>
+                          ) : registration.lookingForPartner ? (
+                            <span className="font-normal text-warning"> · ищу партнёра</span>
                           ) : null}
                         </p>
                         <p className="mt-0.5 text-[0.66rem] text-ink-muted">{player.category} · {player.rating}</p>
@@ -314,6 +319,7 @@ export async function TournamentDetailView({
               isApproved={user?.status === "approved"}
               isEmailVerified={isEmailVerified}
               isProfileVerified={isProfileVerified}
+              currentPlayerId={user?.id}
             />
 
             <div className="card p-5">
