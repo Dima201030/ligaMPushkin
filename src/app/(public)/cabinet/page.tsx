@@ -72,6 +72,7 @@ export default async function CabinetPage() {
     startsAt: item.tournamentStartsAt,
     status: item.status,
     partner: item.partnerName,
+    partnerCard: item.partner,
     fee: item.tournamentEntryFee,
   }));
 

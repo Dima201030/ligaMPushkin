@@ -7,6 +7,7 @@ import { cn, formatDate, formatDateShort, formatDayMonth } from "@/lib/utils";
 import { REGISTRATION_STATUS_LABEL } from "@/lib/domain";
 import type { CategorySlug, RegistrationStatus } from "@/lib/types";
 import { CategoryText } from "@/components/ui/Badges";
+import { PlayerMini } from "@/components/domain/PlayerMini";
 import { cancelRegistration } from "@/lib/api/tournaments";
 import {
   type NotificationPrefs,
@@ -20,6 +21,13 @@ export interface CabinetRegistration {
   startsAt: string;
   status: RegistrationStatus;
   partner?: string;
+  partnerCard?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    slug: string;
+    category: CategorySlug;
+  };
   fee: number;
 }
 
@@ -75,8 +83,15 @@ export function MyRegistrations({ items }: { items: CabinetRegistration[] }) {
                 </Link>
                 <p className="mt-1 text-[0.68rem] text-ink-muted">
                   {formatDate(date)} · {item.fee ? `${item.fee.toLocaleString("ru-RU")} ₽` : "бесплатно"}
-                  {item.partner && <> · пара: {item.partner}</>}
                 </p>
+                {item.partnerCard ? (
+                  <div className="mt-2">
+                    <p className="mb-1 text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">Партнёр</p>
+                    <PlayerMini player={item.partnerCard} />
+                  </div>
+                ) : item.partner ? (
+                  <p className="mt-1 text-[0.68rem] text-ink-muted">пара: {item.partner}</p>
+                ) : null}
               </div>
 
               <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-auto sm:ml-auto">

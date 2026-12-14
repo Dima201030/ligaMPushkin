@@ -1,4 +1,4 @@
-import type { Match, MatchSide, MatchStatus, TournamentFormat, TournamentType } from "@/lib/types";
+import type { CategorySlug, Match, MatchSide, MatchStatus, TournamentFormat, TournamentType } from "@/lib/types";
 import { normalizeUuid, uuidsEqual } from "@/lib/uuid";
 import { ApiError, apiPath, apiRequest, type ApiErrorBody } from "./client";
 
@@ -100,6 +100,7 @@ function mapSide(side: ApiMatchSide): MatchSide {
       slug: brief.slug?.trim() || undefined,
       firstName: brief.first_name,
       lastName: brief.last_name,
+      category: brief.level as CategorySlug | undefined,
     })),
     seed: side.seed ?? undefined,
     label,

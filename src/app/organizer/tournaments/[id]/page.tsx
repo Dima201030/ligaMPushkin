@@ -184,6 +184,11 @@ export default async function OrganizerTournamentPage({
                   partnerName: entry.partner
                     ? `${entry.partner.firstName} ${entry.partner.lastName}`
                     : undefined,
+                  partnerFirstName: entry.partner?.firstName,
+                  partnerLastName: entry.partner?.lastName,
+                  partnerSlug: entry.partner?.slug,
+                  partnerCategory: entry.partner?.category,
+                  partnerRating: entry.partner?.rating,
                   lookingForPartner: entry.lookingForPartner,
                   registeredAt: entry.registeredAt,
                 }))}
