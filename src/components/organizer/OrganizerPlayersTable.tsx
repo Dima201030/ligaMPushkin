@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, CheckCircle2, Plus, Search, ShieldCheck, Trash2, Trophy } from "lucide-react";
+import { ArrowUpRight, Check, CheckCircle2, Plus, Search, ShieldCheck, Trash2, Trophy } from "lucide-react";
 import type { CategorySlug, Player, ProfileVerificationStatus } from "@/lib/types";
 import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/domain";
 import { cn, formatDateShort, winRate } from "@/lib/utils";
@@ -46,11 +46,13 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
   const [categories, setCategories] = useState<Record<string, CategorySlug>>({});
   const [verification, setVerification] = useState<Record<string, ProfileVerificationStatus>>({});
   const [birthDates, setBirthDates] = useState<Record<string, string>>({});
+  const [nameDrafts, setNameDrafts] = useState<Record<string, { firstName: string; lastName: string }>>({});
   const [rowsOverride, setRowsOverride] = useState<Player[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorPlayerId, setErrorPlayerId] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [savingNameId, setSavingNameId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const birthInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const feedbackRef = useRef<HTMLDivElement | null>(null);
@@ -123,6 +125,23 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
     });
   }
 
+  function nameDraftFor(player: Player) {
+    return (
+      nameDrafts[player.id] ?? {
+        firstName: player.firstName,
+        lastName: player.lastName,
+      }
+    );
+  }
+
+  function nameDirty(player: Player) {
+    const draft = nameDraftFor(player);
+    return (
+      draft.firstName.trim() !== player.firstName.trim() ||
+      draft.lastName.trim() !== player.lastName.trim()
+    );
+  }
+
   async function changeCategory(player: Player, next: CategorySlug) {
     setError(null);
     setErrorPlayerId(null);
@@ -142,6 +161,44 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
     }
   }
 
+  async function savePlayerName(player: Player) {
+    const draft = nameDraftFor(player);
+    const firstName = draft.firstName.trim();
+    const lastName = draft.lastName.trim();
+    if (!firstName || !lastName) {
+      showFeedback("Имя и фамилия не могут быть пустыми.", "error", player.id);
+      return;
+    }
+    if (!nameDirty(player)) return;
+
+    setSavingNameId(player.id);
+    setError(null);
+    setErrorPlayerId(null);
+    try {
+      const result = await updateOrganizerPlayer(player.id, { firstName, lastName });
+      if (!result.ok) {
+        showFeedback(result.error, "error", player.id);
+        return;
+      }
+      setRowsOverride((current) =>
+        (current ?? players).map((row) =>
+          row.id === player.id ? { ...row, firstName, lastName } : row,
+        ),
+      );
+      setNameDrafts((current) => {
+        const next = { ...current };
+        delete next[player.id];
+        return next;
+      });
+      showFeedback(`ФИО обновлено: ${lastName} ${firstName}.`, "notice");
+      router.refresh();
+    } catch {
+      showFeedback("Не удалось сохранить ФИО. Проверьте соединение и сессию организатора.", "error", player.id);
+    } finally {
+      setSavingNameId(null);
+    }
+  }
+
   async function verifyPlayer(player: Player, status: "approved" | "rejected") {
     setVerifyingId(player.id);
     const birthDate = resolveBirthDate(player, birthDates);
@@ -157,10 +214,13 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
         return;
       }
     }
+    const nameDraft = nameDraftFor(player);
+    const firstName = nameDraft.firstName.trim() || player.firstName;
+    const lastName = nameDraft.lastName.trim() || player.lastName;
     try {
       const result = await confirmPlayerVerification(player.id, {
-        firstName: player.firstName,
-        lastName: player.lastName,
+        firstName,
+        lastName,
         birthDate: birthDate || "1970-01-01",
         level: categories[player.id] ?? player.category,
         phone: player.phone,
@@ -172,10 +232,22 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
       }
       setVerification((current) => ({ ...current, [player.id]: status }));
       if (birthDate) setBirthDates((current) => ({ ...current, [player.id]: birthDate }));
+      if (firstName !== player.firstName || lastName !== player.lastName) {
+        setRowsOverride((current) =>
+          (current ?? players).map((row) =>
+            row.id === player.id ? { ...row, firstName, lastName } : row,
+          ),
+        );
+        setNameDrafts((current) => {
+          const next = { ...current };
+          delete next[player.id];
+          return next;
+        });
+      }
       showFeedback(
         status === "approved"
-          ? `${player.lastName} ${player.firstName}: профиль подтверждён, игрок может записываться на турниры.`
-          : `${player.lastName} ${player.firstName}: подтверждение профиля отклонено.`,
+          ? `${lastName} ${firstName}: профиль подтверждён, игрок может записываться на турниры.`
+          : `${lastName} ${firstName}: подтверждение профиля отклонено.`,
         "notice",
       );
     } catch {
@@ -275,30 +347,92 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
               {rows.map((player, index) => {
                 const rate = winRate(player.wins, player.losses);
                 const status = player.verificationStatus ?? "pending";
+                const nameDraft = nameDraftFor(player);
+                const dirtyName = nameDirty(player);
                 return (
                   <tr key={player.id}>
                     <td className="text-[0.64rem] tabular-nums text-ink-faint">{index + 1}</td>
-                    <td className="min-w-[200px]">
-                      <Link href={`/players/${player.slug}`} className="group flex items-center gap-2.5">
+                    <td className="min-w-[240px]">
+                      <div className="flex items-start gap-2.5">
                         <Avatar
-                          firstName={player.firstName}
-                          lastName={player.lastName}
+                          firstName={nameDraft.firstName || player.firstName}
+                          lastName={nameDraft.lastName || player.lastName}
                           src={player.avatarUrl}
                           size="sm"
                         />
-                        <span>
-                          <span className="block text-[0.78rem] font-medium text-ink transition-opacity group-hover:opacity-60">
-                            {player.lastName} {player.firstName}
-                          </span>
-                          <span className="block text-[0.6rem] text-ink-faint">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-end gap-1.5">
+                            <label className="block min-w-[88px] flex-1">
+                              <span className="sr-only">Фамилия {player.firstName} {player.lastName}</span>
+                              <input
+                                className="field min-h-[28px] w-full border-0 border-b border-line bg-transparent px-1 py-0.5 text-[0.72rem] font-medium focus:border-ink"
+                                value={nameDraft.lastName}
+                                onChange={(event) =>
+                                  setNameDrafts((current) => ({
+                                    ...current,
+                                    [player.id]: {
+                                      firstName: nameDraft.firstName,
+                                      lastName: event.target.value,
+                                    },
+                                  }))
+                                }
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    void savePlayerName(player);
+                                  }
+                                }}
+                                autoComplete="family-name"
+                                placeholder="Фамилия"
+                              />
+                            </label>
+                            <label className="block min-w-[88px] flex-1">
+                              <span className="sr-only">Имя {player.firstName} {player.lastName}</span>
+                              <input
+                                className="field min-h-[28px] w-full border-0 border-b border-line bg-transparent px-1 py-0.5 text-[0.72rem] font-medium focus:border-ink"
+                                value={nameDraft.firstName}
+                                onChange={(event) =>
+                                  setNameDrafts((current) => ({
+                                    ...current,
+                                    [player.id]: {
+                                      firstName: event.target.value,
+                                      lastName: nameDraft.lastName,
+                                    },
+                                  }))
+                                }
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    void savePlayerName(player);
+                                  }
+                                }}
+                                autoComplete="given-name"
+                                placeholder="Имя"
+                              />
+                            </label>
+                            {dirtyName ? (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm shrink-0"
+                                disabled={savingNameId === player.id}
+                                onClick={() => void savePlayerName(player)}
+                                title="Сохранить ФИО"
+                                aria-label={`Сохранить ФИО ${nameDraft.lastName} ${nameDraft.firstName}`}
+                              >
+                                <Check className="size-3" aria-hidden="true" />
+                                {savingNameId === player.id ? "…" : "Сохранить"}
+                              </button>
+                            ) : null}
+                          </div>
+                          <p className="text-[0.6rem] text-ink-faint">
                             {player.isPlaceholder ? "без аккаунта" : player.city}
                             {!player.isPlaceholder && player.birthYear > 1900 ? ` · ${player.birthYear} г.` : ""}
                             {player.isPlaceholder ? (
                               <span className="ml-1.5 uppercase tracking-[0.08em] text-warning">заготовка</span>
                             ) : null}
-                          </span>
-                        </span>
-                      </Link>
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <label className="block">

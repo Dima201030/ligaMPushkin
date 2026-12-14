@@ -34,16 +34,26 @@ export async function snapshotRatings(season?: number): Promise<{ ok: true; play
 
 export async function updateOrganizerPlayer(
   id: string,
-  input: { level?: string; city?: string; bio?: string; playerStatus?: string },
+  input: {
+    firstName?: string;
+    lastName?: string;
+    level?: string;
+    city?: string;
+    bio?: string;
+    playerStatus?: string;
+  },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  const body: Record<string, string> = {};
+  if (input.firstName !== undefined) body.first_name = input.firstName;
+  if (input.lastName !== undefined) body.last_name = input.lastName;
+  if (input.level !== undefined) body.level = input.level;
+  if (input.city !== undefined) body.city = input.city;
+  if (input.bio !== undefined) body.bio = input.bio;
+  if (input.playerStatus !== undefined) body.player_status = input.playerStatus;
+
   const { response, data } = await apiRequest<ApiErrorBody>(`/organizer/players/${encodeURIComponent(id)}`, {
     method: "PATCH",
-    body: JSON.stringify({
-      level: input.level,
-      city: input.city,
-      bio: input.bio,
-      player_status: input.playerStatus,
-    }),
+    body: JSON.stringify(body),
   });
   if (response.ok) return { ok: true };
   return { ok: false, error: data?.message ?? "Не удалось обновить игрока" };
