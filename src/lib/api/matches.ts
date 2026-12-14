@@ -119,6 +119,7 @@ export function mapMatch(raw: ApiMatch, fallbackTitle = "Турнир"): Match {
     round: raw.stage || `R${raw.round_index}`,
     roundIndex: raw.round_index,
     bracketStage: raw.stage,
+    bracketKey: raw.bracket_key,
     scheduledAt: raw.scheduled_at ?? new Date().toISOString(),
     court: raw.court ?? undefined,
     status,
@@ -418,6 +419,59 @@ export type BracketSlotRef = {
   matchId: string;
   side: 1 | 2;
 };
+
+export type ReassignGroupsInput = {
+  groups: string[][];
+  qualifiersPerGroup?: number;
+};
+
+/** Rebuild groups+playoff from explicit player rosters (before any results). */
+export async function reassignBracketGroups(
+  tournamentId: string,
+  input: ReassignGroupsInput,
+): Promise<{ bracket: BracketMeta; draw?: BracketDrawSummary; matches: Match[] }> {
+  const { response, data } = await apiRequest<{
+    bracket: {
+      status: string;
+      version: number;
+      published_at?: string | null;
+      third_place: boolean;
+      format: string;
+      match_count?: number;
+    };
+    draw?: {
+      entries_count: number;
+      bracket_size: number;
+      byes: number;
+      match_count: number;
+    };
+    matches: ApiMatch[];
+  } & ApiErrorBody>(`/organizer/tournaments/${encodeURIComponent(tournamentId)}/bracket/groups`, {
+    method: "POST",
+    body: JSON.stringify({
+      groups: input.groups,
+      qualifiers_per_group: input.qualifiersPerGroup,
+    }),
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, data?.code, data?.message ?? "Не удалось изменить группы");
+  }
+  const title = data?.matches?.[0]?.tournament_title;
+  return {
+    bracket: data?.bracket
+      ? mapBracketMeta(data.bracket)
+      : { status: "draft", version: 0, thirdPlace: false, format: "groups_playoff", matchCount: 0 },
+    draw: data?.draw
+      ? {
+          entriesCount: data.draw.entries_count,
+          bracketSize: data.draw.bracket_size,
+          byes: data.draw.byes,
+          matchCount: data.draw.match_count,
+        }
+      : undefined,
+    matches: (data?.matches ?? []).map((item) => mapMatch(item, title)),
+  };
+}
 
 export async function swapBracketSlots(
   tournamentId: string,

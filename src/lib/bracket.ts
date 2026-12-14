@@ -314,17 +314,27 @@ export function buildGroups(entries: BracketEntry[], groupSize = 4): GroupStage[
 
 /* ─────────────────────────── groups + playoff ────────────────────────────── */
 
+/** How many places advance from each group. Group of 3 → default all three. */
+export function normalizeQualifiers(groupSize: number, qualifiers?: number): number {
+  const size = groupSize < 2 ? 4 : groupSize;
+  if (qualifiers == null || qualifiers < 1) {
+    return size === 3 ? 3 : 2;
+  }
+  return Math.min(qualifiers, size);
+}
+
 export function buildGroupsPlayoff(
   entries: BracketEntry[],
   options: DrawOptions = {},
 ): GeneratedDraw {
   const groupSize = options.groupSize ?? 4;
-  const qualifiersPerGroup = Math.max(1, options.qualifiersPerGroup ?? 2);
+  const qualifiersPerGroup = normalizeQualifiers(groupSize, options.qualifiersPerGroup);
   const groups = buildGroups(entries, groupSize);
 
   const qualified: BracketEntry[] = [];
   groups.forEach((group) => {
-    for (let place = 1; place <= qualifiersPerGroup; place += 1) {
+    const q = Math.min(qualifiersPerGroup, group.entries.length);
+    for (let place = 1; place <= q; place += 1) {
       qualified.push({
         name: `${group.name.replace("Группа ", "")}${place}`,
         isPlaceholder: true,
