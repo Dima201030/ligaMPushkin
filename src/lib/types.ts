@@ -275,6 +275,8 @@ export interface Match {
   roundIndex?: number;
   /** API stage key (main/group/lower/…). */
   bracketStage?: string;
+  /** API bracket_key (e.g. A-GAR1M1) — group letter for groups_playoff. */
+  bracketKey?: string;
   scheduledAt: string;
   court?: string;
   status: MatchStatus;

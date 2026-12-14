@@ -20,6 +20,7 @@ import { FORMATS, FORMAT_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import {
   generateDraw,
+  normalizeQualifiers,
   type BracketEntry,
   type BracketMatch,
   type BracketRound,
@@ -30,6 +31,7 @@ import {
   fetchOrganizerBracket,
   generateBracket,
   publishBracket,
+  reassignBracketGroups,
   swapBracketSlots,
   type BracketMeta,
   type BracketSlotRef,
@@ -318,6 +320,157 @@ function BracketTree({
   );
 }
 
+type EditableGroupPlayer = {
+  playerId: string;
+  name: string;
+};
+
+type EditableGroup = {
+  letter: string;
+  players: EditableGroupPlayer[];
+};
+
+function groupLetterFromKey(key?: string): string {
+  if (!key) return "";
+  const dash = key.indexOf("-");
+  if (dash <= 0) return "";
+  const letter = key.slice(0, dash).toUpperCase();
+  return /^[A-Z]$/.test(letter) ? letter : "";
+}
+
+function extractGroupsFromMatches(matches: Match[]): EditableGroup[] {
+  const byLetter = new Map<string, Map<string, EditableGroupPlayer>>();
+  for (const match of matches) {
+    if (match.bracketStage !== "group") continue;
+    const letter = groupLetterFromKey(match.bracketKey);
+    if (!letter) continue;
+    if (!byLetter.has(letter)) byLetter.set(letter, new Map());
+    const roster = byLetter.get(letter)!;
+    for (const side of [match.side1, match.side2]) {
+      const playerId = side.playerIds[0];
+      if (!playerId) continue;
+      if (roster.has(playerId)) continue;
+      const brief = side.players?.[0];
+      const name =
+        brief?.lastName || brief?.firstName
+          ? `${brief.lastName ?? ""} ${brief.firstName ?? ""}`.trim()
+          : side.label || playerId;
+      roster.set(playerId, { playerId, name });
+    }
+  }
+  return [...byLetter.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([letter, roster]) => ({
+      letter,
+      players: [...roster.values()].sort((a, b) => a.name.localeCompare(b.name, "ru")),
+    }));
+}
+
+function GroupEditor({
+  groups,
+  disabled,
+  busy,
+  onSave,
+}: {
+  groups: EditableGroup[];
+  disabled?: boolean;
+  busy?: boolean;
+  onSave: (next: EditableGroup[]) => void;
+}) {
+  const [draft, setDraft] = useState(groups);
+  useEffect(() => {
+    setDraft(groups);
+  }, [groups]);
+
+  const letters = draft.map((g) => g.letter);
+
+  function movePlayer(playerId: string, fromLetter: string, toLetter: string) {
+    if (fromLetter === toLetter) return;
+    setDraft((current) => {
+      const from = current.find((g) => g.letter === fromLetter);
+      const to = current.find((g) => g.letter === toLetter);
+      if (!from || !to) return current;
+      const player = from.players.find((p) => p.playerId === playerId);
+      if (!player) return current;
+      return current.map((group) => {
+        if (group.letter === fromLetter) {
+          return { ...group, players: group.players.filter((p) => p.playerId !== playerId) };
+        }
+        if (group.letter === toLetter) {
+          return { ...group, players: [...group.players, player] };
+        }
+        return group;
+      });
+    });
+  }
+
+  const invalid = draft.some((g) => g.players.length < 2);
+  const dirty =
+    JSON.stringify(draft.map((g) => g.players.map((p) => p.playerId))) !==
+    JSON.stringify(groups.map((g) => g.players.map((p) => p.playerId)));
+
+  return (
+    <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {draft.map((group) => (
+          <div key={group.letter} className="border-y border-line">
+            <div className="flex items-center justify-between border-b border-line py-2">
+              <p className="text-[0.6rem] uppercase tracking-[0.12em] text-ink">Группа {group.letter}</p>
+              <span className="text-[0.6rem] text-ink-muted">{group.players.length} игрока</span>
+            </div>
+            <ul className="divide-y divide-divider">
+              {group.players.map((player) => (
+                <li key={player.playerId} className="flex items-center gap-2 px-3 py-1.5 text-[0.7rem]">
+                  <span className="min-w-0 flex-1 truncate text-ink">{player.name}</span>
+                  <label className="shrink-0">
+                    <span className="sr-only">Перенести в группу</span>
+                    <select
+                      className="field py-0.5 text-[0.62rem]"
+                      value={group.letter}
+                      disabled={disabled || busy}
+                      onChange={(event) => movePlayer(player.playerId, group.letter, event.target.value)}
+                    >
+                      {letters.map((letter) => (
+                        <option key={letter} value={letter}>
+                          → {letter}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {invalid && (
+        <p className="text-[0.66rem] text-ink-muted">В каждой группе должно остаться минимум два игрока.</p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          disabled={disabled || busy || !dirty || invalid}
+          onClick={() => onSave(draft)}
+        >
+          <Save className="size-3.5" aria-hidden="true" />
+          {busy ? "Сохраняем…" : "Сохранить состав групп"}
+        </button>
+        {dirty && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={busy}
+            onClick={() => setDraft(groups)}
+          >
+            Отменить
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function GroupCard({ group }: { group: NonNullable<GeneratedDraw["groups"]>[number] }) {
   return (
     <div className="border-y border-line">
@@ -417,7 +570,7 @@ export function BracketStudio({
   const [seeding, setSeeding] = useState<Seeding>("seed");
   const [thirdPlace, setThirdPlace] = useState(true);
   const [groupSize, setGroupSize] = useState(4);
-  const [qualifiers, setQualifiers] = useState(2);
+  const [qualifiers, setQualifiers] = useState(() => normalizeQualifiers(4, undefined));
   const [version, setVersion] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -494,6 +647,11 @@ export function BracketStudio({
   const apiRounds = useMemo(() => matchesToRounds(apiMatches, format), [apiMatches, format]);
   const showApi = apiMatches.length > 0 && !preferPreview;
   const draw = showApi ? null : previewDraw;
+  const isGroupsFormat = format === "groups_playoff";
+  const editableGroups = useMemo(
+    () => (isGroupsFormat && showApi ? extractGroupsFromMatches(apiMatches) : []),
+    [isGroupsFormat, showApi, apiMatches],
+  );
   const canDragSlots = showApi && apiMatches.every((match) => {
     const scored = ["completed", "walkover", "disqualified"].includes(match.status);
     return !scored;
@@ -592,8 +750,38 @@ export function BracketStudio({
     }
   }
 
+  async function handleReassignGroups(next: EditableGroup[]) {
+    if (!source || busy) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await reassignBracketGroups(source.id, {
+        groups: next.map((group) => group.players.map((player) => player.playerId)),
+        qualifiersPerGroup: qualifiers,
+      });
+      setApiMatches(result.matches);
+      setBracketMeta(result.bracket);
+      setPreferPreview(false);
+      setNotice(
+        `Состав групп обновлён (версия ${result.bracket.version}). Сетка снова в черновике — опубликуйте, если нужно показать на сайте.`,
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Не удалось изменить группы");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function changeGroupSize(nextSize: number) {
+    setGroupSize(nextSize);
+    // Reset to format default: group of 3 → all three; otherwise top-2.
+    setQualifiers(normalizeQualifiers(nextSize, undefined));
+  }
+
   const canUseThirdPlace = format === "olympic";
-  const isGroups = format === "groups_playoff";
+  const isGroups = isGroupsFormat;
+  const qualifierOptions = Array.from({ length: groupSize }, (_, index) => index + 1);
   const hasContent = showApi ? apiRounds.length > 0 : Boolean(draw);
   const teamConfig = source?.teamConfig ?? defaultTeamConfig();
   const rubberSummary = teamConfig.rubbers.map((rubber) => rubber.label).join(", ");
@@ -730,22 +918,41 @@ export function BracketStudio({
             </label>
 
             {isGroups && (
-              <div className="grid grid-cols-2 gap-2">
-                <label className="block">
-                  <span className="field-label">Размер группы</span>
-                  <select className="field text-xs" value={groupSize} onChange={(event) => setGroupSize(Number(event.target.value))}>
-                    <option value={3}>3 игрока</option>
-                    <option value={4}>4 игрока</option>
-                    <option value={5}>5 игроков</option>
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="field-label">Выходят</span>
-                  <select className="field text-xs" value={qualifiers} onChange={(event) => setQualifiers(Number(event.target.value))}>
-                    <option value={1}>по 1</option>
-                    <option value={2}>по 2</option>
-                  </select>
-                </label>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block">
+                    <span className="field-label">Размер группы</span>
+                    <select
+                      className="field text-xs"
+                      value={groupSize}
+                      onChange={(event) => changeGroupSize(Number(event.target.value))}
+                    >
+                      <option value={3}>3 игрока</option>
+                      <option value={4}>4 игрока</option>
+                      <option value={5}>5 игроков</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">Выходят</span>
+                    <select
+                      className="field text-xs"
+                      value={qualifiers}
+                      onChange={(event) => setQualifiers(Number(event.target.value))}
+                    >
+                      {qualifierOptions.map((count) => (
+                        <option key={count} value={count}>
+                          по {count}
+                          {count === groupSize ? " (все)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {groupSize === 3 && qualifiers === 3 && (
+                  <p className="text-[0.62rem] leading-relaxed text-ink-faint">
+                    Из группы из трёх в плей-офф выходят все трое (A1/A2/A3…).
+                  </p>
+                )}
               </div>
             )}
 
@@ -908,12 +1115,30 @@ export function BracketStudio({
                     );
                   })}
                 </div>
+                {editableGroups.length > 0 && (
+                  <div className="border-t border-line pt-5">
+                    <div className="mb-3">
+                      <h2 className="text-[0.95rem] font-medium text-ink">Состав групп</h2>
+                      <p className="mt-0.5 text-[0.66rem] text-ink-muted">
+                        {canDragSlots
+                          ? "Перенесите игрока в другую группу. Сохранение пересоберёт круговые матчи и плей-офф; сетка станет черновиком."
+                          : "Правка состава недоступна: уже есть сыгранные матчи."}
+                      </p>
+                    </div>
+                    <GroupEditor
+                      groups={editableGroups}
+                      disabled={!canDragSlots}
+                      busy={busy}
+                      onSave={handleReassignGroups}
+                    />
+                  </div>
+                )}
                 <div className="border-t border-line pt-5">
                   <div className="mb-3">
                     <h2 className="text-[0.95rem] font-medium text-ink">Матчи сетки</h2>
                     <p className="mt-0.5 text-[0.66rem] text-ink-muted">
                       {canDragSlots
-                        ? "Перетащите игрока или пропуск на другой слот первого раунда — без пересоздания сетки."
+                        ? "Перетащите игрока или пропуск на другой слот первого раунда — без пересоздания сетки. Для смены группы используйте блок «Состав групп» выше."
                         : "Данные из API. Перестановка недоступна: уже есть сыгранные матчи."}
                     </p>
                   </div>
@@ -988,7 +1213,10 @@ export function BracketStudio({
                     <div className="mb-3">
                       <h2 className="text-[0.95rem] font-medium text-ink">Плей-офф</h2>
                       <p className="mt-0.5 text-[0.66rem] text-ink-muted">
-                        Выходят {qualifiers} лучших из каждой группы. Участники подставятся после группового этапа.
+                        {qualifiers === groupSize
+                          ? `Из каждой группы выходят все ${qualifiers}.`
+                          : `Выходят ${qualifiers} лучших из каждой группы.`}{" "}
+                        Участники подставятся после группового этапа.
                       </p>
                     </div>
                     <BracketTree rounds={draw.playoffRounds} />
