@@ -46,6 +46,7 @@ const NEXT_ACTION: Partial<
   registration_soon: { next: "registration_open", label: "Открыть регистрацию", hint: "Игроки смогут подавать заявки" },
   registration_open: { next: "registration_closed", label: "Закрыть регистрацию", hint: "Заявки больше не принимаются" },
   registration_closed: { next: "live", label: "Начать турнир", hint: "Матчи станут активными" },
+  scheduled: { next: "completed", label: "Завершить турнир", hint: "Рейтинг только по сыгранным матчам" },
   live: { next: "completed", label: "Завершить турнир", hint: "Результаты уйдут в рейтинг" },
 };
 

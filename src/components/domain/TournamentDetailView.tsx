@@ -127,6 +127,18 @@ export async function TournamentDetailView({
         </div>
       </section>
 
+      {slug === "matchevaya-vstrecha-kaliningrad" ? (
+        <div className="page-shell pt-6">
+          <p
+            role="status"
+            className="border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-ink"
+          >
+            Не все данные удалось восстановить по итогам встречи. Рейтинг
+            начисляется только по зафиксированным сыгранным матчам.
+          </p>
+        </div>
+      ) : null}
+
       <div className="page-shell section">
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
           <div className="min-w-0 space-y-6">
