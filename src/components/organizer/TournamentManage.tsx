@@ -33,6 +33,7 @@ import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
 import { PlayerMini } from "@/components/domain/PlayerMini";
 import { DemoNote, MiniLabel, Panel } from "./OrganizerUI";
+import { PlayerPicker } from "./PlayerPicker";
 
 type ClubPlayerOption = {
   id: string;
@@ -41,7 +42,41 @@ type ClubPlayerOption = {
   level: string;
   isPlaceholder: boolean;
   userStatus: string;
+  city?: string;
+  email?: string;
+  phone?: string;
+  rating?: number;
 };
+
+function idEquals(a: string | undefined, b: string | undefined) {
+  return Boolean(a && b && uuidsEqual(a, b));
+}
+
+function clubPlayerFromRow(row: {
+  id: string;
+  first_name: string;
+  last_name: string;
+  level: string;
+  is_placeholder?: boolean;
+  user_status?: string;
+  city?: string;
+  email?: string;
+  phone?: string | null;
+  rating?: number;
+}): ClubPlayerOption {
+  return {
+    id: row.id,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    level: row.level,
+    isPlaceholder: Boolean(row.is_placeholder),
+    userStatus: row.user_status ?? "approved",
+    city: row.city || undefined,
+    email: row.email || undefined,
+    phone: row.phone ?? undefined,
+    rating: row.rating,
+  };
+}
 
 /* ───────────────────────────── status panel ──────────────────────────────── */
 
@@ -235,7 +270,6 @@ export function ParticipantsManager({
   const [selectedPlayerId, setSelectedPlayerId] = useState("");
   const [selectedPartnerId, setSelectedPartnerId] = useState("");
   const [addLooking, setAddLooking] = useState(false);
-  const [playerFilter, setPlayerFilter] = useState("");
   const [adding, setAdding] = useState(false);
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
   const [editPartnerId, setEditPartnerId] = useState("");
@@ -264,23 +298,16 @@ export function ParticipantsManager({
   }, [rows]);
 
   const availablePlayers = useMemo(() => {
-    const needle = playerFilter.trim().toLowerCase();
     return clubPlayers
       .filter((player) => player.userStatus === "approved" && !activePlayerIds.has(player.id))
-      .filter((player) =>
-        needle
-          ? `${player.lastName} ${player.firstName}`.toLowerCase().includes(needle)
-          : true,
-      )
       .sort((a, b) => {
         if (a.isPlaceholder !== b.isPlaceholder) return a.isPlaceholder ? -1 : 1;
         return `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`, "ru");
       });
-  }, [activePlayerIds, clubPlayers, playerFilter]);
+  }, [activePlayerIds, clubPlayers]);
 
   const partnerCandidatesFor = useMemo(() => {
     return (excludePlayerId: string, keepPartnerId?: string) => {
-      const needle = playerFilter.trim().toLowerCase();
       return clubPlayers
         .filter((player) => player.userStatus === "approved")
         .filter((player) => !uuidsEqual(player.id, excludePlayerId))
@@ -289,16 +316,11 @@ export function ParticipantsManager({
             !activePlayerIds.has(player.id) ||
             (keepPartnerId ? uuidsEqual(player.id, keepPartnerId) : false),
         )
-        .filter((player) =>
-          needle
-            ? `${player.lastName} ${player.firstName}`.toLowerCase().includes(needle)
-            : true,
-        )
         .sort((a, b) =>
           `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`, "ru"),
         );
     };
-  }, [activePlayerIds, clubPlayers, playerFilter]);
+  }, [activePlayerIds, clubPlayers]);
 
   useEffect(() => {
     // Do not put playersLoading in deps: setPlayersLoading(true) would re-run
@@ -310,16 +332,7 @@ export function ParticipantsManager({
     void fetchOrganizerPlayersList()
       .then((rows) => {
         if (cancelled) return;
-        setClubPlayers(
-          rows.map((row) => ({
-            id: row.id,
-            firstName: row.first_name,
-            lastName: row.last_name,
-            level: row.level,
-            isPlaceholder: Boolean(row.is_placeholder),
-            userStatus: row.user_status ?? "approved",
-          })),
-        );
+        setClubPlayers(rows.map(clubPlayerFromRow));
       })
       .catch(() => {
         if (!cancelled) setPlayersError("Не удалось загрузить игроков");
@@ -423,16 +436,7 @@ export function ParticipantsManager({
       setPlayersLoading(true);
       void fetchOrganizerPlayersList()
         .then((rows) => {
-          setClubPlayers(
-            rows.map((row) => ({
-              id: row.id,
-              firstName: row.first_name,
-              lastName: row.last_name,
-              level: row.level,
-              isPlaceholder: Boolean(row.is_placeholder),
-              userStatus: row.user_status ?? "approved",
-            })),
-          );
+          setClubPlayers(rows.map(clubPlayerFromRow));
         })
         .catch(() => setPlayersError("Не удалось загрузить игроков"))
         .finally(() => setPlayersLoading(false));
@@ -513,59 +517,48 @@ export function ParticipantsManager({
       {addOpen && (
         <form onSubmit={addPlayer} className="space-y-3 border-b border-line px-1 py-4 sm:px-2">
           <div className="flex flex-wrap items-end gap-3">
-            <label className="block min-w-[12rem] flex-1">
-              <span className="field-label">{isPairs ? "Игрок 1" : "Игрок платформы / заготовка"}</span>
-              <input
-                className="field mb-2 min-h-[36px] text-xs"
-                placeholder="Фильтр по ФИО"
-                value={playerFilter}
-                onChange={(event) => setPlayerFilter(event.target.value)}
-                disabled={playersLoading || adding}
-              />
-              <select
-                className="field min-h-[40px] text-sm"
+            <div className="min-w-[12rem] flex-1">
+              <PlayerPicker
+                label={isPairs ? "Игрок 1" : "Игрок платформы / заготовка"}
+                players={availablePlayers}
                 value={selectedPlayerId}
-                onChange={(event) => {
-                  setSelectedPlayerId(event.target.value);
-                  if (uuidsEqual(event.target.value, selectedPartnerId)) setSelectedPartnerId("");
+                onChange={(playerId) => {
+                  setSelectedPlayerId(playerId);
+                  if (idEquals(playerId, selectedPartnerId)) setSelectedPartnerId("");
                 }}
                 disabled={playersLoading || adding || availablePlayers.length === 0}
-                required
-              >
-                <option value="">
-                  {playersLoading
+                placeholder={
+                  playersLoading
                     ? "Загрузка…"
                     : availablePlayers.length === 0
                       ? "Нет доступных игроков"
-                      : "Выберите игрока"}
-                </option>
-                {availablePlayers.map((player) => (
-                  <option key={player.id} value={player.id}>
-                    {player.lastName} {player.firstName}
-                    {player.isPlaceholder ? " · заготовка" : ""} · {player.level}
-                  </option>
-                ))}
-              </select>
-            </label>
+                      : "Выберите игрока"
+                }
+                emptyText={availablePlayers.length === 0 ? "Нет доступных игроков" : "Игроки не найдены"}
+                searchPlaceholder="Фамилия, имя, город, категория…"
+                clearLabel={selectedPlayerId ? "Сбросить выбор" : undefined}
+              />
+            </div>
             {isPairs && !addLooking ? (
-              <label className="block min-w-[12rem] flex-1">
-                <span className="field-label">Игрок 2 (партнёр)</span>
-                <select
-                  className="field min-h-[40px] text-sm"
+              <div className="min-w-[12rem] flex-1">
+                <PlayerPicker
+                  label="Игрок 2 (партнёр)"
+                  players={partnerCandidatesFor(selectedPlayerId)}
                   value={selectedPartnerId}
-                  onChange={(event) => setSelectedPartnerId(event.target.value)}
+                  onChange={setSelectedPartnerId}
                   disabled={playersLoading || adding || !selectedPlayerId}
-                  required
-                >
-                  <option value="">Выберите партнёра</option>
-                  {partnerCandidatesFor(selectedPlayerId).map((player) => (
-                    <option key={player.id} value={player.id}>
-                      {player.lastName} {player.firstName}
-                      {player.isPlaceholder ? " · заготовка" : ""} · {player.level}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  placeholder={
+                    playersLoading
+                      ? "Загрузка…"
+                      : !selectedPlayerId
+                        ? "Сначала выберите игрока 1"
+                        : "Выберите партнёра"
+                  }
+                  emptyText="Партнёры не найдены"
+                  searchPlaceholder="Фамилия, имя, город, категория…"
+                  clearLabel={selectedPartnerId ? "Сбросить выбор" : undefined}
+                />
+              </div>
             ) : null}
             <button
               type="submit"
@@ -675,19 +668,18 @@ export function ParticipantsManager({
                         Ищу партнёра
                       </label>
                       {!editLooking ? (
-                        <select
-                          className="field min-h-[32px] text-xs"
+                        <PlayerPicker
+                          players={partnerCandidatesFor(row.playerId, row.partnerId)}
                           value={editPartnerId}
-                          onChange={(event) => setEditPartnerId(event.target.value)}
+                          onChange={setEditPartnerId}
                           disabled={playersLoading || busyId === row.registrationId}
-                        >
-                          <option value="">Выберите партнёра</option>
-                          {partnerCandidatesFor(row.playerId, row.partnerId).map((player) => (
-                            <option key={player.id} value={player.id}>
-                              {player.lastName} {player.firstName}
-                            </option>
-                          ))}
-                        </select>
+                          placeholder="Выберите партнёра"
+                          searchPlaceholder="Фамилия, имя, город, категория…"
+                          emptyText="Партнёры не найдены"
+                          ariaLabel={`Партнёр для ${row.firstName} ${row.lastName}`}
+                          triggerClassName="min-h-[32px] text-xs"
+                          clearLabel={editPartnerId ? "Сбросить выбор" : undefined}
+                        />
                       ) : null}
                       <div className="flex gap-1">
                         <button

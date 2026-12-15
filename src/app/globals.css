@@ -1401,6 +1401,12 @@
     animation: modal-in 280ms var(--ease-out) both;
   }
 
+  .modal-panel-wide {
+    width: min(40rem, 100%);
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+
   @keyframes modal-in {
     from { opacity: 0; transform: scale(0.96) translateY(0.4rem); }
     to { opacity: 1; transform: none; }

@@ -202,6 +202,8 @@ export default async function OrganizerRatingsPage() {
                 players={players.map((player) => ({
                   id: player.id,
                   name: `${player.lastName} ${player.firstName}`,
+                  firstName: player.firstName,
+                  lastName: player.lastName,
                   rating: player.rating,
                   category: player.category,
                 }))}

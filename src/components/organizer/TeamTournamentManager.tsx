@@ -41,6 +41,7 @@ import {
 import { cn, formatDateTime } from "@/lib/utils";
 import { minPlayersToField } from "./TeamConfigEditor";
 import { pairingDraftFromRubbers, type PairingDraft } from "./pairingDraft";
+import { PlayerPicker } from "./PlayerPicker";
 
 export interface TeamPlayerOption {
   id: string;
@@ -699,26 +700,26 @@ export function TeamTournamentManager({
                   </ul>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <select
-                      className="field max-w-[16rem]"
-                      value=""
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        if (!value) return;
-                        const [playerId, role] = value.split("|");
-                        void handleAddMember(team, playerId, role as "main" | "reserve");
-                        event.target.value = "";
-                      }}
-                      disabled={busy === `member-${team.id}` || availablePlayers.length === 0}
-                      aria-label={`Добавить игрока в ${team.name}`}
-                    >
-                      <option value="">Добавить игрока…</option>
-                      {availablePlayers.map((player) => (
-                        <option key={player.id} value={`${player.id}|main`}>
-                          {playerName(player)} · {player.level}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="w-full max-w-[18rem]">
+                      <PlayerPicker
+                        players={availablePlayers}
+                        value=""
+                        onChange={(playerId) => {
+                          if (!playerId) return;
+                          void handleAddMember(team, playerId, "main");
+                        }}
+                        disabled={busy === `member-${team.id}` || availablePlayers.length === 0}
+                        placeholder="Добавить игрока…"
+                        searchPlaceholder="Фамилия, имя, город, категория…"
+                        emptyText={
+                          availablePlayers.length === 0
+                            ? "Свободных участников нет"
+                            : "Игроки не найдены"
+                        }
+                        ariaLabel={`Добавить игрока в ${team.name}`}
+                        triggerClassName="min-h-[36px] text-xs"
+                      />
+                    </div>
                     <Users className="size-3.5 text-ink-faint" aria-hidden="true" />
                     <span className="text-[0.62rem] text-ink-muted">
                       {availablePlayers.length} свободных участников

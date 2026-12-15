@@ -41,6 +41,7 @@ export async function updateOrganizerPlayer(
     city?: string;
     bio?: string;
     playerStatus?: string;
+    birthDate?: string;
   },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const body: Record<string, string> = {};
@@ -50,6 +51,7 @@ export async function updateOrganizerPlayer(
   if (input.city !== undefined) body.city = input.city;
   if (input.bio !== undefined) body.bio = input.bio;
   if (input.playerStatus !== undefined) body.player_status = input.playerStatus;
+  if (input.birthDate !== undefined) body.birth_date = input.birthDate;
 
   const { response, data } = await apiRequest<ApiErrorBody>(`/organizer/players/${encodeURIComponent(id)}`, {
     method: "PATCH",
@@ -59,40 +61,57 @@ export async function updateOrganizerPlayer(
   return { ok: false, error: data?.message ?? "Не удалось обновить игрока" };
 }
 
+export interface OrganizerPlayerRow {
+  id: string;
+  slug: string;
+  first_name: string;
+  last_name: string;
+  level: string;
+  city: string;
+  bio: string;
+  status: string;
+  birth_date?: string | null;
+  verification_status?: string;
+  rating: number;
+  points: number;
+  wins: number;
+  losses: number;
+  member_since?: string;
+  email?: string;
+  phone?: string | null;
+  user_status?: string;
+  role?: string;
+  is_placeholder?: boolean;
+}
+
+const ORGANIZER_PLAYERS_PAGE_SIZE = 500;
+const ORGANIZER_PLAYERS_MAX_PAGES = 40;
+
+/**
+ * The API returns at most 500 organizer players per request. Page through all
+ * of them so the players workspace and pickers never silently drop people.
+ */
 export async function fetchOrganizerPlayersList(opts?: { cookie?: string }) {
-  const { response, data } = await apiRequest<{
-    players: Array<{
-      id: string;
-      slug: string;
-      first_name: string;
-      last_name: string;
-      level: string;
-      city: string;
-      bio: string;
-      status: string;
-      birth_date?: string | null;
-      verification_status?: string;
-      rating: number;
-      points: number;
-      wins: number;
-      losses: number;
-      member_since?: string;
-      email?: string;
-      phone?: string | null;
-      user_status?: string;
-      role?: string;
-      is_placeholder?: boolean;
-    }>;
-  }>("/organizer/players", {
-    // Server: hit Go API directly. Browser: same-origin /basePath/api via nginx
-    // (absolute 127.0.0.1:3020 is unreachable from the client → «Не удалось загрузить»).
-    absolute: typeof window === "undefined",
-    headers: opts?.cookie ? { Cookie: opts.cookie } : undefined,
-  });
-  if (!response.ok) {
-    throw new ApiError(response.status, undefined, "Не удалось загрузить игроков");
+  const all: OrganizerPlayerRow[] = [];
+  for (let page = 0; page < ORGANIZER_PLAYERS_MAX_PAGES; page++) {
+    const offset = page * ORGANIZER_PLAYERS_PAGE_SIZE;
+    const { response, data } = await apiRequest<{ players: OrganizerPlayerRow[] }>(
+      `/organizer/players?limit=${ORGANIZER_PLAYERS_PAGE_SIZE}&offset=${offset}`,
+      {
+        // Server: hit Go API directly. Browser: same-origin /basePath/api via nginx
+        // (absolute 127.0.0.1:3020 is unreachable from the client → «Не удалось загрузить»).
+        absolute: typeof window === "undefined",
+        headers: opts?.cookie ? { Cookie: opts.cookie } : undefined,
+      },
+    );
+    if (!response.ok) {
+      throw new ApiError(response.status, undefined, "Не удалось загрузить игроков");
+    }
+    const rows = data?.players ?? [];
+    all.push(...rows);
+    if (rows.length < ORGANIZER_PLAYERS_PAGE_SIZE) break;
   }
-  return data?.players ?? [];
+  return all;
 }
 
 export async function confirmPlayerVerification(

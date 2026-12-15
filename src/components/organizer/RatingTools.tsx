@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 import { Calculator, CheckCircle2, RefreshCw, SlidersHorizontal } from "lucide-react";
 import type { CategorySlug } from "@/lib/types";
-import { CATEGORY_BY_SLUG } from "@/lib/domain";
 import { formatNumber } from "@/lib/utils";
 import { applyManualRating, snapshotRatings } from "@/lib/api/organizer-ratings";
 import { DemoNote, MiniLabel } from "./OrganizerUI";
 import { CategoryText } from "@/components/ui/Badges";
+import { PlayerPicker } from "./PlayerPicker";
 
 export function RecalculateRating({
   playersCount,
@@ -65,7 +65,14 @@ export function RecalculateRating({
 export function ManualAdjustment({
   players,
 }: {
-  players: { id: string; name: string; rating: number; category: CategorySlug }[];
+  players: {
+    id: string;
+    name: string;
+    firstName?: string;
+    lastName?: string;
+    rating: number;
+    category: CategorySlug;
+  }[];
 }) {
   const [playerId, setPlayerId] = useState(players[0]?.id ?? "");
   const [delta, setDelta] = useState("15");
@@ -82,6 +89,20 @@ export function ManualAdjustment({
   const sorted = useMemo(
     () => [...players].sort((a, b) => a.name.localeCompare(b.name, "ru")),
     [players],
+  );
+  const pickerPlayers = useMemo(
+    () =>
+      sorted.map((item) => {
+        const [fallbackLast = "", ...rest] = item.name.split(" ");
+        return {
+          id: item.id,
+          firstName: item.firstName ?? rest.join(" "),
+          lastName: item.lastName ?? fallbackLast,
+          level: item.category,
+          rating: item.rating,
+        };
+      }),
+    [sorted],
   );
 
   async function submit(event: React.FormEvent) {
@@ -109,20 +130,18 @@ export function ManualAdjustment({
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <label className="block">
-        <span className="field-label">Игрок</span>
-        <select className="field text-xs" value={playerId} onChange={(event) => setPlayerId(event.target.value)}>
-          {sorted.map((item) => (
-            <option
-              key={item.id}
-              value={item.id}
-              style={{ color: CATEGORY_BY_SLUG[item.category]?.textColor ?? CATEGORY_BY_SLUG[item.category]?.color }}
-            >
-              {item.name} · {CATEGORY_BY_SLUG[item.category]?.shortName ?? item.category}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="block">
+        <PlayerPicker
+          label="Игрок"
+          players={pickerPlayers}
+          value={playerId}
+          onChange={setPlayerId}
+          placeholder="Выберите игрока"
+          searchPlaceholder="Фамилия, имя, категория…"
+          emptyText="Игроки не найдены"
+          clearLabel={playerId ? "Сбросить выбор" : undefined}
+        />
+      </div>
 
       <div className="grid grid-cols-[110px_1fr] items-end gap-2">
         <label className="block">

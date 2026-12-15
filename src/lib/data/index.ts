@@ -23,7 +23,7 @@ import {
   fetchOrganizerTournamentMatches,
   fetchTournamentMatches,
 } from "@/lib/api/matches";
-import { fetchPlayerBySlug, fetchPlayers } from "@/lib/api/players";
+import { fetchAllPlayers, fetchPlayerBySlug } from "@/lib/api/players";
 import { fetchRankings } from "@/lib/api/rankings";
 import {
   fetchEventBySlug,
@@ -77,7 +77,7 @@ export async function getHomeData() {
     fetchRankings({}, { cookie }).catch(() => null),
     fetchNews({ limit: 3 }, { cookie }).catch(() => [] as NewsPost[]),
     fetchEvents({ limit: 4 }, { cookie }).catch(() => [] as ClubEvent[]),
-    fetchPlayers({ limit: 200 }, { cookie }).catch(() => [] as Player[]),
+    fetchAllPlayers({}, { cookie }).catch(() => [] as Player[]),
     fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
   ]);
 
@@ -241,8 +241,8 @@ export async function getTournamentPage(slug: string, opts?: { clubSlug?: string
 export async function listPlayers(filters: { category?: CategorySlug; query?: string } = {}) {
   const cookie = await requestCookieHeader();
   try {
-    return await fetchPlayers(
-      { category: filters.category, query: filters.query, limit: 200 },
+    return await fetchAllPlayers(
+      { category: filters.category, query: filters.query },
       { cookie },
     );
   } catch {
@@ -254,7 +254,7 @@ export async function listPlayersWithRank() {
   const cookie = await requestCookieHeader();
   try {
     const [players, rankings] = await Promise.all([
-      fetchPlayers({ limit: 200 }, { cookie }),
+      fetchAllPlayers({}, { cookie }),
       fetchRankings({}, { cookie }),
     ]);
     const rankById = new Map(rankings.rows.map((row) => [row.playerId, row.position]));
@@ -641,7 +641,7 @@ export async function getRatingDesk() {
   try {
     const [rankings, players] = await Promise.all([
       fetchRankings({}, { cookie }),
-      fetchPlayers({ limit: 200 }, { cookie }),
+      fetchAllPlayers({}, { cookie }),
     ]);
     return {
       ranking: rankings.rows,
@@ -760,7 +760,7 @@ export async function getOrganizerDashboard() {
   try {
     const [tournaments, players, rankings, news, events, matches] = await Promise.all([
       fetchOrganizerTournaments({ cookie }),
-      fetchPlayers({ limit: 200 }, { cookie }),
+      fetchAllPlayers({}, { cookie }),
       fetchRankings({}, { cookie }),
       fetchNews({ limit: 10 }, { cookie }),
       fetchEvents({ limit: 10 }, { cookie }),

@@ -1,18 +1,18 @@
-import { Award, TrendingUp, UserPlus, Users } from "lucide-react";
+import { ShieldCheck, TrendingUp, UserPlus, Users } from "lucide-react";
 import { listOrganizerPlayers } from "@/lib/data";
 import { formatNumber } from "@/lib/utils";
 import { OrganizerHeader, OrgStat } from "@/components/organizer/OrganizerUI";
 import { OrganizerPlayersTable } from "@/components/organizer/OrganizerPlayersTable";
-import { AddPlaceholderPlayerForm } from "@/components/organizer/AddPlaceholderPlayerForm";
 
 export default async function OrganizerPlayersPage() {
   const players = await listOrganizerPlayers();
   const averageRating = players.length
     ? Math.round(players.reduce((sum, player) => sum + player.rating, 0) / players.length)
     : 0;
-  const newcomers = players.filter((player) => player.category === "newcomers").length;
   const placeholders = players.filter((player) => player.isPlaceholder).length;
-  const titles = players.reduce((sum, player) => sum + player.titlesCount, 0);
+  const pendingVerification = players.filter(
+    (player) => !player.isPlaceholder && (player.verificationStatus ?? "pending") === "pending",
+  ).length;
   const totalMatches = players.reduce((sum, player) => sum + player.wins + player.losses, 0);
 
   return (
@@ -27,10 +27,9 @@ export default async function OrganizerPlayersPage() {
           <OrgStat label="Игроков в базе" value={players.length} hint="активные профили" icon={<Users className="size-4" />} tone="neutral" />
           <OrgStat label="Средний рейтинг" value={averageRating} hint={`${formatNumber(totalMatches)} матчей сыграно`} icon={<TrendingUp className="size-4" />} />
           <OrgStat label="Без аккаунта" value={placeholders} hint="ждут объединения с заявкой" icon={<UserPlus className="size-4" />} tone="positive" />
-          <OrgStat label="Титулы" value={titles || newcomers} hint={titles ? "за всё время на платформе" : "новички в базе"} icon={<Award className="size-4" />} tone="warning" />
+          <OrgStat label="Ждут проверки" value={pendingVerification} hint="профили без подтверждения" icon={<ShieldCheck className="size-4" />} tone={pendingVerification ? "warning" : "neutral"} />
         </div>
 
-        <AddPlaceholderPlayerForm />
         <OrganizerPlayersTable players={players} />
       </div>
     </>

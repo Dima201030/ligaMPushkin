@@ -90,6 +90,27 @@ export async function fetchPlayers(
   return (data?.players ?? []).map(mapPlayer);
 }
 
+/**
+ * Fetches every public player page by page. The API caps `limit` at 200, while
+ * the catalog, rankings and organizer pickers must see the whole base.
+ */
+export async function fetchAllPlayers(
+  filters: Omit<PlayerListFilters, "limit" | "offset"> = {},
+  opts?: { cookie?: string },
+): Promise<Player[]> {
+  const pageSize = 200;
+  const all: Player[] = [];
+  for (let page = 0; page < 50; page++) {
+    const rows = await fetchPlayers(
+      { ...filters, limit: pageSize, offset: page * pageSize },
+      opts,
+    );
+    all.push(...rows);
+    if (rows.length < pageSize) break;
+  }
+  return all;
+}
+
 export async function fetchPlayerBySlug(
   slug: string,
   opts?: { cookie?: string },

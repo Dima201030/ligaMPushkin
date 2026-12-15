@@ -14,11 +14,12 @@ import {
   type PlaceholderPlayer,
 } from "@/lib/api/organizer-players";
 import type { CategorySlug } from "@/lib/types";
-import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/domain";
+import { CATEGORIES } from "@/lib/domain";
 import { cn, timeAgo } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryText } from "@/components/ui/Badges";
 import { DemoNote } from "./OrganizerUI";
+import { PlayerPicker } from "./PlayerPicker";
 
 interface Draft {
   firstName: string;
@@ -321,33 +322,33 @@ export function AccountApprovals() {
 
                   {placeholders.length > 0 ? (
                     <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-line pt-4">
-                      <label className="min-w-[220px] flex-1">
-                        <span className="field-label">Связать с заготовкой</span>
-                        <select
-                          className="field"
+                      <div className="min-w-[220px] flex-1">
+                        <PlayerPicker
+                          label="Связать с заготовкой"
+                          players={(placeholdersByAccount[account.id] ?? placeholders).map((ph) => ({
+                            id: ph.id,
+                            firstName: ph.firstName,
+                            lastName: ph.lastName,
+                            level: ph.level,
+                            rating: ph.rating,
+                            isPlaceholder: true,
+                            hint: scoreNameMatch(account, ph) >= 2 ? "похожее ФИО" : undefined,
+                          }))}
                           value={mergeTarget[account.id] ?? ""}
-                          onChange={(event) =>
+                          onChange={(playerId) =>
                             setMergeTarget((current) => ({
                               ...current,
-                              [account.id]: event.target.value,
+                              [account.id]: playerId,
                             }))
                           }
                           disabled={disabled}
-                        >
-                          <option value="">Не объединять</option>
-                          {(placeholdersByAccount[account.id] ?? placeholders).map((ph) => (
-                            <option
-                              key={ph.id}
-                              value={ph.id}
-                              style={{ color: CATEGORY_BY_SLUG[ph.level]?.textColor ?? CATEGORY_BY_SLUG[ph.level]?.color }}
-                            >
-                              {ph.lastName} {ph.firstName}
-                              {scoreNameMatch(account, ph) >= 2 ? " · похожее ФИО" : ""}
-                              {` · ${CATEGORY_BY_SLUG[ph.level]?.name ?? ph.level}`}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                          placeholder="Не объединять"
+                          searchPlaceholder="Фамилия, имя, категория…"
+                          emptyText="Заготовки не найдены"
+                          clearLabel="Не объединять"
+                          ariaLabel={`Заготовка для объединения с заявкой ${account.firstName} ${account.lastName}`}
+                        />
+                      </div>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
