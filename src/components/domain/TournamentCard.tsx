@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Tournament } from "@/lib/types";
-import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
+import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { tournamentPath } from "@/lib/club/tenant";
 import { TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatMoney, weekday } from "@/lib/utils";
@@ -36,7 +36,7 @@ export function TournamentCard({
   compact?: boolean;
 }) {
   const startsAt = new Date(tournament.startsAt);
-  const filled = tournament.participants.filter((item) => item.status !== "cancelled").length;
+  const filled = tournamentOccupiedCount(tournament);
   const free = Math.max(0, tournament.maxParticipants - filled);
   const isCompleted = tournament.status === "completed";
   const isOpen = tournament.status === "registration_open";

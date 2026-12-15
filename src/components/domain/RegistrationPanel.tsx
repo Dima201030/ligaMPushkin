@@ -4,7 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Clock, Users } from "lucide-react";
 import type { Tournament } from "@/lib/types";
-import { cancelRegistration, createRegistration } from "@/lib/api/tournaments";
+import {
+  cancelRegistration,
+  createRegistration,
+  tournamentOccupiedCount,
+} from "@/lib/api/tournaments";
 import { fetchPlayers } from "@/lib/api/players";
 import { cn, formatDateTime, plural, relativeDeadline } from "@/lib/utils";
 import { CATEGORY_BY_SLUG } from "@/lib/domain";
@@ -57,9 +61,7 @@ export function RegistrationPanel({
   const [burst, setBurst] = useState(false);
   const [shake, setShake] = useState(false);
 
-  const confirmed = tournament.participants.filter(
-    (item) => item.status === "confirmed" || item.status === "pending",
-  ).length;
+  const confirmed = tournamentOccupiedCount(tournament);
   const free = Math.max(0, tournament.maxParticipants - confirmed);
   const isOpen = tournament.status === "registration_open";
   const isCompleted = tournament.status === "completed";

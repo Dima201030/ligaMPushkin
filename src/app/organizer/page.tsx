@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { getOrganizerDashboard } from "@/lib/data";
+import { tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { STATUS_BY_VALUE } from "@/lib/domain";
 import { cn, formatDate, formatDateShort, formatTime, timeAgo } from "@/lib/utils";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
@@ -173,9 +174,7 @@ export default async function OrganizerDashboardPage() {
               >
                 <ul className="divide-y divide-line">
                   {data.tournaments.map((tournament) => {
-                    const confirmed = tournament.participants.filter(
-                      (item) => item.status === "confirmed",
-                    ).length;
+                    const occupied = tournamentOccupiedCount(tournament);
                     return (
                       <li key={tournament.id}>
                         <Link
@@ -192,7 +191,7 @@ export default async function OrganizerDashboardPage() {
                             <CategoryBadge category={tournament.category} withName={false} />
                             <span className="text-ink-faint">·</span>
                             <span>
-                              {confirmed}/{tournament.maxParticipants} участников
+                              {occupied}/{tournament.maxParticipants} участников
                             </span>
                           </div>
                         </Link>

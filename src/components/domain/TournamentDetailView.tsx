@@ -8,7 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import { fetchSession } from "@/lib/api/auth";
-import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
+import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { getTournamentPage } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
 import { CATEGORY_BY_SLUG, FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
@@ -47,7 +47,7 @@ export async function TournamentDetailView({
   const isEmailVerified = Boolean(session?.user.emailVerified);
   const isProfileVerified = session?.profile?.verificationStatus === "approved";
   const winners = tournament.winners ?? [];
-  const filled = participants.filter((item) => item.status !== "cancelled").length;
+  const filled = tournamentOccupiedCount({ ...tournament, participants });
   const free = Math.max(0, tournament.maxParticipants - filled);
   const daysLeft = Math.ceil(
     (new Date(tournament.registrationClosesAt).getTime() - Date.now()) / 86_400_000,
@@ -114,7 +114,7 @@ export async function TournamentDetailView({
               <div>
                 <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-white/40">Участники</p>
                 <p className="mt-1 font-semibold text-white">
-                  {participants.filter((item) => item.status !== "cancelled").length} / {tournament.maxParticipants}{" "}
+                  {filled} / {tournament.maxParticipants}{" "}
                   {isPairs ? "пар" : "игроков"}
                 </p>
               </div>

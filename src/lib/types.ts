@@ -238,6 +238,9 @@ export interface Tournament {
   coverUrl?: string;
   regulations: string;
   participants: Registration[];
+  /** Occupying seats from API (pending+confirmed). One row = one seat/pair. */
+  confirmedCount?: number;
+  waitlistCount?: number;
   winners?: TournamentWinner[];
   suggestedPlaces?: TournamentWinner[];
   placesMismatch?: boolean;
