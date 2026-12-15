@@ -582,8 +582,13 @@
     transition: transform 900ms var(--ease-out);
   }
 
-  .card-hover:hover .cover-image img,
-  .group:hover .cover-image img {
+  /* Ken Burns owns transform; transition/hover on the same property compounds scale. */
+  .cover-image img.cover-kenburns {
+    transition: none;
+  }
+
+  .card-hover:hover .cover-image img:not(.cover-kenburns),
+  .group:hover .cover-image img:not(.cover-kenburns) {
     transform: scale(1.03);
   }
 
@@ -1141,10 +1146,20 @@
       opacity 480ms var(--ease-out);
   }
 
+  .blur-up-img.cover-kenburns {
+    transition:
+      filter 480ms var(--ease-out),
+      opacity 480ms var(--ease-out);
+  }
+
   .blur-up-ready .blur-up-img {
     filter: none;
     transform: none;
     opacity: 1;
+  }
+
+  .blur-up-ready .blur-up-img.cover-kenburns {
+    transform: unset;
   }
 
   .cover-kenburns {
