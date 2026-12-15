@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { getHomeData } from "@/lib/data";
+import { tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { tournamentPath } from "@/lib/club/tenant";
 import { TYPE_BY_VALUE } from "@/lib/domain";
 import { formatNumber, formatTime, pluralizePlayers, weekday } from "@/lib/utils";
@@ -317,7 +318,7 @@ export default async function HomePage() {
           ) : (
             data.upcoming.map((tournament) => {
               const date = new Date(tournament.startsAt);
-              const filled = tournament.participants.filter((item) => item.status !== "cancelled").length;
+              const filled = tournamentOccupiedCount(tournament);
               return (
                 <Link
                   key={tournament.id}

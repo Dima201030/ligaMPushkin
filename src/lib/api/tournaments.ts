@@ -194,6 +194,14 @@ export function mapTournament(
     coverUrl: raw.cover_url ? resolveCoverUrl(raw.cover_url) : undefined,
     regulations: raw.regulations,
     participants,
+    confirmedCount:
+      typeof raw.confirmed_count === "number" && Number.isFinite(raw.confirmed_count)
+        ? raw.confirmed_count
+        : undefined,
+    waitlistCount:
+      typeof raw.waitlist_count === "number" && Number.isFinite(raw.waitlist_count)
+        ? raw.waitlist_count
+        : undefined,
     images: images.map(mapTournamentImage),
     teamConfig: mapTeamConfig(raw.team_config),
     season: raw.season,
@@ -210,6 +218,23 @@ export function mapTournament(
     })),
     placesMismatch: Boolean(raw.places_mismatch),
   };
+}
+
+/**
+ * Occupying seats for capacity UI: pending + confirmed registration rows.
+ * List endpoints omit participants and send confirmedCount instead.
+ * One row = one seat (player or doubles/mixed pair).
+ */
+export function tournamentOccupiedCount(tournament: Tournament): number {
+  if (tournament.participants.length > 0) {
+    return tournament.participants.filter(
+      (item) => item.status === "confirmed" || item.status === "pending",
+    ).length;
+  }
+  if (typeof tournament.confirmedCount === "number") {
+    return tournament.confirmedCount;
+  }
+  return 0;
 }
 
 export function mapRegistration(raw: ApiRegistration): Registration & {

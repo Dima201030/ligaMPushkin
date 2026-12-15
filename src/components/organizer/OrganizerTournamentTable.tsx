@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import type { Tournament } from "@/lib/types";
-import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
+import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { CATEGORIES, FORMAT_LABEL, STATUS_BY_VALUE, TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatDateShort, formatMoney } from "@/lib/utils";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
@@ -143,11 +143,14 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
             </thead>
             <tbody>
               {filtered.map((tournament) => {
-                const confirmed = tournament.participants.filter((item) => item.status === "confirmed").length;
-                const pending = tournament.participants.filter((item) => item.status === "pending").length;
+                const occupied = tournamentOccupiedCount(tournament);
+                const pending =
+                  tournament.participants.length > 0
+                    ? tournament.participants.filter((item) => item.status === "pending").length
+                    : 0;
                 const fill = Math.min(
                   100,
-                  Math.round((tournament.participants.length / tournament.maxParticipants) * 100),
+                  Math.round((occupied / Math.max(1, tournament.maxParticipants)) * 100),
                 );
                 const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
                 return (
@@ -198,7 +201,7 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
                           />
                         </div>
                         <span className="text-[0.68rem] tabular-nums text-ink-soft">
-                          {confirmed}/{tournament.maxParticipants}
+                          {occupied}/{tournament.maxParticipants}
                         </span>
                         {pending > 0 && (
                           <span className="badge badge-warning text-[0.55rem]">+{pending}</span>
