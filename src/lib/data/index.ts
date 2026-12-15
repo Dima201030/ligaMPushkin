@@ -37,6 +37,7 @@ import { fetchMyRegistrations, fetchSession } from "@/lib/api/auth";
 import { fetchMyMatches } from "@/lib/api/matches";
 import { fetchOrganizerEvents, fetchOrganizerNews } from "@/lib/api/organizer-content";
 import { fetchOrganizerPlayersList } from "@/lib/api/organizer-ratings";
+import { buildBracketSourceEntries } from "@/lib/bracket-entries";
 
 export interface TournamentFilters {
   status?: TournamentStatus | "upcoming" | "all";
@@ -677,7 +678,8 @@ export async function getBracketSources() {
     const list = await fetchOrganizerTournaments({ cookie });
     const sources = await Promise.all(
       list.map(async (tournament) => {
-        let entries: { playerId: string; name: string; seed?: number; rating: number }[] = [];
+        let entries: ReturnType<typeof buildBracketSourceEntries>["entries"] = [];
+        let incompletePairs = 0;
         let teamPlayers: {
           id: string;
           firstName: string;
@@ -696,14 +698,9 @@ export async function getBracketSources() {
           const confirmed = (detail?.registrations ?? []).filter(
             (registration) => registration.status === "confirmed",
           );
-          entries = confirmed.map((registration) => ({
-            playerId: registration.playerId,
-            name: registration.player
-              ? `${registration.player.lastName} ${registration.player.firstName.charAt(0)}.`
-              : registration.playerId,
-            seed: registration.seed,
-            rating: registration.player?.rating ?? 0,
-          }));
+          const built = buildBracketSourceEntries(confirmed, tournament.type);
+          entries = built.entries;
+          incompletePairs = built.incompletePairs;
           if (tournament.type === "teams") {
             const byId = new Map<
               string,
@@ -733,6 +730,7 @@ export async function getBracketSources() {
           }
         } catch {
           entries = [];
+          incompletePairs = 0;
           teamPlayers = [];
         }
         return {
@@ -746,6 +744,7 @@ export async function getBracketSources() {
           status: tournament.status,
           teamConfig,
           entries,
+          incompletePairs,
           teamPlayers,
         };
       }),

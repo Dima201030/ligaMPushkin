@@ -392,7 +392,9 @@ export function TournamentEditForm({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="field-label">Взнос, ₽</span>
+                <span className="field-label">
+                  {["doubles", "mixed"].includes(form.type) ? "Взнос за пару, ₽" : "Взнос, ₽"}
+                </span>
                 <input
                   type="number"
                   min={TOURNAMENT_LIMITS.entryFeeMin}
@@ -405,6 +407,11 @@ export function TournamentEditForm({
                 {attempted && fieldErrors.entryFee && (
                   <span className="mt-1 block text-[0.68rem] text-negative">{fieldErrors.entryFee}</span>
                 )}
+                {["doubles", "mixed"].includes(form.type) ? (
+                  <span className="mt-1 block text-[0.62rem] text-ink-faint">
+                    Сумма за пару целиком, не за каждого игрока.
+                  </span>
+                ) : null}
               </label>
               <label className="block">
                 <span className="field-label">Максимум участников</span>

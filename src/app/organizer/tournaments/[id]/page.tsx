@@ -145,7 +145,11 @@ export default async function OrganizerTournamentPage({
           <OrgStat
             label="Собрано взносов"
             value={formatMoney(revenue)}
-            hint={`${formatMoney(tournament.entryFee)} × ${confirmed}`}
+            hint={
+              isPairs
+                ? `${formatMoney(tournament.entryFee)} за пару × ${confirmed}`
+                : `${formatMoney(tournament.entryFee)} × ${confirmed}`
+            }
             icon={<Wallet className="size-4" />}
             tone="positive"
           />
@@ -298,11 +302,11 @@ export default async function OrganizerTournamentPage({
                   <dd className="mt-1 text-sm">{creatorLabel || "Не указан"}</dd>
                 </div>
                 <div>
-                  <dt className="stat-label">Взнос</dt>
+                  <dt className="stat-label">{isPairs ? "Взнос за пару" : "Взнос"}</dt>
                   <dd className="mt-1 text-sm">{tournament.entryFee ? formatMoney(tournament.entryFee) : "Бесплатно"}</dd>
                 </div>
                 <div>
-                  <dt className="stat-label">Максимум участников</dt>
+                  <dt className="stat-label">{isPairs ? "Максимум пар" : "Максимум участников"}</dt>
                   <dd className="mt-1 text-sm">{tournament.maxParticipants}</dd>
                 </div>
                 <div>

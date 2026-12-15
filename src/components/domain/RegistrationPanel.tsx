@@ -201,7 +201,9 @@ export function RegistrationPanel({
           <p className="text-2xl font-extrabold tracking-tight text-navy">
             {tournament.entryFee ? `${tournament.entryFee.toLocaleString("ru-RU")} ₽` : "Бесплатно"}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">взнос за участие</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            {isPairs ? "взнос за пару" : "взнос за участие"}
+          </p>
         </div>
         <div className="text-right">
           <p className={cn("text-2xl font-extrabold tracking-tight", spotsTone)}>{free}</p>
