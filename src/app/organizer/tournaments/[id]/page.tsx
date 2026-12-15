@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 import { getOrganizerTournament } from "@/lib/data";
 import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
-import { FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
-import { formatDateTime, formatMoney } from "@/lib/utils";
+import { FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE, entryFeeForUnit, entryFeeUnitLabel } from "@/lib/domain";
+import { formatDateTime, formatMoney, plural } from "@/lib/utils";
 import { CategoryBadge, StatusPill, SurfaceBadge, TypeBadge } from "@/components/ui/Badges";
 import { EmptyState } from "@/components/ui/Section";
 import { MatchRow } from "@/components/domain/MatchRow";
@@ -147,8 +147,8 @@ export default async function OrganizerTournamentPage({
             value={formatMoney(revenue)}
             hint={
               isPairs
-                ? `${formatMoney(tournament.entryFee)} за пару × ${confirmed}`
-                : `${formatMoney(tournament.entryFee)} × ${confirmed}`
+                ? `${formatMoney(tournament.entryFee)} ${entryFeeUnitLabel(tournament.type)} × 2 × ${confirmed}`
+                : `${formatMoney(tournament.entryFee)} ${entryFeeUnitLabel(tournament.type)} × ${confirmed}`
             }
             icon={<Wallet className="size-4" />}
             tone="positive"
@@ -302,8 +302,15 @@ export default async function OrganizerTournamentPage({
                   <dd className="mt-1 text-sm">{creatorLabel || "Не указан"}</dd>
                 </div>
                 <div>
-                  <dt className="stat-label">{isPairs ? "Взнос за пару" : "Взнос"}</dt>
-                  <dd className="mt-1 text-sm">{tournament.entryFee ? formatMoney(tournament.entryFee) : "Бесплатно"}</dd>
+                  <dt className="stat-label">Взнос {entryFeeUnitLabel(tournament.type)}</dt>
+                  <dd className="mt-1 text-sm">
+                    {tournament.entryFee ? formatMoney(tournament.entryFee) : "Бесплатно"}
+                    {isPairs && tournament.entryFee ? (
+                      <span className="ml-1 text-ink-faint">
+                        · пара {formatMoney(entryFeeForUnit(tournament.entryFee, tournament.type))}
+                      </span>
+                    ) : null}
+                  </dd>
                 </div>
                 <div>
                   <dt className="stat-label">{isPairs ? "Максимум пар" : "Максимум участников"}</dt>
@@ -361,7 +368,7 @@ export default async function OrganizerTournamentPage({
               </dl>
               <div className="mt-4 flex items-start gap-2 border-t border-line pt-3 text-[0.66rem] leading-relaxed text-ink-muted">
                 <MapPin className="mt-0.5 size-3.5 shrink-0 text-ink-faint" aria-hidden="true" />
-                {tournament.venue.courts} {tournament.venue.courts === 1 ? "корт" : "корта"} доступно для проведения
+                {tournament.venue.courts} {plural(tournament.venue.courts, "корт", "корта", "кортов")} доступно для проведения
               </div>
               <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-secondary mt-3 w-full">
                 <Network className="size-4" aria-hidden="true" />

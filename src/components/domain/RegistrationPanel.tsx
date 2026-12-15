@@ -11,7 +11,7 @@ import {
 } from "@/lib/api/tournaments";
 import { fetchPlayers } from "@/lib/api/players";
 import { cn, formatDateTime, plural, relativeDeadline } from "@/lib/utils";
-import { CATEGORY_BY_SLUG } from "@/lib/domain";
+import { CATEGORY_BY_SLUG, entryFeeForUnit, entryFeeUnitLabel } from "@/lib/domain";
 import { StatusPill } from "@/components/ui/Badges";
 import { SuccessBurst } from "@/components/motion/SuccessBurst";
 import { Countdown } from "@/components/motion/Countdown";
@@ -204,7 +204,9 @@ export function RegistrationPanel({
             {tournament.entryFee ? `${tournament.entryFee.toLocaleString("ru-RU")} ₽` : "Бесплатно"}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            {isPairs ? "взнос за пару" : "взнос за участие"}
+            {isPairs
+              ? `взнос ${entryFeeUnitLabel(tournament.type)}, пара — ${entryFeeForUnit(tournament.entryFee, tournament.type).toLocaleString("ru-RU")} ₽`
+              : `взнос ${entryFeeUnitLabel(tournament.type)}`}
           </p>
         </div>
         <div className="text-right">

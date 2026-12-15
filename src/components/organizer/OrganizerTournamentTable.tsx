@@ -5,7 +5,14 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
-import { CATEGORIES, FORMAT_LABEL, STATUS_BY_VALUE, TYPE_BY_VALUE } from "@/lib/domain";
+import {
+  CATEGORIES,
+  FORMAT_LABEL,
+  STATUS_BY_VALUE,
+  TYPE_BY_VALUE,
+  entryFeeUnitLabel,
+  tournamentCollectedFees,
+} from "@/lib/domain";
 import { cn, formatDateShort, formatMoney } from "@/lib/utils";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { EmptyState } from "@/components/ui/Section";
@@ -137,7 +144,7 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
                 <th>Даты</th>
                 <th>Участники</th>
                 <th>Формат</th>
-                <th className="text-right">Взнос</th>
+                <th className="text-right">Взнос / собрано</th>
                 <th />
               </tr>
             </thead>
@@ -212,7 +219,21 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
                       {FORMAT_LABEL[tournament.format]}
                     </td>
                     <td className="whitespace-nowrap text-right text-[0.72rem] tabular-nums text-ink-soft">
-                      {tournament.entryFee ? formatMoney(tournament.entryFee) : "—"}
+                      {tournament.entryFee ? (
+                        <>
+                          <span className="block">
+                            {formatMoney(tournament.entryFee)}{" "}
+                            <span className="text-[0.62rem] text-ink-faint">
+                              {entryFeeUnitLabel(tournament.type)}
+                            </span>
+                          </span>
+                          <span className="block text-[0.62rem] text-ink-faint">
+                            собрано {formatMoney(tournamentCollectedFees(tournament))}
+                          </span>
+                        </>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="row-link-actions">
                       <TournamentRowActions

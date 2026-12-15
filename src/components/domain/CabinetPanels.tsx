@@ -82,7 +82,7 @@ export function MyRegistrations({ items }: { items: CabinetRegistration[] }) {
                   {item.title}
                 </Link>
                 <p className="mt-1 text-[0.68rem] text-ink-muted">
-                  {formatDate(date)} · {item.fee ? `${item.fee.toLocaleString("ru-RU")} ₽` : "бесплатно"}
+                  {formatDate(date)} · {item.fee ? `взнос ${item.fee.toLocaleString("ru-RU")} ₽ с человека` : "бесплатно"}
                 </p>
                 {item.partnerCard ? (
                   <div className="mt-2">

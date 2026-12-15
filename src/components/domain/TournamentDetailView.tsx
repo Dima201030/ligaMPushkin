@@ -11,7 +11,7 @@ import { fetchSession } from "@/lib/api/auth";
 import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { getTournamentPage } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORY_BY_SLUG, FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
+import { CATEGORY_BY_SLUG, FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE, entryFeeForUnit, entryFeeUnitLabel } from "@/lib/domain";
 import { cn, formatDateTime, formatMoney, plural, relativeDeadline } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
 import { CategoryBadge, CategoryText, StatusPill } from "@/components/ui/Badges";
@@ -158,11 +158,22 @@ export async function TournamentDetailView({
                 <div>
                   <p className="stat-label">Покрытие</p>
                   <p className="mt-1.5 text-sm font-semibold">{SURFACE_LABEL[tournament.surface]}</p>
-                  <p className="mt-1 text-xs text-ink-muted">{tournament.venue.courts} кортов на площадке</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {tournament.venue.courts} {plural(tournament.venue.courts, "корт", "корта", "кортов")} на площадке
+                  </p>
                 </div>
                 <div>
                   <p className="stat-label">Взнос</p>
-                  <p className="mt-1.5 text-sm font-semibold">{tournament.entryFee ? formatMoney(tournament.entryFee) : "Бесплатно"}</p>
+                  <p className="mt-1.5 text-sm font-semibold">
+                    {tournament.entryFee
+                      ? `${formatMoney(tournament.entryFee)} ${entryFeeUnitLabel(tournament.type)}`
+                      : "Бесплатно"}
+                  </p>
+                  {isPairs && tournament.entryFee ? (
+                    <p className="mt-1 text-xs text-ink-muted">
+                      пара — {formatMoney(entryFeeForUnit(tournament.entryFee, tournament.type))}
+                    </p>
+                  ) : null}
                 </div>
                 <div>
                   <p className="stat-label">Свободно</p>

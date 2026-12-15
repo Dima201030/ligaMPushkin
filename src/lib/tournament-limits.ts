@@ -8,6 +8,8 @@ export const TOURNAMENT_LIMITS = {
   regulationsMax: 10000,
   venueNameMax: 120,
   venueAddressMax: 240,
+  venueCourtsMin: 1,
+  venueCourtsMax: 64,
   maxParticipantsMin: 4,
   maxParticipantsMax: 500,
   entryFeeMin: 0,
@@ -45,6 +47,7 @@ export function validateTournamentFields(input: {
   entryFee?: string | number;
   venueName?: string;
   venueAddress?: string;
+  venueCourts?: string | number;
   requireRegulations?: boolean;
 }): Partial<Record<string, string>> {
   const L = TOURNAMENT_LIMITS;
@@ -136,6 +139,12 @@ export function validateTournamentFields(input: {
   }
   if (input.venueAddress !== undefined && input.venueAddress.trim().length > L.venueAddressMax) {
     errors.venueAddress = "Адрес площадки слишком длинный — максимум 240 символов";
+  }
+  if (input.venueCourts !== undefined && input.venueCourts !== "") {
+    const courts = Number(input.venueCourts);
+    if (!Number.isInteger(courts) || courts < L.venueCourtsMin || courts > L.venueCourtsMax) {
+      errors.venueCourts = `Укажите целое число кортов от ${L.venueCourtsMin} до ${L.venueCourtsMax}`;
+    }
   }
 
   return errors;

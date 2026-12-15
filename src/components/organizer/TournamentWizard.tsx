@@ -22,10 +22,13 @@ import {
   SURFACES,
   TOURNAMENT_TYPES,
   TYPE_BY_VALUE,
+  entryFeeForUnit,
+  entryFeeUnitLabel,
+  isPairEntryType,
 } from "@/lib/domain";
 import { TOURNAMENT_LIMITS, validateTournamentFields } from "@/lib/tournament-limits";
 import { REGULATION_PRESETS } from "@/lib/handbook";
-import { cn, formatDate, formatMoney, formatTime } from "@/lib/utils";
+import { cn, formatDate, formatMoney, formatTime, plural } from "@/lib/utils";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { MiniLabel, Panel } from "./OrganizerUI";
 import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
@@ -53,6 +56,7 @@ interface FormState {
   startsAt: string;
   registrationClosesAt: string;
   venueId: string;
+  venueCourts: string;
   entryFee: string;
   maxParticipants: string;
   regulations: string;
@@ -119,6 +123,7 @@ export function TournamentWizard({
     startsAt: dates.start,
     registrationClosesAt: dates.deadline,
     venueId: venues[0]?.id ?? "v1",
+    venueCourts: String(venues[0]?.courts ?? 1),
     entryFee: "3000",
     maxParticipants: "16",
     regulations: REGULATION_PRESETS.olympic,
@@ -159,6 +164,7 @@ export function TournamentWizard({
       registrationClosesAt: form.registrationClosesAt,
       maxParticipants: form.maxParticipants,
       entryFee: form.entryFee,
+      venueCourts: form.venueCourts,
       requireRegulations: true,
     }) as Partial<Record<keyof FormState, string>>;
     if (!form.clubSlug.trim()) {
@@ -169,13 +175,17 @@ export function TournamentWizard({
 
   const isValid = Object.keys(errors).length === 0;
   const venue = venues.find((item) => item.id === form.venueId);
+  const isPair = isPairEntryType(form.type);
+  const entryFeeNumber = Number(form.entryFee) || 0;
+  const pairFee = entryFeeForUnit(entryFeeNumber, form.type);
+  const courts = Number(form.venueCourts) || 0;
   const checklist = [
     { label: "Клуб на карточке", done: Boolean(form.clubSlug) },
     { label: "Название и описание", done: form.title.trim().length >= 3 },
     { label: "Даты и дедлайн", done: Boolean(form.startsAt && form.registrationClosesAt) },
     { label: "Формат и вместимость", done: Number(form.maxParticipants) >= 4 },
     { label: "Регламент", done: form.regulations.trim().length >= 20 },
-    { label: "Корт выбран", done: Boolean(venue) },
+    { label: "Площадка и корты", done: Boolean(venue) && courts >= TOURNAMENT_LIMITS.venueCourtsMin },
   ];
   const ready = checklist.filter((item) => item.done).length;
 
@@ -199,9 +209,9 @@ export function TournamentWizard({
       registrationClosesAt: new Date(form.registrationClosesAt).toISOString(),
       venueName: venue?.name,
       venueAddress: venue?.address,
-      venueCourts: venue?.courts,
+      venueCourts: Number(form.venueCourts) || venue?.courts,
       venueSurface: venue?.surface ?? form.surface,
-      entryFee: Number(form.entryFee) || 0,
+      entryFee: entryFeeNumber,
       maxParticipants: Number(form.maxParticipants) || 16,
       regulations: form.regulations.trim(),
       teamConfig: form.type === "teams" ? form.teamConfig : undefined,
@@ -258,8 +268,11 @@ export function TournamentWizard({
               </dd>
             </div>
             <div>
-              <dt className="stat-label">Корт</dt>
-              <dd className="mt-1 text-sm">{venue?.name ?? "—"}</dd>
+              <dt className="stat-label">Площадка</dt>
+              <dd className="mt-1 text-sm">
+                {venue?.name ?? "—"}
+                {courts > 0 ? ` · ${courts} ${plural(courts, "корт", "корта", "кортов")}` : ""}
+              </dd>
             </div>
           </dl>
 
@@ -326,22 +339,26 @@ export function TournamentWizard({
               </p>
               <p className="flex items-center gap-2">
                 <MapPin className="size-3.5 text-ink-faint" aria-hidden="true" />
-                {venue?.name ?? "Корт не выбран"}
+                {venue?.name ?? "Площадка не выбрана"}
+                {courts > 0 ? ` · ${courts} ${plural(courts, "корт", "корта", "кортов")}` : ""}
               </p>
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
               <div>
                 <p className="display text-[1.4rem] leading-none tabular-nums">
-                  {form.entryFee ? formatMoney(Number(form.entryFee)) : "Бесплатно"}
+                  {entryFeeNumber ? formatMoney(entryFeeNumber) : "Бесплатно"}
                 </p>
-                <p className="stat-label mt-1">
-                  {["doubles", "mixed"].includes(form.type) ? "взнос за пару" : "взнос"}
-                </p>
+                <p className="stat-label mt-1">взнос {entryFeeUnitLabel(form.type)}</p>
+                {isPair && entryFeeNumber > 0 ? (
+                  <p className="mt-0.5 text-[0.62rem] tabular-nums text-ink-muted">
+                    пара — {formatMoney(pairFee)}
+                  </p>
+                ) : null}
               </div>
               <div className="text-right">
                 <p className="display text-[1.4rem] leading-none tabular-nums">{form.maxParticipants}</p>
                 <p className="stat-label mt-1">
-                  {["doubles", "mixed"].includes(form.type) ? "пар" : "участников"}
+                  {isPair ? "пар" : "участников"}
                 </p>
               </div>
             </div>
@@ -519,7 +536,7 @@ export function TournamentWizard({
             </label>
             <label className="block">
               <span className="field-label">
-                {["doubles", "mixed"].includes(form.type) ? "Взнос за пару, ₽" : "Взнос, ₽"}
+                {form.type === "teams" ? "Взнос за команду, ₽" : "Взнос с человека, ₽"}
               </span>
               <input
                 type="number"
@@ -536,9 +553,11 @@ export function TournamentWizard({
             </label>
             <div className="flex items-end pb-1">
               <p className="text-[0.66rem] leading-relaxed text-ink-faint">
-                {["doubles", "mixed"].includes(form.type)
-                  ? "Вместимость и взнос считаются за пару, не за человека."
-                  : "Для парных турниров вместимость и взнос считаются за пару."}
+                {isPair
+                  ? `Вместимость — в парах. Пара платит ${formatMoney(pairFee)}: ${formatMoney(entryFeeNumber)} с человека.`
+                  : form.type === "teams"
+                    ? "Вместимость — в командах, взнос указывается за одну команду."
+                    : "Взнос указывается за одного участника."}
               </p>
             </div>
           </div>
@@ -592,16 +611,44 @@ export function TournamentWizard({
               )}
             </label>
           </div>
-          <label className="mt-4 block">
-            <span className="field-label">Корт</span>
-            <select className="field" value={form.venueId} onChange={(event) => update("venueId", event.target.value)}>
-              {venues.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} · {item.courts} {item.courts === 1 ? "корт" : "корта"}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+            <label className="block">
+              <span className="field-label">Площадка</span>
+              <select
+                className="field"
+                value={form.venueId}
+                onChange={(event) => {
+                  const nextVenue = venues.find((item) => item.id === event.target.value);
+                  update("venueId", event.target.value);
+                  if (nextVenue) update("venueCourts", String(nextVenue.courts));
+                }}
+              >
+                {venues.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} · {item.courts} {plural(item.courts, "корт", "корта", "кортов")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="field-label">Кортов в турнире</span>
+              <input
+                type="number"
+                min={TOURNAMENT_LIMITS.venueCourtsMin}
+                max={TOURNAMENT_LIMITS.venueCourtsMax}
+                step={1}
+                className={cn("field", attempted && errors.venueCourts && "border-negative")}
+                value={form.venueCourts}
+                onChange={(event) => update("venueCourts", event.target.value)}
+              />
+              {attempted && errors.venueCourts && (
+                <span className="mt-1 block text-[0.68rem] text-negative">{errors.venueCourts}</span>
+              )}
+            </label>
+          </div>
+          <p className="mt-2 text-[0.62rem] leading-relaxed text-ink-faint">
+            Укажите, сколько кортов площадки задействовано в турнире: от {TOURNAMENT_LIMITS.venueCourtsMin} до {TOURNAMENT_LIMITS.venueCourtsMax}.
+          </p>
         </Panel>
 
         <Panel title="04 · Публикация" description="Определяет видимость турнира и приём заявок.">
@@ -702,16 +749,19 @@ export function TournamentWizard({
             <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
               <div>
                 <p className="display text-[1.4rem] leading-none tabular-nums">
-                  {form.entryFee ? formatMoney(Number(form.entryFee)) : "Бесплатно"}
+                  {entryFeeNumber ? formatMoney(entryFeeNumber) : "Бесплатно"}
                 </p>
-                <p className="stat-label mt-1">
-                  {["doubles", "mixed"].includes(form.type) ? "взнос за пару" : "взнос"}
-                </p>
+                <p className="stat-label mt-1">взнос {entryFeeUnitLabel(form.type)}</p>
+                {isPair && entryFeeNumber > 0 ? (
+                  <p className="mt-0.5 text-[0.62rem] tabular-nums text-ink-muted">
+                    пара — {formatMoney(pairFee)}
+                  </p>
+                ) : null}
               </div>
               <div className="text-right">
                 <p className="display text-[1.4rem] leading-none tabular-nums">{form.maxParticipants}</p>
                 <p className="stat-label mt-1">
-                  {["doubles", "mixed"].includes(form.type) ? "пар" : "мест"}
+                  {isPair ? "пар" : "мест"}
                 </p>
               </div>
             </div>

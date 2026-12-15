@@ -617,10 +617,14 @@ export function ParticipantsManager({
         <span>Лист ожидания: <span className="tabular-nums text-ink">{waitlist}</span></span>
         <span className="ml-auto">
           Собрано взносов:{" "}
-          <span className="tabular-nums text-ink">{formatMoney(confirmed * entryFee)}</span>
+          <span className="tabular-nums text-ink">
+            {formatMoney(confirmed * entryFee * (isPairs ? 2 : 1))}
+          </span>
           {isPairs ? (
-            <span className="ml-1 text-ink-faint">({formatMoney(entryFee)} за пару)</span>
-          ) : null}
+            <span className="ml-1 text-ink-faint">({formatMoney(entryFee)} с человека, пара — {formatMoney(entryFee * 2)})</span>
+          ) : (
+            <span className="ml-1 text-ink-faint">({formatMoney(entryFee)} за участника)</span>
+          )}
         </span>
       </div>
 

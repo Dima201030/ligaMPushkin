@@ -10,7 +10,7 @@ import type {
   TournamentType,
   Venue,
 } from "@/lib/types";
-import { CLUB } from "@/lib/domain";
+import { CLUB, collectedEntryFees } from "@/lib/domain";
 import { publicCity } from "@/lib/utils";
 import {
   fetchOrganizerTournament,
@@ -584,7 +584,7 @@ export async function getOrganizerTournament(id: string) {
       confirmed: counts.confirmed,
       pending: counts.pending,
       waitlist: counts.waitlist,
-      revenue: counts.confirmed * tournament.entryFee,
+      revenue: collectedEntryFees(counts.confirmed, tournament.entryFee, tournament.type),
       winners: (tournament.winners ?? []).map((winner) => ({
         ...winner,
         players: winner.playerIds

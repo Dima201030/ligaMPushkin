@@ -21,9 +21,10 @@ import {
   SURFACES,
   TOURNAMENT_STATUSES,
   TOURNAMENT_TYPES,
+  entryFeeForUnit,
 } from "@/lib/domain";
 import { TOURNAMENT_LIMITS, validateTournamentFields } from "@/lib/tournament-limits";
-import { cn } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
 import { Panel } from "./OrganizerUI";
 import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
 import { TournamentCreatorField, type CreatorOption } from "./TournamentCreatorField";
@@ -118,6 +119,7 @@ export function TournamentEditForm({
         entryFee: form.entryFee,
         venueName: form.venueName,
         venueAddress: form.venueAddress,
+        venueCourts: form.venueCourts,
         requireRegulations: form.regulations.trim().length > 0,
       }),
     [form],
@@ -367,15 +369,19 @@ export function TournamentEditForm({
                 )}
               </label>
               <label className="block">
-                <span className="field-label">Кортов</span>
+                <span className="field-label">Кортов в турнире</span>
                 <input
                   type="number"
-                  min={1}
-                  max={32}
-                  className="field"
+                  min={TOURNAMENT_LIMITS.venueCourtsMin}
+                  max={TOURNAMENT_LIMITS.venueCourtsMax}
+                  step={1}
+                  className={cn("field", attempted && fieldErrors.venueCourts && "border-negative")}
                   value={form.venueCourts}
                   onChange={(event) => update("venueCourts", event.target.value)}
                 />
+                {attempted && fieldErrors.venueCourts && (
+                  <span className="mt-1 block text-[0.68rem] text-negative">{fieldErrors.venueCourts}</span>
+                )}
               </label>
               <label className="block">
                 <span className="field-label">Покрытие площадки</span>
@@ -393,7 +399,7 @@ export function TournamentEditForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="field-label">
-                  {["doubles", "mixed"].includes(form.type) ? "Взнос за пару, ₽" : "Взнос, ₽"}
+                  {form.type === "teams" ? "Взнос за команду, ₽" : "Взнос с человека, ₽"}
                 </span>
                 <input
                   type="number"
@@ -407,9 +413,13 @@ export function TournamentEditForm({
                 {attempted && fieldErrors.entryFee && (
                   <span className="mt-1 block text-[0.68rem] text-negative">{fieldErrors.entryFee}</span>
                 )}
-                {["doubles", "mixed"].includes(form.type) ? (
+                {form.type === "doubles" || form.type === "mixed" ? (
                   <span className="mt-1 block text-[0.62rem] text-ink-faint">
-                    Сумма за пару целиком, не за каждого игрока.
+                    Пара платит {formatMoney(entryFeeForUnit(Number(form.entryFee) || 0, form.type))}: взнос указан на одного игрока.
+                  </span>
+                ) : form.type === "teams" ? (
+                  <span className="mt-1 block text-[0.62rem] text-ink-faint">
+                    Взнос указывается за одну команду.
                   </span>
                 ) : null}
               </label>

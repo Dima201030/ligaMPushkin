@@ -146,3 +146,64 @@ export const PLAYER_ROLE_LABEL = {
   owner: "Владелец",
   superadmin: "Суперадмин",
 } as const;
+
+/** Doubles and mixed are the only types where one registration is a pair. */
+export function isPairEntryType(type: TournamentType) {
+  return type === "doubles" || type === "mixed";
+}
+
+/** Entry fee is stored per person; a pair pays for two players. */
+export function entryFeePayers(type: TournamentType) {
+  return isPairEntryType(type) ? 2 : 1;
+}
+
+export function entryFeeForUnit(entryFee: number, type: TournamentType) {
+  return entryFee * entryFeePayers(type);
+}
+
+export function entryFeeUnitLabel(type: TournamentType) {
+  return type === "teams" ? "за команду" : "с человека";
+}
+
+/** Estimated fees collected for confirmed registrations (one row = player or pair). */
+export function collectedEntryFees(confirmed: number, entryFee: number, type: TournamentType) {
+  return confirmed * entryFeeForUnit(entryFee, type);
+}
+
+export function tournamentConfirmedCount(tournament: {
+  participants?: { status: string }[];
+  confirmedCount?: number;
+}) {
+  if (tournament.participants && tournament.participants.length > 0) {
+    return tournament.participants.filter((item) => item.status === "confirmed").length;
+  }
+  return tournament.confirmedCount ?? 0;
+}
+
+export function tournamentCollectedFees(tournament: {
+  entryFee: number;
+  type: TournamentType;
+  participants?: { status: string }[];
+  confirmedCount?: number;
+}) {
+  return collectedEntryFees(tournamentConfirmedCount(tournament), tournament.entryFee, tournament.type);
+}
+
+/** Total collected fees for organizer tournaments whose start date falls in the given year. */
+export function tournamentsCollectedFeesForYear(
+  tournaments: Array<{
+    startsAt: string;
+    entryFee: number;
+    type: TournamentType;
+    participants?: { status: string }[];
+    confirmedCount?: number;
+  }>,
+  year: number,
+) {
+  return tournaments
+    .filter((tournament) => {
+      const startsAt = new Date(tournament.startsAt);
+      return !Number.isNaN(startsAt.getTime()) && startsAt.getFullYear() === year;
+    })
+    .reduce((sum, tournament) => sum + tournamentCollectedFees(tournament), 0);
+}
