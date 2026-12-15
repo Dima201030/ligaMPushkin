@@ -49,7 +49,7 @@ export function TournamentCard({
       <PrefetchLink href={tournamentPath(tournament.clubSlug, tournament.slug)} className="flex h-full flex-col">
         <div className="cover-image relative aspect-[4/3] shrink-0 overflow-hidden rounded-[1.75rem]">
           {tournament.coverUrl ? (
-            <BlurImage src={tournament.coverUrl} alt="" className="size-full" imgClassName="cover-kenburns size-full object-cover" />
+            <BlurImage src={tournament.coverUrl} alt="" className="size-full" imgClassName="size-full object-cover" />
           ) : (
             <div className="size-full court-pattern-static" aria-hidden="true" />
           )}
