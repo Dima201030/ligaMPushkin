@@ -11,6 +11,7 @@ import type { TournamentFormat } from "@/lib/types";
 export interface BracketEntry {
   /** Set when the entry is a real player/team. Empty for qualifier placeholders. */
   playerId?: string;
+  partnerId?: string;
   name: string;
   seed?: number;
   rating?: number;
@@ -20,6 +21,7 @@ export interface BracketEntry {
 
 export interface BracketSlot {
   playerId?: string;
+  partnerId?: string;
   name?: string;
   seed?: number;
   placeholder?: string;
@@ -118,7 +120,12 @@ function entrySlot(entry?: BracketEntry): BracketSlot {
   if (entry.isPlaceholder) {
     return { placeholder: entry.name, seed: entry.seed };
   }
-  return { playerId: entry.playerId, name: entry.name, seed: entry.seed };
+  return {
+    playerId: entry.playerId,
+    partnerId: entry.partnerId,
+    name: entry.name,
+    seed: entry.seed,
+  };
 }
 
 function winnerSlot(match: BracketMatch, winner: 1 | 2): BracketSlot {

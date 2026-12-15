@@ -334,11 +334,15 @@ export function TournamentWizard({
                 <p className="display text-[1.4rem] leading-none tabular-nums">
                   {form.entryFee ? formatMoney(Number(form.entryFee)) : "Бесплатно"}
                 </p>
-                <p className="stat-label mt-1">взнос</p>
+                <p className="stat-label mt-1">
+                  {["doubles", "mixed"].includes(form.type) ? "взнос за пару" : "взнос"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="display text-[1.4rem] leading-none tabular-nums">{form.maxParticipants}</p>
-                <p className="stat-label mt-1">участников</p>
+                <p className="stat-label mt-1">
+                  {["doubles", "mixed"].includes(form.type) ? "пар" : "участников"}
+                </p>
               </div>
             </div>
           </Panel>
@@ -514,7 +518,9 @@ export function TournamentWizard({
               )}
             </label>
             <label className="block">
-              <span className="field-label">Взнос, ₽</span>
+              <span className="field-label">
+                {["doubles", "mixed"].includes(form.type) ? "Взнос за пару, ₽" : "Взнос, ₽"}
+              </span>
               <input
                 type="number"
                 min={TOURNAMENT_LIMITS.entryFeeMin}
@@ -530,7 +536,9 @@ export function TournamentWizard({
             </label>
             <div className="flex items-end pb-1">
               <p className="text-[0.66rem] leading-relaxed text-ink-faint">
-                Для парных турниров вместимость считается в парах.
+                {["doubles", "mixed"].includes(form.type)
+                  ? "Вместимость и взнос считаются за пару, не за человека."
+                  : "Для парных турниров вместимость и взнос считаются за пару."}
               </p>
             </div>
           </div>
@@ -696,11 +704,15 @@ export function TournamentWizard({
                 <p className="display text-[1.4rem] leading-none tabular-nums">
                   {form.entryFee ? formatMoney(Number(form.entryFee)) : "Бесплатно"}
                 </p>
-                <p className="stat-label mt-1">взнос</p>
+                <p className="stat-label mt-1">
+                  {["doubles", "mixed"].includes(form.type) ? "взнос за пару" : "взнос"}
+                </p>
               </div>
               <div className="text-right">
                 <p className="display text-[1.4rem] leading-none tabular-nums">{form.maxParticipants}</p>
-                <p className="stat-label mt-1">мест</p>
+                <p className="stat-label mt-1">
+                  {["doubles", "mixed"].includes(form.type) ? "пар" : "мест"}
+                </p>
               </div>
             </div>
             </div>

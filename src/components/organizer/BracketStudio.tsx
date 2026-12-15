@@ -38,9 +38,16 @@ import {
 } from "@/lib/api/matches";
 import { ApiError } from "@/lib/api/client";
 import { CategoryBadge } from "@/components/ui/Badges";
+import { PlayerMiniPair } from "@/components/domain/PlayerMini";
 import { DemoNote, Panel } from "./OrganizerUI";
 import { TeamTournamentManager, type TeamPlayerOption } from "./TeamTournamentManager";
 import { defaultTeamConfig } from "./TeamConfigEditor";
+import {
+  formatPairBracketName,
+  isPairTournamentType,
+  unitLabel,
+  type BracketSourceEntry,
+} from "@/lib/bracket-entries";
 
 const SLOT_DND_MIME = "application/x-pairly-bracket-slot";
 
@@ -54,7 +61,8 @@ export interface BracketSource {
   maxParticipants: number;
   status: string;
   teamConfig?: TeamConfig;
-  entries: { playerId: string; name: string; seed?: number; rating: number }[];
+  entries: BracketSourceEntry[];
+  incompletePairs?: number;
   teamPlayers?: TeamPlayerOption[];
 }
 
@@ -84,13 +92,19 @@ function sideToSlot(side: Match["side1"], isBye?: boolean): BracketSlot {
       isBye: true,
       placeholder: "Пропуск",
       playerId: side.playerIds[0],
+      partnerId: side.playerIds[1],
       seed: side.seed,
       name: side.playerIds.length ? side.label : undefined,
     };
   }
+  const fromPlayers =
+    side.players && side.players.length > 0
+      ? formatPairBracketName(side.players[0], side.players[1] ?? null, side.playerIds[0])
+      : undefined;
   return {
     playerId: side.playerIds[0],
-    name: side.label,
+    partnerId: side.playerIds[1],
+    name: side.label || fromPlayers,
     seed: side.seed,
     placeholder: !side.playerIds.length ? side.label ?? "—" : undefined,
   };
@@ -350,10 +364,9 @@ function extractGroupsFromMatches(matches: Match[]): EditableGroup[] {
       const playerId = side.playerIds[0];
       if (!playerId) continue;
       if (roster.has(playerId)) continue;
-      const brief = side.players?.[0];
       const name =
-        brief?.lastName || brief?.firstName
-          ? `${brief.lastName ?? ""} ${brief.firstName ?? ""}`.trim()
+        side.players && side.players.length > 0
+          ? formatPairBracketName(side.players[0], side.players[1] ?? null, playerId)
           : side.label || playerId;
       roster.set(playerId, { playerId, name });
     }
@@ -368,11 +381,13 @@ function extractGroupsFromMatches(matches: Match[]): EditableGroup[] {
 
 function GroupEditor({
   groups,
+  pairType,
   disabled,
   busy,
   onSave,
 }: {
   groups: EditableGroup[];
+  pairType?: boolean;
   disabled?: boolean;
   busy?: boolean;
   onSave: (next: EditableGroup[]) => void;
@@ -416,12 +431,14 @@ function GroupEditor({
           <div key={group.letter} className="border-y border-line">
             <div className="flex items-center justify-between border-b border-line py-2">
               <p className="text-[0.6rem] uppercase tracking-[0.12em] text-ink">Группа {group.letter}</p>
-              <span className="text-[0.6rem] text-ink-muted">{group.players.length} игрока</span>
+              <span className="text-[0.6rem] text-ink-muted">{unitLabel(group.players.length, Boolean(pairType))}</span>
             </div>
             <ul className="divide-y divide-divider">
               {group.players.map((player) => (
                 <li key={player.playerId} className="flex items-center gap-2 px-3 py-1.5 text-[0.7rem]">
-                  <span className="min-w-0 flex-1 truncate text-ink">{player.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink" title={player.name}>
+                    {player.name}
+                  </span>
                   <label className="shrink-0">
                     <span className="sr-only">Перенести в группу</span>
                     <select
@@ -444,7 +461,11 @@ function GroupEditor({
         ))}
       </div>
       {invalid && (
-        <p className="text-[0.66rem] text-ink-muted">В каждой группе должно остаться минимум два игрока.</p>
+        <p className="text-[0.66rem] text-ink-muted">
+          {pairType
+            ? "В каждой группе должно остаться минимум две пары."
+            : "В каждой группе должно остаться минимум два игрока."}
+        </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -471,18 +492,26 @@ function GroupEditor({
   );
 }
 
-function GroupCard({ group }: { group: NonNullable<GeneratedDraw["groups"]>[number] }) {
+function GroupCard({
+  group,
+  pairType,
+}: {
+  group: NonNullable<GeneratedDraw["groups"]>[number];
+  pairType?: boolean;
+}) {
   return (
     <div className="border-y border-line">
       <div className="flex items-center justify-between border-b border-line py-2">
         <p className="text-[0.6rem] uppercase tracking-[0.12em] text-ink">{group.name}</p>
-        <span className="text-[0.6rem] text-ink-muted">{group.entries.length} игрока</span>
+        <span className="text-[0.6rem] text-ink-muted">{unitLabel(group.entries.length, Boolean(pairType))}</span>
       </div>
       <ol className="divide-y divide-divider">
         {group.entries.map((entry, index) => (
           <li key={`${group.name}-${entry.playerId ?? entry.name}`} className="flex items-center gap-2 px-3 py-1.5 text-[0.7rem]">
             <span className="w-4 shrink-0 text-[0.58rem] tabular-nums text-ink-faint">{index + 1}</span>
-            <span className="min-w-0 flex-1 truncate text-ink">{entry.name}</span>
+            <span className="min-w-0 flex-1 truncate text-ink" title={entry.name}>
+              {entry.name}
+            </span>
             {entry.seed && <span className="text-[0.55rem] text-ink-faint">#{entry.seed}</span>}
           </li>
         ))}
@@ -493,9 +522,13 @@ function GroupCard({ group }: { group: NonNullable<GeneratedDraw["groups"]>[numb
       <ul className="divide-y divide-divider">
         {group.matches.map((match) => (
           <li key={match.id} className="flex items-center justify-between gap-2 px-3 py-1.5 text-[0.66rem] text-ink-soft">
-            <span className="truncate">{match.slot1.name ?? "—"}</span>
+            <span className="truncate" title={match.slot1.name ?? undefined}>
+              {match.slot1.name ?? "—"}
+            </span>
             <span className="shrink-0 text-[0.55rem] text-ink-faint">vs</span>
-            <span className="truncate text-right">{match.slot2.name ?? "—"}</span>
+            <span className="truncate text-right" title={match.slot2.name ?? undefined}>
+              {match.slot2.name ?? "—"}
+            </span>
           </li>
         ))}
       </ul>
@@ -582,6 +615,7 @@ export function BracketStudio({
 
   const source = sources.find((item) => item.id === sourceId);
   const isTeamTournament = source?.type === "teams";
+  const isPairTournament = source ? isPairTournamentType(source.type) : false;
 
   useEffect(() => {
     if (!sourceId || isTeamTournament) {
@@ -670,7 +704,7 @@ export function BracketStudio({
     setVersion((current) => current + 1);
     setPreferPreview(true);
     setNotice(
-      `Локальный предпросмотр: ${entries.length} участников, ${FORMAT_LABEL[format].toLowerCase()}.${
+      `Локальный предпросмотр: ${unitLabel(entries.length, isPairTournament)}, ${FORMAT_LABEL[format].toLowerCase()}.${
         seeding === "random" ? " Посев перемешан." : ""
       }`,
     );
@@ -883,7 +917,9 @@ export function BracketStudio({
               <div className="flex flex-wrap items-center gap-1.5">
                 <CategoryBadge category={source.category} withName={false} />
                 <span className="badge badge-neutral text-[0.55rem]">{TYPE_BY_VALUE[source.type].label}</span>
-                <span className="badge badge-outline text-[0.55rem]">{source.entries.length} участников</span>
+                <span className="badge badge-outline text-[0.55rem]">
+                  {unitLabel(source.entries.length, isPairTournamentType(source.type))}
+                </span>
                 {bracketMeta && (
                   <span className="badge badge-blue text-[0.55rem]">
                     сетка: {bracketStatusLabel(bracketMeta.status)}
@@ -927,9 +963,9 @@ export function BracketStudio({
                       value={groupSize}
                       onChange={(event) => changeGroupSize(Number(event.target.value))}
                     >
-                      <option value={3}>3 игрока</option>
-                      <option value={4}>4 игрока</option>
-                      <option value={5}>5 игроков</option>
+                      <option value={3}>{isPairTournament ? "3 пары" : "3 игрока"}</option>
+                      <option value={4}>{isPairTournament ? "4 пары" : "4 игрока"}</option>
+                      <option value={5}>{isPairTournament ? "5 пар" : "5 игроков"}</option>
                     </select>
                   </label>
                   <label className="block">
@@ -990,20 +1026,56 @@ export function BracketStudio({
           </div>
         </Panel>
 
-        <Panel title="Участники" description="Подтверждённые заявки (посев в предпросмотре)" flush>
+        <Panel
+          title={isPairTournament ? "Пары" : "Участники"}
+          description={
+            isPairTournament
+              ? "Подтверждённые пары для жеребьёвки (без «ищу партнёра»)"
+              : "Подтверждённые заявки (посев в предпросмотре)"
+          }
+          flush
+        >
+          {isPairTournament && (source?.incompletePairs ?? 0) > 0 ? (
+            <p className="border-b border-line px-4 py-2 text-[0.66rem] text-warning">
+              {source?.incompletePairs}{" "}
+              {source?.incompletePairs === 1
+                ? "заявка без партнёра не попадёт"
+                : "заявок без партнёра не попадут"}{" "}
+              в сетку — сведите пары в карточке турнира.
+            </p>
+          ) : null}
           <ul className="max-h-[360px] divide-y divide-line overflow-y-auto">
-            {entries.map((entry, index) => (
-              <li key={entry.playerId ?? `${entry.name}-${index}`} className="flex items-center gap-2 py-2">
-                <span className="grid size-5 shrink-0 place-items-center border border-line text-[0.52rem] tabular-nums text-ink-muted">
-                  {entry.seed ?? index + 1}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[0.7rem] text-ink">{entry.name}</span>
-                <span className="text-[0.6rem] tabular-nums text-ink-faint">{entry.rating}</span>
-              </li>
-            ))}
+            {entries.map((entry, index) => {
+              const sourceEntry = source?.entries.find((item) => item.playerId === entry.playerId);
+              return (
+                <li key={entry.playerId ?? `${entry.name}-${index}`} className="flex items-center gap-2 py-2">
+                  <span className="grid size-5 shrink-0 place-items-center border border-line text-[0.52rem] tabular-nums text-ink-muted">
+                    {entry.seed ?? index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    {isPairTournament && sourceEntry?.player ? (
+                      <PlayerMiniPair
+                        player={sourceEntry.player}
+                        partner={sourceEntry.partner}
+                        showRating={false}
+                      />
+                    ) : (
+                      <span className="block truncate text-[0.7rem] text-ink" title={entry.name}>
+                        {entry.name}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[0.6rem] tabular-nums text-ink-faint">{entry.rating}</span>
+                </li>
+              );
+            })}
           </ul>
           {entries.length === 0 && (
-            <p className="px-4 py-8 text-center text-xs text-ink-muted">У турнира пока нет подтверждённых участников.</p>
+            <p className="px-4 py-8 text-center text-xs text-ink-muted">
+              {isPairTournament
+                ? "Нет подтверждённых пар для сетки. Добавьте пары или сведите «ищу партнёра»."
+                : "У турнира пока нет подтверждённых участников."}
+            </p>
           )}
         </Panel>
 
@@ -1028,9 +1100,13 @@ export function BracketStudio({
         ) : !hasContent ? (
           <div className="border-y border-line px-6 py-20 text-center">
             <Network className="mx-auto size-8 text-ink-faint" aria-hidden="true" />
-            <p className="mt-3 text-lg font-medium">Недостаточно участников</p>
+            <p className="mt-3 text-lg font-medium">
+              {isPairTournament ? "Недостаточно пар" : "Недостаточно участников"}
+            </p>
             <p className="mt-1 text-sm text-ink-muted">
-              Для построения сетки нужно минимум два подтверждённых игрока. Добавьте участников в карточке турнира.
+              {isPairTournament
+                ? "Для построения сетки нужно минимум две подтверждённые пары. Сведите партнёров в карточке турнира."
+                : "Для построения сетки нужно минимум два подтверждённых игрока. Добавьте участников в карточке турнира."}
             </p>
             {source && (
               <Link href={`/organizer/tournaments/${source.id}`} className="btn btn-primary mt-5">
@@ -1121,12 +1197,15 @@ export function BracketStudio({
                       <h2 className="text-[0.95rem] font-medium text-ink">Состав групп</h2>
                       <p className="mt-0.5 text-[0.66rem] text-ink-muted">
                         {canDragSlots
-                          ? "Перенесите игрока в другую группу. Сохранение пересоберёт круговые матчи и плей-офф; сетка станет черновиком."
+                          ? isPairTournament
+                            ? "Перенесите пару в другую группу. Сохранение пересоберёт круговые матчи и плей-офф; сетка станет черновиком."
+                            : "Перенесите игрока в другую группу. Сохранение пересоберёт круговые матчи и плей-офф; сетка станет черновиком."
                           : "Правка состава недоступна: уже есть сыгранные матчи."}
                       </p>
                     </div>
                     <GroupEditor
                       groups={editableGroups}
+                      pairType={isPairTournament}
                       disabled={!canDragSlots}
                       busy={busy}
                       onSave={handleReassignGroups}
@@ -1138,7 +1217,9 @@ export function BracketStudio({
                     <h2 className="text-[0.95rem] font-medium text-ink">Матчи сетки</h2>
                     <p className="mt-0.5 text-[0.66rem] text-ink-muted">
                       {canDragSlots
-                        ? "Перетащите игрока или пропуск на другой слот первого раунда — без пересоздания сетки. Для смены группы используйте блок «Состав групп» выше."
+                        ? isPairTournament
+                          ? "Перетащите пару или пропуск на другой слот первого раунда — без пересоздания сетки. Для смены группы используйте блок «Состав групп» выше."
+                          : "Перетащите игрока или пропуск на другой слот первого раунда — без пересоздания сетки. Для смены группы используйте блок «Состав групп» выше."
                         : "Данные из API. Перестановка недоступна: уже есть сыгранные матчи."}
                     </p>
                   </div>
@@ -1160,7 +1241,7 @@ export function BracketStudio({
               <>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-5">
                   {[
-                    { label: "Участники", value: draw.entriesCount, icon: Users },
+                    { label: isPairTournament ? "Пары" : "Участники", value: draw.entriesCount, icon: Users },
                     { label: "Размер сетки", value: draw.bracketSize || "—", icon: Network },
                     { label: "Пропуски (bye)", value: draw.byes, icon: Info },
                     { label: "Матчей", value: draw.matchCount, icon: RefreshCw },
@@ -1202,7 +1283,7 @@ export function BracketStudio({
                     </div>
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                       {draw.groups.map((group) => (
-                        <GroupCard key={group.name} group={group} />
+                        <GroupCard key={group.name} group={group} pairType={isPairTournament} />
                       ))}
                     </div>
                   </div>
@@ -1216,7 +1297,9 @@ export function BracketStudio({
                         {qualifiers === groupSize
                           ? `Из каждой группы выходят все ${qualifiers}.`
                           : `Выходят ${qualifiers} лучших из каждой группы.`}{" "}
-                        Участники подставятся после группового этапа.
+                        {isPairTournament
+                          ? "Пары подставятся после группового этапа."
+                          : "Участники подставятся после группового этапа."}
                       </p>
                     </div>
                     <BracketTree rounds={draw.playoffRounds} />
@@ -1281,7 +1364,7 @@ export function BracketStudio({
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-[0.62rem] text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="grid size-4 place-items-center border border-line text-[0.5rem] tabular-nums">1</span>
-                    посев игрока
+                    {isPairTournament ? "посев пары" : "посев игрока"}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="italic text-ink-faint">Победитель R1M1</span>
@@ -1289,7 +1372,7 @@ export function BracketStudio({
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="badge badge-blue text-[0.5rem]">bye</span>
-                    игрок проходит без матча
+                    {isPairTournament ? "пара проходит без матча" : "игрок проходит без матча"}
                   </span>
                   <span className="ml-auto inline-flex items-center gap-1.5 text-ink-faint">
                     <ArrowUpRight className="size-3" aria-hidden="true" />

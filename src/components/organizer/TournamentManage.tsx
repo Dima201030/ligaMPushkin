@@ -615,7 +615,13 @@ export function ParticipantsManager({
         </span>
         <span>Ожидают: <span className="tabular-nums text-ink">{pending}</span></span>
         <span>Лист ожидания: <span className="tabular-nums text-ink">{waitlist}</span></span>
-        <span className="ml-auto">Собрано взносов: <span className="tabular-nums text-ink">{formatMoney(confirmed * entryFee)}</span></span>
+        <span className="ml-auto">
+          Собрано взносов:{" "}
+          <span className="tabular-nums text-ink">{formatMoney(confirmed * entryFee)}</span>
+          {isPairs ? (
+            <span className="ml-1 text-ink-faint">({formatMoney(entryFee)} за пару)</span>
+          ) : null}
+        </span>
       </div>
 
       <div className="overflow-x-auto">

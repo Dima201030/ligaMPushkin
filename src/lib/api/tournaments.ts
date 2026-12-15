@@ -121,6 +121,7 @@ interface ApiPlayerBrief {
   first_name: string;
   last_name: string;
   level: string;
+  rating?: number | null;
 }
 
 interface ApiRegistration {
@@ -224,7 +225,7 @@ export function mapRegistration(raw: ApiRegistration): Registration & {
     level: raw.player.level,
     slug: raw.player.slug?.trim() || normalizeUuid(raw.player.id),
     category: raw.player.level as CategorySlug,
-    rating: 0,
+    rating: typeof raw.player.rating === "number" ? raw.player.rating : 0,
   };
   const partner = raw.partner
     ? {
@@ -234,7 +235,7 @@ export function mapRegistration(raw: ApiRegistration): Registration & {
         level: raw.partner.level,
         slug: raw.partner.slug?.trim() || normalizeUuid(raw.partner.id),
         category: raw.partner.level as CategorySlug,
-        rating: 0,
+        rating: typeof raw.partner.rating === "number" ? raw.partner.rating : 0,
       }
     : undefined;
   return {
