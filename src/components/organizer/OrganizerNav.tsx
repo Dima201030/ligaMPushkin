@@ -20,6 +20,7 @@ import {
   UserCheck,
   UserPlus,
   Users,
+  GitMerge,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/organizer", label: "Обзор", icon: LayoutDashboard, exact: true },
       { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, scope: "full" },
+      { href: "/organizer/identity", label: "Слияние аккаунтов", icon: GitMerge, scope: "full" },
       { href: "/organizer/tournaments", label: "Турниры", icon: Trophy },
       { href: "/organizer/matches", label: "Матчи и счёт", icon: CalendarDays },
       { href: "/organizer/bracket", label: "Генератор сеток", icon: Network },
@@ -64,6 +66,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
 
 const BADGES: Record<string, string> = {
   "/organizer/applications": "new",
+  "/organizer/identity": "new",
   "/organizer/clubs": "new",
   "/organizer/members": "new",
   "/organizer/settings": "new",

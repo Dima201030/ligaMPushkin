@@ -11,6 +11,7 @@ export type OrganizerScope = "tournament" | "full";
 
 const FULL_ONLY_PREFIXES = [
   "/organizer/applications",
+  "/organizer/identity",
   "/organizer/clubs",
   "/organizer/members",
   "/organizer/settings",
