@@ -97,7 +97,7 @@ export function LoginForm() {
       <p className="eyebrow">Личный кабинет</p>
       <h1 className="mt-3 text-3xl text-navy">Вход на платформу</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-        Следите за регистрацией, рейтингом и историей матчей.
+        Один аккаунт Pairly: турниры здесь и матчи на pairly.space. Регистрироваться второй раз не нужно.
       </p>
 
       {state.kind === "email_unverified" ? (
@@ -379,8 +379,8 @@ export function RegisterForm() {
       <p className="eyebrow">Новый игрок</p>
       <h1 className="mt-3 text-3xl text-navy">Регистрация на платформе</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-        Создайте аккаунт. Администратор подтвердит имя, фамилию и уровень — только после
-        этого вход в личный кабинет станет доступен.
+        Один аккаунт на Pairly и турниры. Если уже регистрировались на pairly.space — войдите тем же email.
+        Администратор подтвердит имя и уровень перед кабинетом турниров.
       </p>
 
       <form className="mt-7 space-y-4" onSubmit={handleSubmit}>
