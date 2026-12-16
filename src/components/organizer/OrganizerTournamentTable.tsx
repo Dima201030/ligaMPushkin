@@ -134,7 +134,8 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
           }
         />
       ) : (
-        <div className="overflow-x-auto border-y border-line">
+        <>
+        <div className="hidden overflow-x-auto border-y border-line md:block">
           <table className="data-table min-w-[1040px]">
             <thead>
               <tr>
@@ -249,6 +250,105 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
             </tbody>
           </table>
         </div>
+
+        <ul className="divide-y divide-line border-y border-line md:hidden">
+          {filtered.map((tournament) => {
+            const occupied = tournamentOccupiedCount(tournament);
+            const pending =
+              tournament.participants.length > 0
+                ? tournament.participants.filter((item) => item.status === "pending").length
+                : 0;
+            const fill = Math.min(
+              100,
+              Math.round((occupied / Math.max(1, tournament.maxParticipants)) * 100),
+            );
+            const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
+            return (
+              <li key={tournament.id} className="py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/organizer/tournaments/${tournament.id}`}
+                      className="text-[0.95rem] font-medium leading-snug text-ink"
+                    >
+                      {tournament.title}
+                    </Link>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <CategoryBadge category={tournament.category} withName={false} />
+                      <span className="text-[0.64rem] text-ink-muted">
+                        {TYPE_BY_VALUE[tournament.type].label}
+                      </span>
+                      {tournament.clubName || tournament.clubSlug ? (
+                        <span className="text-[0.64rem] text-ink-soft">
+                          · {tournament.clubName || tournament.clubSlug}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1.5">
+                    <StatusPill status={tournament.status} />
+                    {tournament.isHidden ? (
+                      <span className="badge badge-warning text-[0.55rem]">Скрыт</span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.72rem] text-ink-soft">
+                  <div>
+                    <p className="text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">Даты</p>
+                    <p className="mt-0.5">
+                      {formatDateShort(tournament.startsAt)}
+                      {tournament.endsAt ? ` – ${formatDateShort(tournament.endsAt)}` : null}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">Формат</p>
+                    <p className="mt-0.5">{FORMAT_LABEL[tournament.format]}</p>
+                  </div>
+                  <div>
+                    <p className="text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">Участники</p>
+                    <div className="mt-1 flex items-center gap-2">
+                      <div className="h-px w-14 bg-line">
+                        <div
+                          className={cn("h-px", fill >= 100 ? "bg-warning" : "bg-ink")}
+                          style={{ width: `${fill}%` }}
+                        />
+                      </div>
+                      <span className="tabular-nums">
+                        {occupied}/{tournament.maxParticipants}
+                      </span>
+                      {pending > 0 ? (
+                        <span className="badge badge-warning text-[0.55rem]">+{pending}</span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">Взнос</p>
+                    <p className="mt-0.5 tabular-nums">
+                      {tournament.entryFee
+                        ? `${formatMoney(tournament.entryFee)} / ${formatMoney(tournamentCollectedFees(tournament))}`
+                        : "—"}
+                    </p>
+                  </div>
+                </div>
+
+                {creatorLabel ? (
+                  <p className="mt-2 text-[0.64rem] text-ink-muted">Создатель: {creatorLabel}</p>
+                ) : null}
+
+                <div className="mt-3 flex justify-end border-t border-divider pt-3">
+                  <TournamentRowActions
+                    id={tournament.id}
+                    slug={tournament.slug}
+                    title={tournament.title}
+                    hidden={Boolean(tournament.isHidden)}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        </>
       )}
 
       <p className="text-[0.64rem] text-ink-faint">

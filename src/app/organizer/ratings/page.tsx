@@ -63,7 +63,7 @@ export default async function OrganizerRatingsPage() {
               }
               flush
             >
-              <div className="overflow-x-auto">
+              <div className="hidden overflow-x-auto md:block">
                 <table className="data-table min-w-[720px]">
                   <thead>
                     <tr>
@@ -136,6 +136,59 @@ export default async function OrganizerRatingsPage() {
                   </tbody>
                 </table>
               </div>
+
+              <ul className="divide-y divide-divider md:hidden">
+                {ranking.map((row) => {
+                  const diff = row.previousPosition - row.position;
+                  return (
+                    <li key={row.playerId}>
+                      <Link
+                        href={`/players/${row.player.slug}`}
+                        className="flex items-start gap-3 py-3.5"
+                      >
+                        <span className="w-7 shrink-0 pt-0.5 text-[0.78rem] font-medium tabular-nums text-ink-faint">
+                          {row.position}
+                        </span>
+                        <Avatar firstName={row.player.firstName} lastName={row.player.lastName} size="sm" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[0.9rem] font-medium text-ink">
+                            {row.player.lastName} {row.player.firstName}
+                          </span>
+                          <span className="mt-1 flex flex-wrap items-center gap-2">
+                            <CategoryBadge category={row.category} withName={false} />
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 text-[0.66rem] tabular-nums",
+                                diff > 0 ? "text-positive" : diff < 0 ? "text-negative" : "text-ink-faint",
+                              )}
+                            >
+                              {diff > 0 ? (
+                                <>
+                                  <TrendingUp className="size-3" aria-hidden="true" />
+                                  {diff}
+                                </>
+                              ) : diff < 0 ? (
+                                <>
+                                  <TrendingDown className="size-3" aria-hidden="true" />
+                                  {Math.abs(diff)}
+                                </>
+                              ) : (
+                                <Minus className="size-3" aria-hidden="true" />
+                              )}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-[0.9rem] tabular-nums text-ink">{row.rating}</span>
+                          <span className="mt-1 block text-[0.66rem] tabular-nums text-ink-muted">
+                            {formatNumber(row.points)} очк.
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </Panel>
 
             <Panel
@@ -143,7 +196,7 @@ export default async function OrganizerRatingsPage() {
               description="Начисления и списания по матчам"
               flush
             >
-              <div className="overflow-x-auto">
+              <div className="hidden overflow-x-auto md:block">
                 <table className="data-table min-w-[680px]">
                   <thead>
                     <tr>
@@ -175,6 +228,32 @@ export default async function OrganizerRatingsPage() {
                   </tbody>
                 </table>
               </div>
+
+              <ul className="divide-y divide-divider md:hidden">
+                {history.map((entry) => (
+                  <li key={entry.id} className="flex items-start justify-between gap-3 py-3.5">
+                    <div className="min-w-0">
+                      <p className="text-[0.9rem] font-medium text-ink">{entry.match}</p>
+                      <p className="mt-1 text-[0.66rem] text-ink-muted">{entry.reason}</p>
+                      <p className="mt-1.5 text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
+                        {formatDateShort(entry.date)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p
+                        className={cn(
+                          "text-[0.9rem] font-bold tabular-nums",
+                          entry.delta > 0 ? "text-positive" : entry.delta < 0 ? "text-negative" : "text-ink-faint",
+                        )}
+                      >
+                        {entry.delta > 0 ? "+" : ""}
+                        {entry.delta}
+                      </p>
+                      <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">{entry.after}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </Panel>
 
             <Panel title="Правила начисления" description="Опубликованы в разделе «Справочник» на сайте">

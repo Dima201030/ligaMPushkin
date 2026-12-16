@@ -83,7 +83,7 @@ export default async function ArchivePage({
         </form>
 
         <div className="card-flat mt-4 overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="data-table min-w-[820px]">
               <thead>
                 <tr>
@@ -134,6 +134,48 @@ export default async function ArchivePage({
               </tbody>
             </table>
           </div>
+
+          <ul className="divide-y divide-divider md:hidden">
+            {tournaments.map((tournament) => {
+              const winners = tournament.winners?.find((item) => item.place === 1);
+              const winnerNames = winners?.playerIds?.length
+                ? `${winners.playerIds.length} участник(ов)`
+                : null;
+              return (
+                <li key={tournament.id}>
+                  <Link
+                    href={tournamentPath(tournament.clubSlug, tournament.slug)}
+                    className="block px-1 py-4 transition-colors active:bg-white/40"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
+                          {formatDate(tournament.startsAt)}
+                        </p>
+                        <p className="mt-1.5 text-[1rem] font-medium leading-snug text-ink">
+                          {tournament.title}
+                        </p>
+                        <p className="mt-1 text-[0.66rem] text-ink-faint">
+                          {tournament.season} · {TYPE_BY_VALUE[tournament.type].label}
+                        </p>
+                      </div>
+                      <StatusPill status={tournament.status} />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <CategoryBadge category={tournament.category} />
+                      {winnerNames ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                          <Trophy className="size-3.5 text-warning" aria-hidden="true" />
+                          {winnerNames}
+                        </span>
+                      ) : null}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
           {tournaments.length === 0 && (
             <div className="px-6 py-16 text-center">
               <p className="font-bold">По этим фильтрам турниров нет</p>

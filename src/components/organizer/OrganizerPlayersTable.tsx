@@ -269,7 +269,7 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
       </p>
 
       <div className="border-y border-line">
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
           <table className="data-table min-w-[720px]">
             <thead>
               <tr>
@@ -363,6 +363,63 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
             </tbody>
           </table>
         </div>
+
+        <ul className="divide-y divide-divider md:hidden">
+          {pageRows.map((player) => {
+            const rate = winRate(player.wins, player.losses);
+            const status = player.verificationStatus ?? "pending";
+            const label = player.isPlaceholder ? "Без аккаунта" : verificationLabel(status);
+            return (
+              <li key={player.id} className="py-3.5">
+                <button
+                  type="button"
+                  className="flex w-full items-start gap-3 text-left"
+                  onClick={() => setOpenPlayerId(player.id)}
+                >
+                  <Avatar
+                    firstName={player.firstName}
+                    lastName={player.lastName}
+                    src={player.avatarUrl}
+                    size="sm"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.95rem] font-medium text-ink">
+                      {player.lastName} {player.firstName}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.66rem]">
+                      <CategoryText category={player.category} className="text-[0.66rem]" />
+                      <span
+                        className={cn(
+                          "uppercase tracking-[0.1em]",
+                          player.isPlaceholder ? "text-warning" : statusTone(status),
+                        )}
+                      >
+                        {label}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 block text-[0.6rem] text-ink-faint">
+                      {player.isPlaceholder
+                        ? "заготовка"
+                        : [player.city, player.email].filter(Boolean).join(" · ") || "—"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block text-[0.95rem] tabular-nums text-ink">{player.rating}</span>
+                    <span
+                      className={cn(
+                        "mt-1 block text-[0.7rem] tabular-nums",
+                        rate >= 60 ? "text-positive" : "text-ink-soft",
+                      )}
+                    >
+                      {player.wins}–{player.losses} · {rate}%
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
         {rows.length === 0 && (
           <div className="px-6 py-12 text-center">
             <p className="text-sm font-medium">Игроки не найдены</p>

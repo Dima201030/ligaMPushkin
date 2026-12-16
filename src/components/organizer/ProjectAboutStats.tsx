@@ -58,7 +58,7 @@ export function ProjectAboutStats() {
             <MiniLabel>По репозиториям</MiniLabel>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[28rem] text-left text-[0.72rem]">
               <thead>
                 <tr className="border-b border-line text-[0.58rem] uppercase tracking-[0.12em] text-ink-muted">
@@ -110,6 +110,27 @@ export function ProjectAboutStats() {
               </tfoot>
             </table>
           </div>
+
+          <ul className="divide-y divide-line md:hidden">
+            {PROJECT_STAT_ROWS.map((row) => (
+              <li key={row.id} className="py-3">
+                <p className="text-[0.78rem] font-medium text-ink">{row.label}</p>
+                <p className="mt-0.5 text-[0.62rem] text-ink-faint">{row.repo}</p>
+                <p className="mt-1.5 text-[0.66rem] text-ink-muted">{row.languages}</p>
+                <div className="mt-2 flex gap-4 text-[0.72rem] tabular-nums text-ink">
+                  <span>~{formatNumber(row.trackedLines)} отсл.</span>
+                  <span>~{formatNumber(row.codeLines)} код</span>
+                </div>
+              </li>
+            ))}
+            <li className="flex justify-between gap-3 py-3 text-[0.72rem] font-medium tabular-nums text-ink">
+              <span>Итого</span>
+              <span>
+                ~{formatNumber(PROJECT_STATS_TOTAL.trackedLines)} / ~
+                {formatNumber(PROJECT_STATS_TOTAL.codeLines)}
+              </span>
+            </li>
+          </ul>
         </div>
 
         <p className="text-[0.62rem] leading-relaxed text-ink-faint">

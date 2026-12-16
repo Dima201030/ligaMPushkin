@@ -190,7 +190,7 @@ function PublicTie({ tie }: { tie: TeamTie }) {
 
       {open ? (
         <div className="border-t border-line bg-surface/40 px-5 py-3 md:px-6">
-          <table className="w-full text-left text-[0.7rem]">
+          <table className="hidden w-full text-left text-[0.7rem] md:table">
             <thead>
               <tr className="text-[0.55rem] uppercase tracking-[0.12em] text-ink-muted">
                 <th className="pb-2 font-medium">Мини-матч</th>
@@ -216,6 +216,34 @@ function PublicTie({ tie }: { tie: TeamTie }) {
               ))}
             </tbody>
           </table>
+
+          <ul className="divide-y divide-line/70 md:hidden">
+            {tie.rubbers.map((rubber) => (
+              <li key={rubber.id} className="py-2.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-[0.72rem] font-medium text-ink-soft">{rubber.label}</p>
+                  <p className="text-[0.78rem] tabular-nums text-ink">
+                    {rubber.scoreText ?? STATUS_LABEL[rubber.status ?? "scheduled"]}
+                  </p>
+                </div>
+                <div className="mt-1.5 space-y-1 text-[0.72rem] text-ink">
+                  <p>
+                    <span className="text-[0.58rem] uppercase tracking-[0.1em] text-ink-faint">
+                      Хозяева ·{" "}
+                    </span>
+                    {canSeeLineup && rubber.home.length > 0 ? rubber.home.map(fullName).join(" / ") : "—"}
+                  </p>
+                  <p>
+                    <span className="text-[0.58rem] uppercase tracking-[0.1em] text-ink-faint">
+                      Гости ·{" "}
+                    </span>
+                    {canSeeLineup && rubber.away.length > 0 ? rubber.away.map(fullName).join(" / ") : "—"}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
           {tie.winnerTeamId ? (
             <p className="mt-2 text-[0.68rem] font-medium text-positive">
               Победа: {tie.winnerTeamId === tie.homeTeam?.id ? homeName : awayName}
