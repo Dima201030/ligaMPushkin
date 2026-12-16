@@ -92,7 +92,7 @@ export default async function RatingPage({
             <Link
               key={row.playerId}
               href={`/players/${row.player.slug}`}
-              className="group flex flex-col bg-canvas p-5 transition-colors hover:bg-white/45 md:p-6"
+              className="group flex min-w-0 flex-col bg-canvas p-5 transition-colors hover:bg-white/45 md:p-6"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <span className="display text-[2.4rem] leading-none text-ink-faint transition-colors group-hover:text-ink">
