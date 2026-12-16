@@ -50,38 +50,63 @@ function BlockView({ block }: { block: HandbookBlock }) {
       );
     case "table":
       return (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[28rem] border-collapse text-left text-base">
-            <thead>
-              <tr className="border-b border-line">
-                {block.headers.map((header) => (
-                  <th
-                    key={header}
-                    className="py-3 pr-4 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-ink-muted"
-                  >
-                    {header}
-                  </th>
+        <>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[28rem] border-collapse text-left text-base">
+              <thead>
+                <tr className="border-b border-line">
+                  {block.headers.map((header) => (
+                    <th
+                      key={header}
+                      className="py-3 pr-4 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-ink-muted"
+                    >
+                      {header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {block.rows.map((row) => (
+                  <tr key={row.join("|")} className="border-b border-divider last:border-b-0">
+                    {row.map((cell, cellIndex) => (
+                      <td
+                        key={`${row[0]}-${cellIndex}`}
+                        className={`py-3.5 pr-4 align-top leading-relaxed ${
+                          cellIndex === 0 ? "font-medium text-ink" : "text-ink-soft"
+                        }`}
+                      >
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {block.rows.map((row) => (
-                <tr key={row.join("|")} className="border-b border-divider last:border-b-0">
-                  {row.map((cell, cellIndex) => (
-                    <td
-                      key={`${row[0]}-${cellIndex}`}
-                      className={`py-3.5 pr-4 align-top leading-relaxed ${
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="divide-y divide-divider md:hidden">
+            {block.rows.map((row) => (
+              <li key={row.join("|")} className="space-y-2 py-3.5">
+                {row.map((cell, cellIndex) => (
+                  <div key={`${row[0]}-${cellIndex}`}>
+                    {block.headers[cellIndex] ? (
+                      <p className="text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
+                        {block.headers[cellIndex]}
+                      </p>
+                    ) : null}
+                    <p
+                      className={`mt-0.5 text-base leading-relaxed ${
                         cellIndex === 0 ? "font-medium text-ink" : "text-ink-soft"
                       }`}
                     >
                       {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    </p>
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </>
       );
     case "link":
       return (

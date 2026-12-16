@@ -273,37 +273,44 @@ export async function TournamentDetailView({
                   if (!player) return null;
                   const partner = registration.partner;
                   return (
-                    <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="registrant-join flex items-center gap-3 px-5 py-3 md:px-6">
-                      <span className="w-6 text-xs font-bold tabular-nums text-ink-faint">{registration.seed ?? "—"}</span>
-                      <div className="min-w-0 flex-1">
-                        <PlayerMiniPair
-                          player={{
-                            id: player.id,
-                            firstName: player.firstName,
-                            lastName: player.lastName,
-                            slug: player.slug,
-                            category: player.category,
-                            rating: player.rating,
-                          }}
-                          partner={
-                            partner
-                              ? {
-                                  id: partner.id,
-                                  firstName: partner.firstName,
-                                  lastName: partner.lastName,
-                                  slug: partner.slug,
-                                  category: partner.category,
-                                  rating: partner.rating,
-                                }
-                              : null
-                          }
-                          lookingForPartner={registration.lookingForPartner}
-                          showRating
-                        />
+                    <div
+                      key={`${registration.playerId}-${registration.partnerId ?? ""}`}
+                      className="registrant-join flex flex-col gap-2 px-5 py-3.5 sm:flex-row sm:items-center sm:gap-3 md:px-6"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <span className="w-6 shrink-0 pt-0.5 text-xs font-bold tabular-nums text-ink-faint">
+                          {registration.seed ?? "—"}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <PlayerMiniPair
+                            player={{
+                              id: player.id,
+                              firstName: player.firstName,
+                              lastName: player.lastName,
+                              slug: player.slug,
+                              category: player.category,
+                              rating: player.rating,
+                            }}
+                            partner={
+                              partner
+                                ? {
+                                    id: partner.id,
+                                    firstName: partner.firstName,
+                                    lastName: partner.lastName,
+                                    slug: partner.slug,
+                                    category: partner.category,
+                                    rating: partner.rating,
+                                  }
+                                : null
+                            }
+                            lookingForPartner={registration.lookingForPartner}
+                            showRating
+                          />
+                        </div>
                       </div>
                       <span
                         className={cn(
-                          "badge",
+                          "badge self-start sm:self-auto",
                           registration.status === "confirmed" && "badge-positive",
                           registration.status === "pending" && "badge-warning",
                           registration.status === "waitlist" && "badge-neutral",

@@ -101,39 +101,63 @@ export default async function OrganizerAuditPage() {
                 <p>Когда организатор изменит турнир, сетку, счёт или игрока, запись появится здесь.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="data-table min-w-[640px]">
-                  <thead>
-                    <tr>
-                      <th>Когда</th>
-                      <th>Кто</th>
-                      <th>Действие</th>
-                      <th>Объект</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {logs.items.map((item) => (
-                      <tr key={item.id}>
-                        <td className="whitespace-nowrap text-[0.72rem] text-ink-muted">
-                          {item.createdAt ? formatMoscowDateTime(item.createdAt) : "—"}
-                        </td>
-                        <td className="text-[0.78rem] text-ink">
-                          <span className="block">{actorLabel(item)}</span>
-                          {item.actorEmail && item.actorName ? (
-                            <span className="mt-0.5 block text-[0.62rem] uppercase tracking-[0.08em] text-ink-muted">
-                              {item.actorEmail}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="text-[0.78rem] text-ink">{auditActionLabel(item.action)}</td>
-                        <td className="text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
-                          {entityHint(item)}
-                        </td>
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="data-table min-w-[640px]">
+                    <thead>
+                      <tr>
+                        <th>Когда</th>
+                        <th>Кто</th>
+                        <th>Действие</th>
+                        <th>Объект</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {logs.items.map((item) => (
+                        <tr key={item.id}>
+                          <td className="whitespace-nowrap text-[0.72rem] text-ink-muted">
+                            {item.createdAt ? formatMoscowDateTime(item.createdAt) : "—"}
+                          </td>
+                          <td className="text-[0.78rem] text-ink">
+                            <span className="block">{actorLabel(item)}</span>
+                            {item.actorEmail && item.actorName ? (
+                              <span className="mt-0.5 block text-[0.62rem] uppercase tracking-[0.08em] text-ink-muted">
+                                {item.actorEmail}
+                              </span>
+                            ) : null}
+                          </td>
+                          <td className="text-[0.78rem] text-ink">{auditActionLabel(item.action)}</td>
+                          <td className="text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
+                            {entityHint(item)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <ul className="divide-y divide-divider md:hidden">
+                  {logs.items.map((item) => (
+                    <li key={item.id} className="py-3.5">
+                      <p className="text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
+                        {item.createdAt ? formatMoscowDateTime(item.createdAt) : "—"}
+                      </p>
+                      <p className="mt-1.5 text-[0.9rem] font-medium text-ink">
+                        {auditActionLabel(item.action)}
+                      </p>
+                      <p className="mt-1 text-[0.78rem] text-ink-soft">{actorLabel(item)}</p>
+                      {item.actorEmail && item.actorName ? (
+                        <p className="mt-0.5 text-[0.62rem] uppercase tracking-[0.08em] text-ink-muted">
+                          {item.actorEmail}
+                        </p>
+                      ) : null}
+                      <p className="mt-2 text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
+                        {entityHint(item)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </Panel>
         )}

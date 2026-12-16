@@ -337,7 +337,8 @@ export function IdentityMergePanel() {
             <p>Открытых конфликтов нет.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden overflow-x-auto md:block">
             <table className="data-table min-w-[720px]">
               <thead>
                 <tr>
@@ -402,6 +403,52 @@ export function IdentityMergePanel() {
               </tbody>
             </table>
           </div>
+
+          <ul className="divide-y divide-divider md:hidden">
+            {conflicts.map((row) => (
+              <li key={row.id} className="px-1 py-4">
+                <p className="text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
+                  {formatMoscow(row.createdAt)}
+                </p>
+                <p className="mt-1.5 text-[0.9rem] font-medium text-ink">
+                  {identityConflictReasonLabel(row.reason)}
+                </p>
+                <p className="mt-1 text-[0.62rem] uppercase tracking-[0.08em] text-ink-muted">
+                  {identityConflictStatusLabel(row.status)}
+                </p>
+                <p className="mt-3 text-[0.78rem] text-ink">
+                  {[row.proposedLastName, row.proposedFirstName].filter(Boolean).join(" ") || "—"}
+                </p>
+                <p className="mt-0.5 text-[0.66rem] text-ink-muted">{row.email || "без email"}</p>
+                <p className="mt-2 truncate font-mono text-[0.66rem] text-ink-soft">
+                  UID {row.providerUid}
+                </p>
+                <p className="mt-1 font-mono text-[0.62rem] text-ink-muted">
+                  Кандидат {row.candidateUserId ? row.candidateUserId.slice(0, 8) : "—"}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={busyId === row.id || !row.candidateUserId}
+                    onClick={() => void onResolve(row, "link")}
+                  >
+                    Связать
+                  </button>
+                  <button
+                    type="button"
+                    className={cn("btn btn-secondary btn-sm")}
+                    disabled={busyId === row.id}
+                    onClick={() => void onResolve(row, "dismiss")}
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                    Отклонить
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          </>
         )}
       </Panel>
     </div>

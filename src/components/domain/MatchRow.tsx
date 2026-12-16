@@ -137,7 +137,7 @@ export function MatchRow({ match, showTournament = true }: { match: Match; showT
         <MatchStatusPill status={match.status} className="shrink-0" />
       </div>
 
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 md:grid">
         <Side side={match.side1} winner={match.winner === 1} />
         <div className="min-w-[78px] text-center">
           {match.score ? (
@@ -155,6 +155,28 @@ export function MatchRow({ match, showTournament = true }: { match: Match; showT
           )}
         </div>
         <Side side={match.side2} winner={match.winner === 2} align="right" />
+      </div>
+
+      <div className="flex items-start justify-between gap-3 md:hidden">
+        <div className="grid min-w-0 flex-1 gap-2">
+          <Side side={match.side1} winner={match.winner === 1} />
+          <Side side={match.side2} winner={match.winner === 2} />
+        </div>
+        <div className="shrink-0 pt-0.5 text-right">
+          {match.score ? (
+            <ScoreFlip
+              value={match.score}
+              className={cn(
+                "inline-block text-[0.9rem] font-medium tracking-tight",
+                match.status === "live" ? "text-negative" : "text-ink",
+              )}
+            />
+          ) : (
+            <span className="text-[0.78rem] font-medium text-ink-faint">
+              {match.status === "cancelled" ? "—" : formatTime(date)}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

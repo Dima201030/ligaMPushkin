@@ -621,7 +621,7 @@ export function ParticipantsManager({
         </span>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="hidden overflow-x-auto md:block">
         <table className="data-table min-w-[820px]">
           <thead>
             <tr>
@@ -804,6 +804,184 @@ export function ParticipantsManager({
           </tbody>
         </table>
       </div>
+
+      <ul className="divide-y divide-divider md:hidden">
+        {filtered.map((row, index) => (
+          <li key={row.playerId} className="py-4">
+            <div className="flex items-start gap-3">
+              <span className="w-6 shrink-0 pt-1 text-[0.66rem] tabular-nums text-ink-faint">
+                {row.seed ?? index + 1}
+              </span>
+              <Avatar firstName={row.firstName} lastName={row.lastName} size="sm" />
+              <div className="min-w-0 flex-1">
+                <Link href={`/players/${row.slug}`} className="text-[0.95rem] font-medium text-ink">
+                  {row.firstName} {row.lastName}
+                </Link>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <CategoryBadge category={row.category} withName={false} />
+                  <span className="text-[0.72rem] tabular-nums text-ink-soft">{row.rating}</span>
+                  <span className={cn("badge", TONE[row.status])}>
+                    {REGISTRATION_STATUS_LABEL[row.status]}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[0.62rem] uppercase tracking-[0.1em] text-ink-faint">
+                  Подана{" "}
+                  {new Date(row.registeredAt).toLocaleDateString("ru-RU", {
+                    day: "2-digit",
+                    month: "2-digit",
+                  })}
+                </p>
+              </div>
+            </div>
+
+            {isPairs ? (
+              <div className="mt-3 border-t border-divider pt-3 text-[0.78rem] text-ink-soft">
+                <p className="text-[0.58rem] uppercase tracking-[0.12em] text-ink-faint">Партнёр</p>
+                <div className="mt-1.5">
+                  {editingPairId === row.registrationId ? (
+                    <div className="space-y-2 py-1">
+                      <label className="flex min-h-11 items-center gap-2 text-[0.78rem]">
+                        <input
+                          type="checkbox"
+                          checked={editLooking}
+                          onChange={(event) => {
+                            setEditLooking(event.target.checked);
+                            if (event.target.checked) setEditPartnerId("");
+                          }}
+                          className="size-4 accent-[var(--color-ink)]"
+                        />
+                        Ищу партнёра
+                      </label>
+                      {!editLooking ? (
+                        <PlayerPicker
+                          players={partnerCandidatesFor(row.playerId, row.partnerId)}
+                          value={editPartnerId}
+                          onChange={setEditPartnerId}
+                          disabled={playersLoading || busyId === row.registrationId}
+                          placeholder="Выберите партнёра"
+                          searchPlaceholder="Фамилия, имя, город, категория…"
+                          emptyText="Партнёры не найдены"
+                          ariaLabel={`Партнёр для ${row.firstName} ${row.lastName}`}
+                          triggerClassName="min-h-[44px] text-sm"
+                          clearLabel={editPartnerId ? "Сбросить выбор" : undefined}
+                        />
+                      ) : null}
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-primary"
+                          disabled={busyId === row.registrationId}
+                          onClick={() => void savePair(row)}
+                        >
+                          Сохранить
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-secondary"
+                          disabled={busyId === row.registrationId}
+                          onClick={() => setEditingPairId(null)}
+                        >
+                          Отмена
+                        </button>
+                      </div>
+                    </div>
+                  ) : row.partnerId && (row.partnerFirstName || row.partnerName) ? (
+                    <PlayerMini
+                      player={{
+                        id: row.partnerId,
+                        firstName: row.partnerFirstName || row.partnerName || "",
+                        lastName: row.partnerLastName || "",
+                        slug: row.partnerSlug,
+                        category: row.partnerCategory,
+                        rating: row.partnerRating,
+                      }}
+                    />
+                  ) : row.lookingForPartner ? (
+                    <span className="text-warning">ищу партнёра</span>
+                  ) : (
+                    "—"
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-divider pt-3">
+              {isPairs &&
+              row.status !== "cancelled" &&
+              row.status !== "rejected" &&
+              editingPairId !== row.registrationId ? (
+                <button
+                  type="button"
+                  disabled={busyId === row.registrationId}
+                  className="grid size-11 place-items-center border border-line text-ink-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
+                  title="Собрать / изменить пару"
+                  aria-label={`Изменить пару ${row.firstName} ${row.lastName}`}
+                  onClick={() => openPairEditor(row)}
+                >
+                  <Users className="size-4" />
+                </button>
+              ) : null}
+              {row.status !== "confirmed" && (
+                <button
+                  type="button"
+                  disabled={busyId === row.registrationId}
+                  className="grid size-11 place-items-center border border-line text-positive transition-colors hover:border-positive disabled:opacity-40"
+                  title="Подтвердить"
+                  aria-label={`Подтвердить ${row.firstName} ${row.lastName}`}
+                  onClick={() => void setStatus(row, "confirmed")}
+                >
+                  <UserCheck className="size-4" />
+                </button>
+              )}
+              {row.status === "confirmed" && (
+                <button
+                  type="button"
+                  disabled={busyId === row.registrationId}
+                  className="grid size-11 place-items-center border border-line text-ink-muted transition-colors hover:border-line-strong hover:text-ink disabled:opacity-40"
+                  title="Перевести в лист ожидания"
+                  aria-label={`Перевести ${row.firstName} ${row.lastName} в лист ожидания`}
+                  onClick={() => void setStatus(row, "waitlist")}
+                >
+                  <Clock className="size-4" />
+                </button>
+              )}
+              {row.status !== "rejected" && row.status !== "cancelled" ? (
+                <button
+                  type="button"
+                  disabled={busyId === row.registrationId}
+                  className="grid size-11 place-items-center border border-line text-negative transition-colors hover:border-negative disabled:opacity-40"
+                  title="Отклонить заявку"
+                  aria-label={`Отклонить заявку ${row.firstName} ${row.lastName}`}
+                  onClick={() => void setStatus(row, "rejected")}
+                >
+                  <UserX className="size-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busyId === row.registrationId}
+                  className="grid size-11 place-items-center border border-line text-ink-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
+                  title="Вернуть заявку"
+                  aria-label={`Вернуть заявку ${row.firstName} ${row.lastName}`}
+                  onClick={() => void setStatus(row, "pending")}
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busyId === row.registrationId}
+                className="grid size-11 place-items-center border border-line text-negative transition-colors hover:border-negative disabled:opacity-40"
+                title="Удалить из турнира"
+                aria-label={`Удалить из турнира ${row.firstName} ${row.lastName}`}
+                onClick={() => void hardRemove(row)}
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       {filtered.length === 0 && (
         <div className="px-6 py-12 text-center">

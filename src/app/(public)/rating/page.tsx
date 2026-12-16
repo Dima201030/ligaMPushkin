@@ -136,7 +136,7 @@ export default async function RatingPage({
             </h2>
             <span className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">{page.rows.length} игроков</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto md:block">
             <table className="data-table min-w-[720px]">
               <thead>
                 <tr>
@@ -187,6 +187,53 @@ export default async function RatingPage({
               </tbody>
             </table>
           </div>
+
+          <ul className="divide-y divide-divider md:hidden">
+            {page.rows.map((row) => {
+              const moved = row.previousPosition - row.position;
+              return (
+                <li key={row.playerId}>
+                  <Link
+                    href={`/players/${row.player.slug}`}
+                    className="flex items-start gap-3 py-3.5 transition-colors active:bg-white/40"
+                  >
+                    <span className="display w-8 shrink-0 pt-0.5 text-[1.35rem] leading-none tabular-nums text-ink-faint">
+                      {String(row.position).padStart(2, "0")}
+                    </span>
+                    <Avatar
+                      firstName={row.player.firstName}
+                      lastName={row.player.lastName}
+                      src={row.player.avatarUrl}
+                      size="sm"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[0.95rem] font-medium text-ink">
+                        {row.player.firstName} {row.player.lastName}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <CategoryBadge category={row.category} />
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-0.5 text-[0.66rem] font-bold",
+                            moved > 0 ? "text-positive" : moved < 0 ? "text-negative" : "text-ink-faint",
+                          )}
+                        >
+                          {moved > 0 ? <ArrowUp className="size-3" /> : moved < 0 ? <ArrowDown className="size-3" /> : <Minus className="size-3" />}
+                          {Math.abs(moved) || ""}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-[0.95rem] font-bold tabular-nums text-navy">{formatNumber(row.points)}</p>
+                      <p className="mt-1 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
+                        рейт. {row.rating}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         <section className="mt-12 grid gap-10 border-t border-line pt-10 lg:grid-cols-[1.2fr_0.8fr]">

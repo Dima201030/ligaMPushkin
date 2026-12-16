@@ -299,33 +299,61 @@ export function RatingHistoryTable({
   rows: { id: string; match: string; date: string; delta: number; after: number; reason: string }[];
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Матч</th>
-            <th>Дата</th>
-            <th className="text-right">Изменение</th>
-            <th className="text-right">Рейтинг</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <td>
-                <p className="font-semibold text-ink">{row.match}</p>
-                <p className="mt-0.5 text-[0.66rem] text-ink-muted">{row.reason}</p>
-              </td>
-              <td className="whitespace-nowrap text-ink-muted">{formatDateShort(row.date)}</td>
-              <td className={cn("whitespace-nowrap text-right font-bold tabular-nums", row.delta >= 0 ? "text-positive" : "text-negative")}>
+    <>
+      <div className="hidden overflow-x-auto md:block">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Матч</th>
+              <th>Дата</th>
+              <th className="text-right">Изменение</th>
+              <th className="text-right">Рейтинг</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td>
+                  <p className="font-semibold text-ink">{row.match}</p>
+                  <p className="mt-0.5 text-[0.66rem] text-ink-muted">{row.reason}</p>
+                </td>
+                <td className="whitespace-nowrap text-ink-muted">{formatDateShort(row.date)}</td>
+                <td className={cn("whitespace-nowrap text-right font-bold tabular-nums", row.delta >= 0 ? "text-positive" : "text-negative")}>
+                  {row.delta > 0 ? "+" : ""}
+                  {row.delta}
+                </td>
+                <td className="whitespace-nowrap text-right font-bold tabular-nums">{row.after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul className="divide-y divide-divider md:hidden">
+        {rows.map((row) => (
+          <li key={row.id} className="flex items-start justify-between gap-3 py-3.5">
+            <div className="min-w-0">
+              <p className="text-[0.9rem] font-medium text-ink">{row.match}</p>
+              <p className="mt-1 text-[0.66rem] text-ink-muted">{row.reason}</p>
+              <p className="mt-1.5 text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
+                {formatDateShort(row.date)}
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p
+                className={cn(
+                  "text-[0.95rem] font-bold tabular-nums",
+                  row.delta >= 0 ? "text-positive" : "text-negative",
+                )}
+              >
                 {row.delta > 0 ? "+" : ""}
                 {row.delta}
-              </td>
-              <td className="whitespace-nowrap text-right font-bold tabular-nums">{row.after}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              </p>
+              <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">{row.after}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

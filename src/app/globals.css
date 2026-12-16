@@ -1579,6 +1579,12 @@
     overscroll-behavior-x: contain;
   }
 
+  @media (max-width: 767px) {
+    .bracket-soft-scroll {
+      overscroll-behavior-y: contain;
+    }
+  }
+
   .bracket-line-draw {
     stroke-dasharray: 120;
     stroke-dashoffset: 120;

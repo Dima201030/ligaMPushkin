@@ -309,9 +309,15 @@ function BracketTree({
   onSwap?: (from: BracketSlotRef, to: BracketSlotRef) => void;
 }) {
   return (
-    <div className="bracket-soft-scroll flex gap-3 overflow-x-auto pb-2">
+    <div className="bracket-soft-scroll flex flex-col gap-5 md:flex-row md:gap-3 md:overflow-x-auto md:pb-2">
       {rounds.map((round) => (
-        <div key={round.index} className={cn("flex shrink-0 flex-col", compact ? "w-[190px]" : "w-[212px]")}>
+        <div
+          key={round.index}
+          className={cn(
+            "flex w-full flex-col md:shrink-0",
+            compact ? "md:w-[190px]" : "md:w-[212px]",
+          )}
+        >
           <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-line pb-1">
             <span className="text-[0.6rem] uppercase tracking-[0.12em] text-ink-soft">{round.label}</span>
             <span className="text-[0.55rem] tabular-nums text-ink-faint">{round.matches.length}</span>
