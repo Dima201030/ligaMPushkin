@@ -50,7 +50,8 @@ export interface NotificationPrefs {
 }
 
 export type ClubMemberRoleName = "owner" | "organizer" | "player";
-export type OrganizerAccess = "none" | "tournament" | "full";
+/** Cabinet scope from /auth/me. "full" kept as legacy alias of admin. */
+export type OrganizerAccess = "none" | "tournament" | "club" | "admin" | "super" | "full";
 
 export interface MeSession {
   user: LeagueUser;
@@ -470,8 +471,33 @@ type MePayload = {
 };
 
 function mapOrganizerAccess(raw: string | undefined): OrganizerAccess {
-  if (raw === "full" || raw === "tournament" || raw === "none") return raw;
+  if (
+    raw === "full" ||
+    raw === "tournament" ||
+    raw === "club" ||
+    raw === "admin" ||
+    raw === "super" ||
+    raw === "none"
+  ) {
+    return raw;
+  }
   return "none";
+}
+
+function accessRank(access: OrganizerAccess): number {
+  switch (access) {
+    case "super":
+      return 4;
+    case "admin":
+    case "full":
+      return 3;
+    case "club":
+      return 2;
+    case "tournament":
+      return 1;
+    default:
+      return 0;
+  }
 }
 
 function mapClubRole(raw: string | undefined): ClubMemberRoleName | null {
@@ -619,15 +645,33 @@ export function isOrganizerRole(role: string): boolean {
 /** Club-scoped or global access to the organizer cabinet. */
 export function canAccessOrganizer(session: MeSession): boolean {
   if (session.user.status !== "approved") return false;
-  if (session.organizerAccess === "tournament" || session.organizerAccess === "full") return true;
+  if (accessRank(session.organizerAccess) >= 1) return true;
   return isOrganizerRole(session.user.role);
 }
 
-/** Full club admin (members, settings, applications, content). */
+/** Club content/settings (and above). Legacy name kept for call sites. */
 export function hasFullOrganizerAccess(session: MeSession): boolean {
+  return hasClubOrganizerAccess(session);
+}
+
+/** Club organizer+: content/settings of own club (not people, not super). */
+export function hasClubOrganizerAccess(session: MeSession): boolean {
   if (session.user.status !== "approved") return false;
-  if (session.organizerAccess === "full") return true;
+  return accessRank(session.organizerAccess) >= 2;
+}
+
+/** People admin: users.role=owner / superadmin, or club membership owner. */
+export function hasPeopleAdminAccess(session: MeSession): boolean {
+  if (session.user.status !== "approved") return false;
+  if (accessRank(session.organizerAccess) >= 3) return true;
   return session.user.role === "owner" || session.user.role === "superadmin";
+}
+
+/** Superadmin-only: analytics, wipe, secrets. */
+export function hasSuperOrganizerAccess(session: MeSession): boolean {
+  if (session.user.status !== "approved") return false;
+  if (session.organizerAccess === "super") return true;
+  return session.user.role === "superadmin";
 }
 
 export async function listOrganizerApplications(): Promise<LeagueApplication[]> {

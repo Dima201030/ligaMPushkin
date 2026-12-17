@@ -28,12 +28,14 @@ import { Logo } from "@/components/layout/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import type { OrganizerAccess } from "@/lib/api/auth";
 
+type NavScope = "club" | "admin" | "super";
+
 type NavItem = {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
   exact?: boolean;
-  scope?: "full";
+  scope?: NavScope;
 };
 
 const GROUPS: { label: string; items: NavItem[] }[] = [
@@ -41,8 +43,8 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Управление",
     items: [
       { href: "/organizer", label: "Обзор", icon: LayoutDashboard, exact: true },
-      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, scope: "full" },
-      { href: "/organizer/identity", label: "Слияние аккаунтов", icon: GitMerge, scope: "full" },
+      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, scope: "admin" },
+      { href: "/organizer/identity", label: "Слияние аккаунтов", icon: GitMerge },
       { href: "/organizer/tournaments", label: "Турниры", icon: Trophy },
       { href: "/organizer/matches", label: "Матчи и счёт", icon: CalendarDays },
       { href: "/organizer/bracket", label: "Генератор сеток", icon: Network },
@@ -51,14 +53,14 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "База",
     items: [
-      { href: "/organizer/clubs", label: "Клубы", icon: Building2, scope: "full" },
-      { href: "/organizer/members", label: "Участники", icon: UserPlus, scope: "full" },
-      { href: "/organizer/settings", label: "Настройки", icon: Settings, scope: "full" },
+      { href: "/organizer/clubs", label: "Клубы", icon: Building2, scope: "admin" },
+      { href: "/organizer/members", label: "Участники", icon: UserPlus, scope: "admin" },
+      { href: "/organizer/settings", label: "Настройки", icon: Settings, scope: "club" },
       { href: "/organizer/players", label: "Игроки", icon: Users },
-      { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, scope: "full" },
-      { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, scope: "full" },
-      { href: "/organizer/audit", label: "Журнал", icon: ScrollText, scope: "full" },
-      { href: "/organizer/content", label: "Контент", icon: Newspaper, scope: "full" },
+      { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, scope: "club" },
+      { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, scope: "super" },
+      { href: "/organizer/audit", label: "Журнал", icon: ScrollText, scope: "club" },
+      { href: "/organizer/content", label: "Контент", icon: Newspaper, scope: "club" },
       { href: "/organizer/about", label: "О проекте", icon: Info },
     ],
   },
@@ -80,11 +82,20 @@ function isActive(pathname: string, href: string, exact?: boolean) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function scopeAllowed(access: OrganizerAccess, scope?: NavScope): boolean {
+  if (!scope) return true;
+  const rank =
+    access === "super" ? 4 : access === "admin" || access === "full" ? 3 : access === "club" ? 2 : access === "tournament" ? 1 : 0;
+  if (scope === "super") return rank >= 4;
+  if (scope === "admin") return rank >= 3;
+  if (scope === "club") return rank >= 2;
+  return true;
+}
+
 function filterGroups(access: OrganizerAccess) {
-  const full = access === "full";
   return GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => full || item.scope !== "full"),
+    items: group.items.filter((item) => scopeAllowed(access, item.scope)),
   })).filter((group) => group.items.length > 0);
 }
 
@@ -102,7 +113,14 @@ function SidebarContent({
   const pathname = usePathname();
   const [firstName = "Орг", lastName = ""] = organizerName.split(" ");
   const groups = filterGroups(access);
-  const roleLabel = access === "full" ? "Владелец клуба" : "Организатор турниров";
+  const roleLabel =
+    access === "super"
+      ? "Супер-админ"
+      : access === "admin" || access === "full"
+        ? "Администратор"
+        : access === "club"
+          ? "Организатор клуба"
+          : "Организатор турниров";
 
   return (
     <div className="flex h-full flex-col">

@@ -5,7 +5,7 @@ import { CreateClubForm } from "@/components/organizer/CreateClubForm";
 import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
 import { fetchMyClubs } from "@/lib/api/clubs";
 import { CLUB } from "@/lib/domain";
-import { requireFullOrganizerSession } from "@/lib/organizer-access";
+import { requirePeopleAdminSession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = {
   title: "Клубы",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function OrganizerClubsPage() {
-  await requireFullOrganizerSession();
+  await requirePeopleAdminSession();
   const memberships = await fetchMyClubs().catch(() => []);
   const owned = memberships.filter((item) => item.role === "owner");
 

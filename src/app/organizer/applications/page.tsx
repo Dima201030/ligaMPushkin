@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { AccountApprovals } from "@/components/organizer/AccountApprovals";
-import { requireFullOrganizerSession } from "@/lib/organizer-access";
+import { requirePeopleAdminSession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = { title: "Заявки игроков" };
 
 export default async function OrganizerApplicationsPage() {
-  await requireFullOrganizerSession();
+  await requirePeopleAdminSession();
   return (
     <>
       <OrganizerHeader

@@ -32,7 +32,13 @@ function isLastActiveOwner(member: ClubMember, members: ClubMember[]): boolean {
   return owners.length <= 1;
 }
 
-export function InviteMemberForm({ clubSlug }: { clubSlug?: string }) {
+export function InviteMemberForm({
+  clubSlug,
+  canAssignOwner = false,
+}: {
+  clubSlug?: string;
+  canAssignOwner?: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ClubMemberRole>("organizer");
@@ -81,7 +87,7 @@ export function InviteMemberForm({ clubSlug }: { clubSlug?: string }) {
   return (
     <Panel
       title="Добавить участника"
-      description="Добавляет членство в клубе (не создаёт аккаунт Pairly). Пользователь должен уже быть зарегистрирован. «Организатор турниров» — ограниченный кабинет; владелец — полный доступ."
+      description="Добавляет членство в клубе (не создаёт аккаунт Pairly). Организатор клуба — турниры и контент клуба; владелец клуба — управление людьми в клубе."
     >
       <form onSubmit={submit} className="max-w-xl space-y-5 py-2" noValidate>
         <label className="block">
@@ -109,8 +115,8 @@ export function InviteMemberForm({ clubSlug }: { clubSlug?: string }) {
             onChange={(event) => setRole(event.target.value as ClubMemberRole)}
             disabled={busy}
           >
-            <option value="organizer">Организатор турниров</option>
-            <option value="owner">Владелец клуба</option>
+            <option value="organizer">Организатор клуба</option>
+            {canAssignOwner ? <option value="owner">Владелец клуба</option> : null}
             <option value="player">Игрок</option>
           </select>
         </label>
@@ -149,9 +155,13 @@ export function InviteMemberForm({ clubSlug }: { clubSlug?: string }) {
 export function MembersTable({
   members,
   clubSlug,
+  canAssignOwner = false,
+  canEraseAccounts = false,
 }: {
   members: ClubMember[];
   clubSlug?: string;
+  canAssignOwner?: boolean;
+  canEraseAccounts?: boolean;
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(members);
@@ -190,6 +200,10 @@ export function MembersTable({
   }
 
   async function removeMember(member: ClubMember) {
+    if (!canEraseAccounts) {
+      setError("Удаление с обезличиванием доступно только супер-админу");
+      return;
+    }
     if (isLastActiveOwner(member, rows)) {
       setError("Нельзя удалить последнего владельца клуба");
       return;
@@ -224,7 +238,11 @@ export function MembersTable({
   return (
     <Panel
       title="Участники клуба"
-      description="Членство и роли. Удаление игрока обезличивает аккаунт («Удалённый аккаунт») во всех списках. Последнего владельца снять нельзя."
+      description={
+        canEraseAccounts
+          ? "Членство и роли. Удаление обезличивает аккаунт. Последнего владельца снять нельзя."
+          : "Членство и роли. Wipe аккаунта — только супер-админ."
+      }
     >
       {error ? (
         <p role="alert" className="mb-3 text-[0.78rem] text-negative">
@@ -264,28 +282,32 @@ export function MembersTable({
                     <select
                       className="field py-1.5 text-[0.78rem]"
                       value={member.role}
-                      disabled={busy || lastOwner}
+                      disabled={busy || lastOwner || (member.role === "owner" && !canAssignOwner)}
                       onChange={(event) => changeRole(member, event.target.value as ClubMemberRole)}
                     >
-                      <option value="owner">Владелец клуба</option>
-                      <option value="organizer">Организатор турниров</option>
+                      {canAssignOwner || member.role === "owner" ? (
+                        <option value="owner">Владелец клуба</option>
+                      ) : null}
+                      <option value="organizer">Организатор клуба</option>
                       <option value="player">Игрок</option>
                     </select>
                   </label>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    disabled={busy || lastOwner}
-                    title={lastOwner ? "Нельзя удалить последнего владельца" : "Удалить аккаунт из клуба и платформы"}
-                    onClick={() => removeMember(member)}
-                  >
-                    {busy ? (
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Trash2 className="size-3.5" aria-hidden="true" />
-                    )}
-                    Удалить
-                  </button>
+                  {canEraseAccounts ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={busy || lastOwner}
+                      title={lastOwner ? "Нельзя удалить последнего владельца" : "Удалить аккаунт из клуба и платформы"}
+                      onClick={() => removeMember(member)}
+                    >
+                      {busy ? (
+                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                      )}
+                      Удалить
+                    </button>
+                  ) : null}
                 </div>
               </li>
             );

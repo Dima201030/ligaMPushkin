@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { EmailConfirmBanner } from "@/components/layout/EmailConfirmBanner";
 import { OrganizerNav } from "@/components/organizer/OrganizerNav";
 import { CLUB } from "@/lib/domain";
-import { hasFullOrganizerAccess } from "@/lib/api/auth";
 import { requireOrganizerSession } from "@/lib/organizer-access";
 import { ToastProvider } from "@/components/motion/Toast";
 import { TipProvider } from "@/components/tips/TipKit";
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
 
 export default async function OrganizerLayout({ children }: { children: React.ReactNode }) {
   const session = await requireOrganizerSession();
-  const fullAccess = hasFullOrganizerAccess(session);
 
   return (
     <ToastProvider>
@@ -27,7 +25,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
           <OrganizerNav
             organizerName={`${session.user.firstName} ${session.user.lastName}`}
             organizerEmail={session.user.email}
-            access={fullAccess ? "full" : "tournament"}
+            access={session.organizerAccess}
           />
           <div className="min-w-0">
             <EmailConfirmBanner />

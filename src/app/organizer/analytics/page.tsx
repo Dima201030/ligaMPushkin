@@ -19,7 +19,7 @@ import {
   REGISTRATION_STATUS_LABEL,
   STATUS_BY_VALUE,
 } from "@/lib/domain";
-import { requireFullOrganizerSession } from "@/lib/organizer-access";
+import { requireSuperOrganizerSession } from "@/lib/organizer-access";
 import type { MatchStatus, RegistrationStatus, TournamentStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -139,7 +139,7 @@ function sortedStatusEntries(byStatus: Record<string, number>): [string, number]
 }
 
 export default async function OrganizerAnalyticsPage() {
-  await requireFullOrganizerSession();
+  await requireSuperOrganizerSession();
 
   let summary: OrganizerAnalyticsSummary | null = null;
   let loadError: string | null = null;

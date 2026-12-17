@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { InviteMemberForm, MembersTable } from "@/components/organizer/ClubMembersPanel";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { fetchClubMembers } from "@/lib/api/club-members";
-import { fetchMyClubs } from "@/lib/api/clubs";
-import { normalizeClubSlug } from "@/lib/club/tenant";
 import { CLUB } from "@/lib/domain";
-import { requireFullOrganizerSession } from "@/lib/organizer-access";
+import { requirePeopleAdminSession, resolveOrganizerAdminClubs } from "@/lib/organizer-access";
 
 export const dynamic = "force-dynamic";
 
@@ -19,16 +17,10 @@ export default async function OrganizerMembersPage({
 }: {
   searchParams: Promise<{ club?: string }>;
 }) {
-  await requireFullOrganizerSession();
+  const session = await requirePeopleAdminSession();
   const params = await searchParams;
-  const memberships = await fetchMyClubs().catch(() => []);
-  const owned = memberships.filter((item) => item.role === "owner");
-  const requested = normalizeClubSlug(params.club ?? "");
-  const clubSlug =
-    (requested && owned.some((item) => item.slug === requested) ? requested : null) ||
-    owned[0]?.slug ||
-    undefined;
-  const clubName = owned.find((item) => item.slug === clubSlug)?.name;
+  const { clubSlug, clubs, isClubOwner } = await resolveOrganizerAdminClubs(session, params.club);
+  const clubName = clubs.find((item) => item.slug === clubSlug)?.name;
   const members = clubSlug
     ? await fetchClubMembers({ clubSlug }).catch(() => [])
     : [];
@@ -40,14 +32,14 @@ export default async function OrganizerMembersPage({
         title="Участники клуба"
         description={
           clubName
-            ? `Клуб «${clubName}». Удаление игрока обезличивает аккаунт («Удалённый аккаунт») во всех списках.`
-            : "Управление членством и ролями. Удаление игрока обезличивает аккаунт во всех списках."
+            ? `Клуб «${clubName}». Удаление с обезличиванием — только супер-админ.`
+            : "Управление членством и ролями. Wipe аккаунта — только супер-админ."
         }
       />
 
       <div className="space-y-10 px-4 py-7 md:px-8 lg:px-10">
-        <InviteMemberForm clubSlug={clubSlug} />
-        <MembersTable members={members} clubSlug={clubSlug} />
+        <InviteMemberForm clubSlug={clubSlug} canAssignOwner={isClubOwner} />
+        <MembersTable members={members} clubSlug={clubSlug} canEraseAccounts={session.user.role === "superadmin"} canAssignOwner={isClubOwner} />
       </div>
     </>
   );

@@ -21,12 +21,12 @@ import { MatchRow } from "@/components/domain/MatchRow";
 import { OrganizerHeader, Panel, MiniLabel } from "@/components/organizer/OrganizerUI";
 import { OrgStatCount } from "@/components/organizer/OrgStatCount";
 import { RegistrationsInbox } from "@/components/organizer/RegistrationsInbox";
-import { hasFullOrganizerAccess } from "@/lib/api/auth";
+import { hasPeopleAdminAccess } from "@/lib/api/auth";
 import { requireOrganizerSession } from "@/lib/organizer-access";
 
 export default async function OrganizerDashboardPage() {
   const session = await requireOrganizerSession();
-  const fullAccess = hasFullOrganizerAccess(session);
+  const fullAccess = hasPeopleAdminAccess(session);
   const data = await getOrganizerDashboard();
   const live = data.matches.filter((match) => match.status === "live");
   const nextTournament = data.tournaments
