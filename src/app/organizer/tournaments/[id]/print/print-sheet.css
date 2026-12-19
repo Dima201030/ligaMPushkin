@@ -80,7 +80,7 @@
 }
 
 .print-groups-many {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128mm), 1fr));
 }
 
 .print-group {
@@ -90,9 +90,19 @@
 
 .print-cross {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: 12px;
+}
+
+.print-cross thead {
+  display: table-header-group;
+}
+
+.print-cross tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .print-cross th,
@@ -100,6 +110,9 @@
   border: 1px solid #23250f;
   padding: 4px 5px;
   vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
 .print-cross thead th {
@@ -182,7 +195,7 @@
 }
 
 .print-round-matches-many {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112mm), 1fr));
 }
 
 .print-match {
@@ -208,6 +221,9 @@
   font-size: 13px;
   line-height: 1.25;
   border-top: 1px solid rgba(35, 37, 15, 0.2);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
 .print-slot-win {
@@ -224,7 +240,9 @@
 
 .print-games table {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
   font-size: 12px;
 }
 
@@ -234,6 +252,26 @@
   padding: 5px 6px;
   text-align: left;
   vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.print-games th:nth-child(1),
+.print-games td:nth-child(1) {
+  width: 8%;
+}
+
+.print-games th:nth-child(2),
+.print-games td:nth-child(2) {
+  width: 18%;
+}
+
+.print-games th:nth-child(5),
+.print-games td:nth-child(5),
+.print-games th:nth-child(6),
+.print-games td:nth-child(6) {
+  width: 10%;
 }
 
 .print-games th {
@@ -259,24 +297,43 @@
 @media print {
   @page {
     size: A4 landscape;
-    margin: 8mm;
+    margin: 12mm;
   }
 
   html,
   body {
     background: #fff !important;
+    width: auto !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .page-shell-transition,
+  .print-sheet-page,
+  .print-sheet,
+  .print-block,
+  .print-groups,
+  .print-group,
+  .print-round,
+  .print-round-matches,
+  .print-match {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .print-sheet-page {
     background: #fff;
     padding: 0;
     min-height: 0;
+    overflow: visible;
   }
 
   .print-sheet {
     border: 0;
-    max-width: none;
+    max-width: 100%;
     padding: 0;
+    overflow: visible;
   }
 
   .print-playoff-page,
@@ -286,7 +343,11 @@
   }
 
   .print-groups-many {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 128mm), 1fr));
+  }
+
+  .print-round-matches-many {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 112mm), 1fr));
   }
 
   .print-cross-win,
