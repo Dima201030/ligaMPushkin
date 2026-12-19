@@ -371,7 +371,7 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
       if (pos !== 0) return pos;
       return (a.bracketKey || a.id).localeCompare(b.bracketKey || b.id, "en");
     })
-    .map(toPrintMatch);
+    .map((match) => toResolvedMatch(match, fillers));
 
   return {
     format,

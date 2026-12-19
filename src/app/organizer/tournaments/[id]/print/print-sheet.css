@@ -161,6 +161,20 @@
   min-height: 100%;
 }
 
+.print-bracket-dense .print-bracket-matches {
+  gap: 3px;
+}
+
+.print-bracket-dense .print-slot {
+  padding: 1px 4px;
+  font-size: 9px;
+  line-height: 1.15;
+}
+
+.print-bracket-dense .print-match-meta {
+  display: none;
+}
+
 .print-match {
   border: 1px solid #23250f;
   break-inside: avoid;
@@ -241,6 +255,11 @@
   .print-playoff-page,
   .print-games {
     break-before: page;
+  }
+
+  .print-playoff-page,
+  .print-bracket {
+    break-inside: avoid;
   }
 
   .print-groups-many {

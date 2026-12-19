@@ -22,10 +22,14 @@ function MatchBox({ match, compact = false }: { match: PrintSheetMatch; compact?
 
 function BracketColumns({ rounds, title }: { rounds: PrintSheetRound[]; title: string }) {
   if (rounds.length === 0) return null;
+  const dense = (rounds[0]?.matches.length ?? 0) > 8;
   return (
     <section className="print-block">
       <h2>{title}</h2>
-      <div className="print-bracket" style={{ ["--print-rounds" as string]: String(rounds.length) }}>
+      <div
+        className={dense ? "print-bracket print-bracket-dense" : "print-bracket"}
+        style={{ ["--print-rounds" as string]: String(rounds.length) }}
+      >
         {rounds.map((round) => (
           <div key={`${title}-${round.index}`} className="print-bracket-round">
             <p className="print-round-label">{round.label}</p>
