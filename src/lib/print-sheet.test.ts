@@ -109,6 +109,7 @@ describe("print-sheet", () => {
     ]);
     expect(sheet.playoffRounds[0]?.matches[0]?.side1).toBe("A1 · Иванов Иван");
     expect(sheet.playoffRounds[0]?.matches[0]?.side2).toBe("B1 · Сидоров Сидор");
+    expect(sheet.games.find((game) => game.id === "sf")?.side1).toBe("A1 · Иванов Иван");
     expect(sheet.games).toHaveLength(3);
   });
 
