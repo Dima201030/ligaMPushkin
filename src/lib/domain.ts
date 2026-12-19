@@ -10,12 +10,12 @@ import type {
 } from "@/lib/types";
 
 /** Product brand. The platform is not tied to a single club. */
-const productName = process.env.NEXT_PUBLIC_PRODUCT_NAME?.trim() || "Pairly";
+const productName = process.env.NEXT_PUBLIC_PRODUCT_NAME?.trim() || "OTLA";
 
 export const CLUB = {
   productName,
   name: productName,
-  fullName: productName,
+  fullName: "Open Tennis League Association",
   leagueName: productName,
   tagline: "Платформа для организации турниров",
   description:

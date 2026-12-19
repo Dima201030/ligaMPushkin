@@ -8,6 +8,7 @@ import {
   logoutAccount,
   type MeSession,
 } from "@/lib/api/auth";
+import { organizerCabinetHref } from "@/lib/hosts";
 
 export function SessionLinks({ compact = false }: { compact?: boolean }) {
   const [session, setSession] = useState<MeSession | null | undefined>(undefined);
@@ -46,23 +47,19 @@ export function SessionLinks({ compact = false }: { compact?: boolean }) {
   }
 
   const organizer = canAccessOrganizer(session);
-  const cabinetHref = organizer ? "/organizer" : "/cabinet";
+  const host = typeof window !== "undefined" ? window.location.host : "";
+  const cabinetHref = organizer ? organizerCabinetHref(host) : "/cabinet";
   const label = organizer ? "Организатор" : "Кабинет";
+  const CabinetLink = cabinetHref.startsWith("http") ? "a" : Link;
 
   return (
     <div className={compact ? "flex items-center gap-3" : "flex flex-col items-end gap-1.5"}>
-      <Link
+      <CabinetLink
         href={cabinetHref}
         className="text-[0.66rem] font-medium uppercase tracking-[0.16em] text-ink transition-opacity hover:opacity-60"
       >
         {label}
-      </Link>
-      <Link
-        href="/sso/to-pairly?next=/"
-        className="text-[0.58rem] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-ink"
-      >
-        Pairly матчи
-      </Link>
+      </CabinetLink>
       <button
         type="button"
         className="text-[0.58rem] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-ink"

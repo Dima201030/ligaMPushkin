@@ -36,7 +36,7 @@ export const PROJECT_STAT_ROWS: ProjectStatRow[] = [
   },
   {
     id: "pairly-web",
-    label: "Сайт Pairly",
+    label: "Сайт матчей",
     repo: "pairly-web",
     languages: "TypeScript",
     trackedLines: 35_000,

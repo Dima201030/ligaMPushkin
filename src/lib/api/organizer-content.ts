@@ -50,7 +50,7 @@ function mapNews(raw: ApiNews): NewsPost & { status: string } {
     coverUrl: resolveCoverUrl(raw.cover_url || "/images/hero.jpg"),
     images: (raw.images ?? []).map(mapNewsImage),
     publishedAt: raw.published_at || "",
-    tag: raw.tag || "Pairly",
+    tag: raw.tag || "OTLA",
     author: raw.author || "",
     readingTime: raw.reading_time || 1,
     status: raw.status,
@@ -107,7 +107,7 @@ export async function createNews(input: {
       title: input.title,
       excerpt: input.excerpt,
       body: input.body,
-      tag: input.tag ?? "Pairly",
+      tag: input.tag ?? "OTLA",
       status: input.status ?? "published",
     }),
   });

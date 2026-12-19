@@ -18,7 +18,7 @@ function apiNews(overrides: Record<string, unknown> = {}) {
     images: [
       { id: "img-1", url: "/api/files/photo-1", created_at: "2026-12-01T10:00:00Z" },
     ],
-    tag: "Pairly",
+    tag: "OTLA",
     author: "Иван Петров",
     status: "published",
     published_at: "2026-12-01T10:00:00Z",
@@ -74,7 +74,7 @@ describe("updateNews", () => {
       title: "Зимний кубок",
       excerpt: "Итоги турнира",
       body: ["Первый абзац"],
-      tag: "Pairly",
+      tag: "OTLA",
       authorName: "Иван Петров",
       status: "published",
     });

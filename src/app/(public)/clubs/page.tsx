@@ -61,7 +61,7 @@ export default async function ClubsPage() {
           </ul>
         )}
         <p className="mt-6 text-xs leading-relaxed text-ink-muted">
-          Хотите проводить турниры на Pairly?{" "}
+          Хотите проводить турниры на OTLA?{" "}
           <Link href="/about" className="font-semibold text-accent hover:underline">
             Организаторам
           </Link>

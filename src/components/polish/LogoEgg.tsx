@@ -49,7 +49,7 @@ export function LogoEgg({
           variant === "light" ? "text-white" : "text-ink",
         )}
       >
-        {egg ? "Game · Set · Pairly" : CLUB.productName}
+        {egg ? "Game · Set · OTLA" : CLUB.productName}
       </span>
       {!compact && (
         <span
