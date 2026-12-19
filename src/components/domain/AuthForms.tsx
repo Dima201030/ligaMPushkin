@@ -58,13 +58,6 @@ export function LoginForm() {
       if (result.ok) {
         const session = await fetchSession();
         const toOrganizer = session ? canAccessOrganizer(session) : false;
-        if (toOrganizer && typeof window !== "undefined" && window.location.host.replace(/:\d+$/, "") !== "admin.otla.space") {
-          const host = window.location.host.replace(/:\d+$/, "").toLowerCase();
-          if (host === "otla.space" || host === "www.otla.space") {
-            window.location.href = "https://admin.otla.space/organizer";
-            return;
-          }
-        }
         router.push(toOrganizer ? "/organizer" : "/cabinet");
         router.refresh();
         return;
