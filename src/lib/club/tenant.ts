@@ -1,4 +1,4 @@
-/** Tenant club slug helpers. Product brand is Pairly; club slug is separate. */
+/** Tenant club slug helpers. Product brand is OTLA; club slug is separate. */
 
 export const CLUB_COOKIE = "pairly_club";
 export const CLUB_HEADER = "X-Club-Slug";
@@ -8,8 +8,8 @@ export const CLUB_PATH_PREFIX = "/c";
 export const DEFAULT_CLUB_SLUG =
   process.env.NEXT_PUBLIC_DEFAULT_CLUB_SLUG?.trim().toLowerCase() || "mr-pushkin";
 
-/** Reserved: Pairly is the platform brand, never a tenant club. */
-export const PLATFORM_CLUB_SLUGS = new Set(["pairly"]);
+/** Reserved: OTLA is the platform brand, never a tenant club. Pairly stays reserved as the previous brand. */
+export const PLATFORM_CLUB_SLUGS = new Set(["pairly", "otla"]);
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -29,7 +29,8 @@ export function isPlatformClubSlug(slug: string | null | undefined): boolean {
 }
 
 export function isPlatformClubName(name: string | null | undefined): boolean {
-  return (name ?? "").trim().toLowerCase() === "pairly";
+  const normalized = (name ?? "").trim().toLowerCase();
+  return normalized === "pairly" || normalized === "otla";
 }
 
 export function resolveClubSlug(

@@ -5,7 +5,7 @@ import { EventCard } from "@/components/domain/EventRow";
 
 export const metadata: Metadata = {
   title: "Мероприятия",
-  description: "Календарь Pairly: турниры, матчевые встречи и события организаторов платформы.",
+  description: "Календарь OTLA: турниры, матчевые встречи и события организаторов платформы.",
 };
 
 export default async function EventsPage() {

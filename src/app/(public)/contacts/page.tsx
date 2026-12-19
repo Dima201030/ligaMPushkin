@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/Section";
 export const metadata: Metadata = {
   title: "Контакты",
   description:
-    "Связаться с Pairly: вопросы по платформе, турнирам, доступам и запуску организатора. Telegram @lliwago.",
+    "Связаться с OTLA: вопросы по платформе, турнирам, доступам и запуску организатора. Telegram @lliwago.",
 };
 
 const TOPICS = [

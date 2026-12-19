@@ -61,7 +61,7 @@ export function SessionLinks({ compact = false }: { compact?: boolean }) {
         href="/sso/to-pairly?next=/"
         className="text-[0.58rem] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-ink"
       >
-        Pairly матчи
+        Матчи
       </Link>
       <button
         type="button"

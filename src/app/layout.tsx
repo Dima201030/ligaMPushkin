@@ -27,11 +27,11 @@ const iconBase = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: {
-    default: `${CLUB.leagueName} — платформа для организации турниров`,
+    default: `${CLUB.leagueName} — ${CLUB.fullName}`,
     template: `%s · ${CLUB.leagueName}`,
   },
   description:
-    "Pairly — платформа для создания и проведения турниров: заявки, сетки, расписание, счёт, рейтинг и кабинет организатора.",
+    `${CLUB.leagueName} (${CLUB.fullName}) — платформа для создания и проведения турниров: заявки, сетки, расписание, счёт, рейтинг и кабинет организатора.`,
   metadataBase: new URL(siteUrl),
   icons: {
     icon: [

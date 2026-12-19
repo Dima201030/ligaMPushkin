@@ -226,7 +226,7 @@ export function PublicationEditor({
             className="field"
             value={tag}
             maxLength={40}
-            placeholder="Pairly"
+            placeholder="OTLA"
             onChange={(event) => setTag(event.target.value)}
           />
         </label>

@@ -87,8 +87,11 @@ describe("isPlatformClubSlug / isPlatformClubName", () => {
   it("treats pairly as a reserved platform brand, not a club", () => {
     expect(isPlatformClubSlug("pairly")).toBe(true);
     expect(isPlatformClubSlug("Pairly")).toBe(true);
+    expect(isPlatformClubSlug("otla")).toBe(true);
+    expect(isPlatformClubSlug("OTLA")).toBe(true);
     expect(isPlatformClubSlug("mr-pushkin")).toBe(false);
     expect(isPlatformClubName("Pairly")).toBe(true);
+    expect(isPlatformClubName("OTLA")).toBe(true);
     expect(isPlatformClubName("Mr. Pushkin")).toBe(false);
   });
 });

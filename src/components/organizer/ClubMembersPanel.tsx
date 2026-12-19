@@ -87,7 +87,7 @@ export function InviteMemberForm({
   return (
     <Panel
       title="Добавить участника"
-      description="Добавляет членство в клубе (не создаёт аккаунт Pairly). Организатор клуба — турниры и контент клуба; владелец клуба — управление людьми в клубе."
+      description="Добавляет членство в клубе (не создаёт аккаунт OTLA). Организатор клуба — турниры и контент клуба; владелец клуба — управление людьми в клубе."
     >
       <form onSubmit={submit} className="max-w-xl space-y-5 py-2" noValidate>
         <label className="block">

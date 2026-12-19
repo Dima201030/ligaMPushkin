@@ -32,7 +32,7 @@ export function ProjectAboutStats() {
   return (
     <Panel
       title="О проекте"
-      description="Оценка объёма исходников Pairly. Без node_modules, vendor, .next и dist."
+      description="Оценка объёма исходников OTLA. Без node_modules, vendor, .next и dist."
     >
       <div className="space-y-6">
         <div className="grid gap-6 sm:grid-cols-2">

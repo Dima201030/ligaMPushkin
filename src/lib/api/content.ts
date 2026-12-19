@@ -62,7 +62,7 @@ function mapNews(raw: ApiNews): NewsPost {
       createdAt: image.created_at,
     })),
     publishedAt: raw.published_at || "",
-    tag: raw.tag || "Pairly",
+    tag: raw.tag || "OTLA",
     author: raw.author || "",
     readingTime: raw.reading_time || 1,
   };

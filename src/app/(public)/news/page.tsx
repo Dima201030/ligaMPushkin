@@ -5,7 +5,7 @@ import { NewsCard } from "@/components/domain/NewsCard";
 
 export const metadata: Metadata = {
   title: "Журнал",
-  description: "Журнал Pairly: турниры, результаты, обновления платформы и заметки организаторов.",
+  description: "Журнал OTLA: турниры, результаты, обновления платформы и заметки организаторов.",
 };
 
 export default async function NewsPage() {

@@ -10,7 +10,7 @@ export default async function OrganizerIdentityPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow="Унификация Pairly"
+        eyebrow="Унификация OTLA"
         title="Слияние аккаунтов"
         description="Связь legacy Firebase UID с аккаунтом Postgres только по email. Конфликты ФИО разбираются вручную; телефон — подсказка без автосвязи."
       />
