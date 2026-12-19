@@ -5,11 +5,13 @@ import { TennisBall } from "@/components/ui/TennisBall";
 import { CLUB } from "@/lib/domain";
 
 /**
- * boot  — OTLA set, ball not yet seated
- * burst — ball settles into the letter O
- * idle  — O outline stays visible around the ball; full name is shown
+ * boot   — OTLA set, ball waiting inside O
+ * escape — ball tries to leave the letter O and fails
+ * idle   — ball stays trapped; O still reads as O; full name is shown
  */
-type Phase = "boot" | "burst" | "idle";
+type Phase = "boot" | "escape" | "idle";
+
+const ESCAPE_MS = 2800;
 
 export function HeroWordmark() {
   const [phase, setPhase] = useState<Phase>("boot");
@@ -22,8 +24,8 @@ export function HeroWordmark() {
     }
 
     const timers = [
-      window.setTimeout(() => setPhase("burst"), 480),
-      window.setTimeout(() => setPhase("idle"), 480 + 1750),
+      window.setTimeout(() => setPhase("escape"), 420),
+      window.setTimeout(() => setPhase("idle"), 420 + ESCAPE_MS),
     ];
 
     return () => timers.forEach((id) => window.clearTimeout(id));
@@ -38,9 +40,11 @@ export function HeroWordmark() {
       >
         <span className="hero-brand" aria-hidden="true">
           <span className="hero-letter hero-letter--o">
-            O
-            <span className="hero-ball-slot">
-              <TennisBall />
+            <span className="hero-o-glyph">O</span>
+            <span className="hero-o-counter">
+              <span className="hero-ball-slot">
+                <TennisBall />
+              </span>
             </span>
           </span>
           <span className="hero-word hero-word--rest">TLA</span>
