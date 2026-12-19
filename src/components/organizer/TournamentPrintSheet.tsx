@@ -1,4 +1,4 @@
-import type { PrintSheet, PrintSheetMatch, PrintSheetRound } from "@/lib/print-sheet";
+import type { PrintSheet, PrintSheetMatch, PrintSheetRound, PrintSheetSlot } from "@/lib/print-sheet";
 import { FORMAT_LABEL } from "@/lib/domain";
 import type { TournamentFormat } from "@/lib/types";
 import { PrintSheetActions } from "./PrintSheetActions";
@@ -7,40 +7,78 @@ function formatLabel(format: string): string {
   return FORMAT_LABEL[format as TournamentFormat] ?? format;
 }
 
-function MatchBox({ match, compact = false }: { match: PrintSheetMatch; compact?: boolean }) {
+function cellClass(result: PrintSheetSlot["cells"][number]["result"]): string {
+  if (result === "self") return "print-cross-self";
+  if (result === "win") return "print-cross-win";
+  if (result === "loss") return "print-cross-loss";
+  return "print-cross-empty";
+}
+
+function GroupCrossTable({ title, slots }: { title: string; slots: PrintSheetSlot[] }) {
   return (
-    <div className={compact ? "print-match print-match-compact" : "print-match"}>
-      <div className={match.winner === 1 ? "print-slot print-slot-win" : "print-slot"}>{match.side1}</div>
-      <div className={match.winner === 2 ? "print-slot print-slot-win" : "print-slot"}>{match.side2}</div>
-      <div className="print-match-meta">
-        <span>{match.score || "счёт"}</span>
-        {match.court ? <span>{match.court}</span> : null}
-      </div>
+    <div className="print-group">
+      <h3>{title}</h3>
+      <table className="print-cross">
+        <thead>
+          <tr>
+            <th className="print-cross-num">№</th>
+            <th className="print-cross-name">Участник</th>
+            {slots.map((slot, index) => (
+              <th key={`${slot.code}-h`}>{index + 1}</th>
+            ))}
+            <th>О</th>
+            <th>М</th>
+          </tr>
+        </thead>
+        <tbody>
+          {slots.map((slot, index) => (
+            <tr key={slot.code} className={slot.qualifies ? "print-qualify" : undefined}>
+              <td className="print-cross-num">{index + 1}</td>
+              <td className="print-cross-name">{slot.name}</td>
+              {slot.cells.map((cell, cellIndex) => (
+                <td key={`${slot.code}-${cellIndex}`} className={cellClass(cell.result)}>
+                  {cell.text}
+                </td>
+              ))}
+              <td className="print-cross-stat">{slot.points}</td>
+              <td className="print-cross-stat">{slot.place ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-function BracketColumns({ rounds, title }: { rounds: PrintSheetRound[]; title: string }) {
-  if (rounds.length === 0) return null;
-  const dense = (rounds[0]?.matches.length ?? 0) > 8;
+function MatchBox({ match }: { match: PrintSheetMatch }) {
   return (
-    <section className="print-block">
-      <h2>{title}</h2>
-      <div
-        className={dense ? "print-bracket print-bracket-dense" : "print-bracket"}
-        style={{ ["--print-rounds" as string]: String(rounds.length) }}
-      >
-        {rounds.map((round) => (
-          <div key={`${title}-${round.index}`} className="print-bracket-round">
-            <p className="print-round-label">{round.label}</p>
-            <div className="print-bracket-matches">
-              {round.matches.map((match) => (
-                <MatchBox key={match.id} match={match} compact />
-              ))}
-            </div>
-          </div>
-        ))}
+    <div className="print-match">
+      <div className="print-match-head">
+        <span>{match.number ? `Матч ${match.number}` : match.title}</span>
+        <span>{match.score || "счёт"}</span>
       </div>
+      <div className={match.winner === 1 ? "print-slot print-slot-win" : "print-slot"}>{match.side1}</div>
+      <div className={match.winner === 2 ? "print-slot print-slot-win" : "print-slot"}>{match.side2}</div>
+      {match.court ? <div className="print-match-meta">{match.court}</div> : null}
+    </div>
+  );
+}
+
+function PlayoffRounds({ rounds, title }: { rounds: PrintSheetRound[]; title: string }) {
+  if (rounds.length === 0) return null;
+  return (
+    <section className="print-block print-playoff-page">
+      <h2>{title}</h2>
+      {rounds.map((round) => (
+        <div key={`${title}-${round.index}`} className="print-round">
+          <h3>{round.label}</h3>
+          <div className={round.matches.length > 2 ? "print-round-matches print-round-matches-many" : "print-round-matches"}>
+            {round.matches.map((match) => (
+              <MatchBox key={match.id} match={match} />
+            ))}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }
@@ -99,7 +137,6 @@ export function TournamentPrintSheet({
     Boolean(sheet.roundRobin) ||
     Boolean(sheet.thirdPlace) ||
     Boolean(sheet.grandFinal);
-  const sideBySide = sheet.groups.length > 0 && sheet.groups.length <= 2 && sheet.playoffRounds.length > 0;
 
   return (
     <div className="print-sheet-page">
@@ -119,83 +156,38 @@ export function TournamentPrintSheet({
         ) : (
           <>
             {sheet.groups.length > 0 ? (
-              <div className={sideBySide ? "print-groups-playoff" : "print-stack"}>
-                <section className="print-block">
-                  <h2>Группы</h2>
-                  <div className={sheet.groups.length > 2 ? "print-groups print-groups-many" : "print-groups"}>
-                    {sheet.groups.map((group) => (
-                      <div key={group.letter} className="print-group">
-                        <h3>{group.name}</h3>
-                        <ol>
-                          {group.slots.map((slot) => (
-                            <li key={slot.code} className={slot.qualifies ? "print-qualify" : undefined}>
-                              <span className="print-code">{slot.code}</span>
-                              <span className="print-name">{slot.name}</span>
-                              <span className="print-record">
-                                {slot.wins}:{slot.losses}
-                              </span>
-                            </li>
-                          ))}
-                        </ol>
-                        <ul className="print-group-matches">
-                          {group.matches.map((match) => (
-                            <li key={match.id}>
-                              <span>
-                                {match.side1} — {match.side2}
-                              </span>
-                              <span>{match.score || "—"}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-                {sideBySide ? (
-                  <div className="print-playoff-col">
-                    <BracketColumns rounds={sheet.playoffRounds} title="Плей-офф" />
-                    {sheet.thirdPlace ? (
-                      <section className="print-block">
-                        <h2>Матч за 3-е место</h2>
-                        <MatchBox match={sheet.thirdPlace} />
-                      </section>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {!sideBySide && sheet.playoffRounds.length > 0 ? (
-              <div className="print-playoff-page">
-                <BracketColumns rounds={sheet.playoffRounds} title="Плей-офф" />
-              </div>
-            ) : null}
-            {!sideBySide && sheet.thirdPlace ? (
               <section className="print-block">
-                <h2>Матч за 3-е место</h2>
-                <MatchBox match={sheet.thirdPlace} />
+                <h2>Группы</h2>
+                <p className="print-legend">
+                  Каждый играет с каждым. В клетке счёт этого участника. О — очки: 2 за победу, 1 за поражение. М — место.
+                  Жирным отмечены места выхода в плей-офф.
+                </p>
+                <div className={sheet.groups.length > 1 ? "print-groups print-groups-many" : "print-groups"}>
+                  {sheet.groups.map((group) => (
+                    <GroupCrossTable key={group.letter} title={group.name} slots={group.slots} />
+                  ))}
+                </div>
               </section>
             ) : null}
 
             {sheet.roundRobin ? (
               <section className="print-block">
                 <h2>Круговая таблица</h2>
-                <ol className="print-rr">
-                  {sheet.roundRobin.slots.map((slot) => (
-                    <li key={slot.code}>
-                      <span className="print-code">{slot.code}</span>
-                      <span className="print-name">{slot.name}</span>
-                      <span className="print-record">
-                        {slot.wins}:{slot.losses}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                <p className="print-legend">Каждый играет с каждым. О — очки: 2 за победу, 1 за поражение. М — место.</p>
+                <GroupCrossTable title="Круговая" slots={sheet.roundRobin.slots} />
               </section>
             ) : null}
 
-            <BracketColumns rounds={sheet.mainRounds} title="Сетка" />
-            <BracketColumns rounds={sheet.lowerRounds} title="Нижняя сетка" />
+            <PlayoffRounds rounds={sheet.playoffRounds} title="Плей-офф" />
+            {sheet.thirdPlace ? (
+              <section className="print-block">
+                <h2>Матч за 3-е место</h2>
+                <MatchBox match={sheet.thirdPlace} />
+              </section>
+            ) : null}
+
+            <PlayoffRounds rounds={sheet.mainRounds} title="Сетка" />
+            <PlayoffRounds rounds={sheet.lowerRounds} title="Нижняя сетка" />
             {sheet.grandFinal ? (
               <section className="print-block">
                 <h2>Гранд-финал</h2>

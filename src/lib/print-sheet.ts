@@ -6,9 +6,18 @@ const FINISHED = new Set(["completed", "walkover", "bye", "cancelled"]);
 export type PrintSheetSlot = {
   code: string;
   name: string;
+  tableName: string;
   qualifies: boolean;
   wins: number;
   losses: number;
+  points: number;
+  place: number | null;
+  cells: PrintSheetCell[];
+};
+
+export type PrintSheetCell = {
+  text: string;
+  result: "win" | "loss" | "self" | "empty";
 };
 
 export type PrintSheetMatch = {
@@ -19,6 +28,7 @@ export type PrintSheetMatch = {
   score: string;
   court: string;
   winner: 1 | 2 | null;
+  number?: number;
 };
 
 export type PrintSheetGroup = {
@@ -67,6 +77,20 @@ export function printSideName(side: MatchSide, bye?: boolean): string {
   return "—";
 }
 
+export function printTableName(side: MatchSide, bye?: boolean): string {
+  if (bye) return "Пропуск";
+  const names = (side.players ?? [])
+    .map((player) => {
+      const last = (player.lastName ?? "").trim();
+      const initial = (player.firstName ?? "").trim().slice(0, 1);
+      if (!last && !initial) return "";
+      return initial ? `${last} ${initial}.` : last;
+    })
+    .filter(Boolean);
+  if (names.length > 0) return names.join(" / ");
+  return printSideName(side, bye);
+}
+
 function sideKey(side: MatchSide): string {
   const ids = side.playerIds.filter(Boolean);
   if (ids.length === 0) return "";
@@ -100,6 +124,7 @@ function appearanceRows(matches: Match[]): StandingRow[] {
       rows.push({
         key,
         name: printSideName(side),
+        tableName: printTableName(side),
         wins: 0,
         losses: 0,
         setsFor: 0,
@@ -157,6 +182,7 @@ function roundsFrom(matches: Match[], fallback: string): PrintSheetRound[] {
 type StandingRow = {
   key: string;
   name: string;
+  tableName: string;
   wins: number;
   losses: number;
   setsFor: number;
@@ -192,6 +218,7 @@ export function rankPrintStandings(matches: Match[]): StandingRow[] {
     const row: StandingRow = {
       key,
       name: printSideName(side),
+      tableName: printTableName(side),
       wins: 0,
       losses: 0,
       setsFor: 0,
@@ -274,13 +301,122 @@ function resolvePlayoffName(
   return named;
 }
 
-function toResolvedMatch(match: Match, fillers: Map<string, string>): PrintSheetMatch {
+const FEEDER_RE = /^Победитель\s+(.+)$/i;
+const BRACKET_CODE_RE = /(?:^|[\s-])R\d+\s*M\d+$/i;
+
+function compactBracketKey(key: string): string {
+  return key.replace(/\s+/g, "").toUpperCase();
+}
+
+function flipScore(score: string): string {
+  return score.replace(/(\d+)\s*:\s*(\d+)/g, "$2:$1");
+}
+
+function scoreFromSide(match: Match, side: 1 | 2): string {
+  if (match.scoreSets && match.scoreSets.length > 0) {
+    return match.scoreSets
+      .map((set) => (side === 1 ? `${set.side1}:${set.side2}` : `${set.side2}:${set.side1}`))
+      .join(" ");
+  }
+  const raw = match.score?.trim() || "";
+  if (!raw) {
+    if (match.status === "walkover" && match.winner) return match.winner === side ? "W" : "L";
+    return "";
+  }
+  return side === 1 ? raw : flipScore(raw);
+}
+
+function meetingBetween(matches: Match[], keyA: string, keyB: string): Match | undefined {
+  return matches.find((match) => {
+    if (!isPlayable(match)) return false;
+    const a = sideKey(match.side1);
+    const b = sideKey(match.side2);
+    return (a === keyA && b === keyB) || (a === keyB && b === keyA);
+  });
+}
+
+function groupCells(rowKey: string, keys: string[], matches: Match[]): PrintSheetCell[] {
+  return keys.map((otherKey) => {
+    if (otherKey === rowKey) return { text: "", result: "self" };
+    const meeting = meetingBetween(matches, rowKey, otherKey);
+    if (!meeting || (meeting.status !== "completed" && meeting.status !== "walkover") || !meeting.winner) {
+      return { text: "", result: "empty" };
+    }
+    const rowIsSide1 = sideKey(meeting.side1) === rowKey;
+    const rowWon = (rowIsSide1 && meeting.winner === 1) || (!rowIsSide1 && meeting.winner === 2);
+    return {
+      text: scoreFromSide(meeting, rowIsSide1 ? 1 : 2),
+      result: rowWon ? "win" : "loss",
+    };
+  });
+}
+
+function humanizeFeeder(
+  name: string,
+  numbers: Map<string, number>,
+  byKey: Map<string, Match>,
+  fillers: Map<string, string>,
+): string {
+  const feeder = name.trim().match(FEEDER_RE);
+  const rawKey = feeder ? feeder[1].trim() : name.trim();
+  const source = byKey.get(rawKey) ?? byKey.get(compactBracketKey(rawKey));
+  const advanced = advancedByeName(source, fillers);
+  if (advanced && advanced !== "Пропуск" && advanced !== "—") return advanced;
+  if (!feeder) {
+    if (BRACKET_CODE_RE.test(name.trim())) return "Победитель предыдущего матча";
+    return name;
+  }
+  const number = numbers.get(rawKey) ?? numbers.get(compactBracketKey(rawKey));
+  if (number) return `Победитель матча ${number}`;
+  if (BRACKET_CODE_RE.test(rawKey) || /R\d+\s*M\d+/i.test(rawKey)) return "Победитель предыдущего матча";
+  return name;
+}
+
+function toResolvedMatch(
+  match: Match,
+  fillers: Map<string, string>,
+  numbers: Map<string, number>,
+  byKey: Map<string, Match>,
+): PrintSheetMatch {
   const printed = toPrintMatch(match);
+  const number = match.bracketKey ? numbers.get(match.bracketKey) ?? numbers.get(compactBracketKey(match.bracketKey)) : undefined;
   return {
     ...printed,
-    side1: resolvePlayoffName(match.side1, match.side1Bye, fillers),
-    side2: resolvePlayoffName(match.side2, match.side2Bye, fillers),
+    title: number ? `${printed.title} · матч ${number}` : printed.title,
+    side1: humanizeFeeder(resolvePlayoffName(match.side1, match.side1Bye, fillers), numbers, byKey, fillers),
+    side2: humanizeFeeder(resolvePlayoffName(match.side2, match.side2Bye, fillers), numbers, byKey, fillers),
+    number,
   };
+}
+
+function numberPlayoffMatches(matches: Match[]): Map<string, number> {
+  const numbers = new Map<string, number>();
+  sortMatches(matches.filter((match) => match.status !== "cancelled")).forEach((match, index) => {
+    const number = index + 1;
+    if (!match.bracketKey) return;
+    numbers.set(match.bracketKey, number);
+    numbers.set(compactBracketKey(match.bracketKey), number);
+  });
+  return numbers;
+}
+
+function indexMatchesByKey(matches: Match[]): Map<string, Match> {
+  const byKey = new Map<string, Match>();
+  for (const match of matches) {
+    if (!match.bracketKey) continue;
+    byKey.set(match.bracketKey, match);
+    byKey.set(compactBracketKey(match.bracketKey), match);
+  }
+  return byKey;
+}
+
+function advancedByeName(match: Match | undefined, fillers: Map<string, string>): string | null {
+  if (!match || !(match.isBye || match.status === "bye" || match.side1Bye || match.side2Bye)) return null;
+  if (match.side1Bye && !match.side2Bye) return resolvePlayoffName(match.side2, match.side2Bye, fillers);
+  if (match.side2Bye && !match.side1Bye) return resolvePlayoffName(match.side1, match.side1Bye, fillers);
+  if (match.winner === 1) return resolvePlayoffName(match.side1, match.side1Bye, fillers);
+  if (match.winner === 2) return resolvePlayoffName(match.side2, match.side2Bye, fillers);
+  return null;
 }
 
 export function buildPrintSheet(format: TournamentFormat | string, matches: Match[]): PrintSheet {
@@ -299,15 +435,20 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
     const inGroup = sortMatches(groupMatches.filter((match) => groupLetterFromKey(match.bracketKey) === letter));
     const ranked = hasPlayedResults(inGroup) ? rankPrintStandings(inGroup) : appearanceRows(inGroup);
     const finished = inGroup.length > 0 && inGroup.every(isFinished);
+    const keys = ranked.map((row) => row.key);
     const slots = ranked.map((row, index) => {
       const code = `${letter}${index + 1}`;
       if (index < qualifiersPerGroup) fillers.set(code, row.name);
       return {
         code,
         name: row.name,
+        tableName: row.tableName || row.name,
         qualifies: index < qualifiersPerGroup,
         wins: row.wins,
         losses: row.losses,
+        points: row.wins * 2 + row.losses,
+        place: finished || hasPlayedResults(inGroup) ? index + 1 : null,
+        cells: groupCells(row.key, keys, inGroup),
       };
     });
     return {
@@ -330,10 +471,23 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
     }
   }
 
-  const playoffRounds = roundsFrom(playoffSource, "Плей-офф").map((round, roundIndex) => ({
+  const numbered = new Map<string, Match>();
+  for (const match of [
+    ...playoffSource,
+    ...matches.filter((match) => {
+      const stage = match.bracketStage || match.round;
+      return stage === "third_place" || stage === "lower" || stage === "grand_final" || stage === "main";
+    }),
+  ]) {
+    numbered.set(match.id, match);
+  }
+  const playoffNumbers = numberPlayoffMatches([...numbered.values()]);
+  const playoffByKey = indexMatchesByKey([...numbered.values()]);
+
+  const playoffRounds = roundsFrom(playoffSource, "Плей-офф").map((round) => ({
     ...round,
     matches: sortMatches(playoffSource.filter((match) => (match.roundIndex ?? 0) === round.index)).map((match) =>
-      roundIndex === 0 ? toResolvedMatch(match, fillers) : toPrintMatch(match),
+      toResolvedMatch(match, fillers, playoffNumbers, playoffByKey),
     ),
   }));
 
@@ -345,12 +499,20 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
   const isRoundRobin = format === "round_robin";
   const roundRobin = isRoundRobin
     ? {
-        slots: rankPrintStandings(matches).map((row, index) => ({
+        slots: rankPrintStandings(matches).map((row, index, ranked) => ({
           code: String(index + 1),
           name: row.name,
+          tableName: row.tableName || row.name,
           qualifies: index < 1,
           wins: row.wins,
           losses: row.losses,
+          points: row.wins * 2 + row.losses,
+          place: hasPlayedResults(matches) ? index + 1 : null,
+          cells: groupCells(
+            row.key,
+            ranked.map((item) => item.key),
+            matches,
+          ),
         })),
         matches: sortMatches(matches).map(toPrintMatch),
       }
@@ -371,16 +533,29 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
       if (pos !== 0) return pos;
       return (a.bracketKey || a.id).localeCompare(b.bracketKey || b.id, "en");
     })
-    .map((match) => toResolvedMatch(match, fillers));
+    .map((match) => toResolvedMatch(match, fillers, playoffNumbers, playoffByKey));
 
   return {
     format,
     groups,
     playoffRounds: format === "groups_playoff" ? playoffRounds : [],
-    thirdPlace: third ? toPrintMatch(third) : undefined,
-    mainRounds: format === "groups_playoff" || format === "round_robin" ? [] : roundsFrom(main, "Сетка"),
-    lowerRounds: roundsFrom(lower, "Нижняя сетка"),
-    grandFinal: grand ? toPrintMatch(grand) : undefined,
+    thirdPlace: third ? toResolvedMatch(third, fillers, playoffNumbers, playoffByKey) : undefined,
+    mainRounds:
+      format === "groups_playoff" || format === "round_robin"
+        ? []
+        : roundsFrom(main, "Сетка").map((round) => ({
+            ...round,
+            matches: sortMatches(main.filter((match) => (match.roundIndex ?? 0) === round.index)).map((match) =>
+              toResolvedMatch(match, fillers, playoffNumbers, playoffByKey),
+            ),
+          })),
+    lowerRounds: roundsFrom(lower, "Нижняя сетка").map((round) => ({
+      ...round,
+      matches: sortMatches(lower.filter((match) => (match.roundIndex ?? 0) === round.index)).map((match) =>
+        toResolvedMatch(match, fillers, playoffNumbers, playoffByKey),
+      ),
+    })),
+    grandFinal: grand ? toResolvedMatch(grand, fillers, playoffNumbers, playoffByKey) : undefined,
     roundRobin,
     games,
     qualifiersPerGroup,
