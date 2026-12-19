@@ -29,7 +29,7 @@
 
 .print-kicker {
   margin: 0;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #5c5e48;
@@ -37,192 +37,219 @@
 
 .print-sheet h1 {
   margin: 4px 0 0;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.15;
 }
 
 .print-sub {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: #4c4e38;
 }
 
 .print-empty {
   margin: 24px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .print-block {
-  margin-top: 10px;
+  margin-top: 14px;
+  position: relative;
+  background: #fff;
 }
 
 .print-block h2,
+.print-round h3,
 .print-group h3 {
-  margin: 0 0 6px;
-  font-size: 12px;
+  margin: 0 0 8px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.print-groups-playoff {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
+.print-legend {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #4c4e38;
 }
 
 .print-groups {
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
 .print-groups-many {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .print-group {
-  border: 1px solid #23250f;
-  padding: 6px 8px 8px;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
-.print-group ol,
-.print-rr {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.print-group li,
-.print-rr li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 36px;
-  gap: 6px;
-  align-items: baseline;
-  border-top: 1px solid rgba(35, 37, 15, 0.18);
-  padding: 3px 0;
+.print-cross {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
   font-size: 12px;
 }
 
-.print-qualify {
+.print-cross th,
+.print-cross td {
+  border: 1px solid #23250f;
+  padding: 4px 5px;
+  vertical-align: middle;
+}
+
+.print-cross thead th {
+  background: #2f6fad;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.print-cross-num {
+  width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-cross-name {
+  width: 38%;
+  text-align: left;
+}
+
+.print-cross td.print-cross-name {
+  font-weight: 600;
+}
+
+.print-qualify td.print-cross-name,
+.print-qualify td.print-cross-num {
+  font-weight: 800;
+}
+
+.print-cross-self {
+  background: repeating-linear-gradient(
+    135deg,
+    #d9d9d9,
+    #d9d9d9 2px,
+    #f4f4f4 2px,
+    #f4f4f4 6px
+  );
+}
+
+.print-cross-win {
+  background: #c8efc4;
+  color: #145214;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-cross-loss {
+  background: #f6c9c9;
+  color: #8a1f1f;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-cross-empty,
+.print-cross-stat {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.print-cross-stat {
+  width: 28px;
   font-weight: 700;
 }
 
-.print-code {
-  font-variant-numeric: tabular-nums;
-  color: #4c4e38;
+.print-round {
+  margin-top: 12px;
 }
 
-.print-qualify .print-code,
-.print-qualify .print-name {
-  color: #23250f;
+.print-round h3 {
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
-.print-record {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: #4c4e38;
-}
-
-.print-group-matches {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-}
-
-.print-group-matches li {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  border-top: 1px dashed rgba(35, 37, 15, 0.2);
-  padding: 2px 0;
-  font-size: 11px;
-}
-
-.print-bracket {
+.print-round-matches {
   display: grid;
-  grid-template-columns: repeat(var(--print-rounds, 3), minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 
-.print-round-label {
-  margin: 0 0 4px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #5c5e48;
-}
-
-.print-bracket-matches {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  gap: 8px;
-  min-height: 100%;
-}
-
-.print-bracket-dense .print-bracket-matches {
-  gap: 3px;
-}
-
-.print-bracket-dense .print-slot {
-  padding: 1px 4px;
-  font-size: 9px;
-  line-height: 1.15;
-}
-
-.print-bracket-dense .print-match-meta {
-  display: none;
+.print-round-matches-many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .print-match {
   border: 1px solid #23250f;
   break-inside: avoid;
+  page-break-inside: avoid;
+  background: #fff;
+}
+
+.print-match-head,
+.print-match-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #4c4e38;
+  background: #f4f5ef;
 }
 
 .print-slot {
-  padding: 3px 5px;
-  font-size: 10px;
-  line-height: 1.2;
-  border-bottom: 1px solid rgba(35, 37, 15, 0.2);
+  padding: 6px 8px;
+  font-size: 13px;
+  line-height: 1.25;
+  border-top: 1px solid rgba(35, 37, 15, 0.2);
 }
 
 .print-slot-win {
   font-weight: 700;
 }
 
-.print-match-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 2px 6px 3px;
-  font-size: 10px;
-  color: #5c5e48;
-}
-
 .print-games {
-  break-before: auto;
+  clear: both;
+  isolation: isolate;
+  margin-top: 18px;
+  padding-top: 8px;
+  background: #fff;
 }
 
 .print-games table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .print-games th,
 .print-games td {
   border: 1px solid #23250f;
-  padding: 3px 5px;
+  padding: 5px 6px;
   text-align: left;
   vertical-align: top;
 }
 
 .print-games th {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: #f4f5ef;
+}
+
+.print-games thead {
+  display: table-header-group;
+}
+
+.print-games tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .print-win {
@@ -255,18 +282,18 @@
   .print-playoff-page,
   .print-games {
     break-before: page;
-  }
-
-  .print-playoff-page,
-  .print-bracket {
-    break-inside: avoid;
+    page-break-before: always;
   }
 
   .print-groups-many {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .print-bracket {
-    gap: 5px;
+  .print-cross-win,
+  .print-cross-loss,
+  .print-cross thead th,
+  .print-cross-self {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
