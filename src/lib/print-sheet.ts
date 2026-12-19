@@ -301,7 +301,7 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
     const finished = inGroup.length > 0 && inGroup.every(isFinished);
     const slots = ranked.map((row, index) => {
       const code = `${letter}${index + 1}`;
-      if (finished && index < qualifiersPerGroup) fillers.set(code, row.name);
+      if (index < qualifiersPerGroup) fillers.set(code, row.name);
       return {
         code,
         name: row.name,
