@@ -28,7 +28,9 @@ export default async function OrganizerLayout({ children }: { children: React.Re
             access={session.organizerAccess}
           />
           <div className="min-w-0">
-            <EmailConfirmBanner />
+            <div className="print:hidden">
+              <EmailConfirmBanner />
+            </div>
             {children}
           </div>
         </div>

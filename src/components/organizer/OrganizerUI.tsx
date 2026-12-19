@@ -15,7 +15,7 @@ export function OrganizerHeader({
   meta?: React.ReactNode;
 }) {
   return (
-    <header className="border-b border-line">
+    <header className="border-b border-line print:hidden">
       <div className="flex flex-wrap items-end justify-between gap-5 px-4 pb-6 pt-7 md:px-8 md:pb-7 md:pt-9 lg:px-10">
         <div className="min-w-0 max-w-[70ch]">
           {eyebrow && <p className="text-[0.6rem] uppercase tracking-[0.16em] text-ink-muted">{eyebrow}</p>}
