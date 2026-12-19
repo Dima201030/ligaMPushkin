@@ -7,7 +7,7 @@ import { CLUB } from "@/lib/domain";
 /**
  * boot  — OTLA closed (OT + LA as one word)
  * burst — jelly births from the middle
- * idle  — Melike hover: lift + scale; active squish
+ * idle  — split finished; full name is visible. Melike hover: lift + scale; active squish
  */
 type Phase = "boot" | "burst" | "idle";
 
@@ -30,14 +30,23 @@ export function HeroWordmark() {
   }, []);
 
   return (
-    <h1 className="hero-wordmark" data-phase={phase} aria-label={CLUB.productName}>
-      <span className="hero-brand" aria-hidden="true">
-        <span className="hero-word hero-word--pair">OT</span>
-        <span className="hero-ball-slot">
-          <TennisBall />
+    <>
+      <h1
+        className="hero-wordmark"
+        data-phase={phase}
+        aria-label={`${CLUB.productName}, ${CLUB.fullName}`}
+      >
+        <span className="hero-brand" aria-hidden="true">
+          <span className="hero-word hero-word--pair">OT</span>
+          <span className="hero-ball-slot">
+            <TennisBall />
+          </span>
+          <span className="hero-word hero-word--ly">LA</span>
         </span>
-        <span className="hero-word hero-word--ly">LA</span>
-      </span>
-    </h1>
+      </h1>
+      <p className="hero-expansion" data-phase={phase}>
+        {CLUB.fullName}
+      </p>
+    </>
   );
 }

@@ -25,14 +25,12 @@ export function isOtlaFamilyHost(raw: string | null | undefined): boolean {
 }
 
 export function organizerCabinetHref(host?: string | null): string {
-  if (isPublicOtlaHost(host)) return `${ADMIN_SITE_ORIGIN}/organizer`;
+  void host;
   return "/organizer";
 }
 
 export function organizerLoginHref(host: string | null | undefined, next = "/organizer"): string {
+  void host;
   const safeNext = next.startsWith("/") ? next : "/organizer";
-  if (isPublicOtlaHost(host)) {
-    return `${ADMIN_SITE_ORIGIN}/login?next=${encodeURIComponent(safeNext)}`;
-  }
   return `/login?next=${encodeURIComponent(safeNext)}`;
 }

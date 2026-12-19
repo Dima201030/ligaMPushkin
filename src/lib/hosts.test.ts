@@ -19,11 +19,12 @@ describe("otla hosts", () => {
     expect(isAdminOtlaHost("otla.space")).toBe(false);
   });
 
-  it("sends public-host organizer links to the admin host", () => {
-    expect(organizerCabinetHref("otla.space")).toBe("https://admin.otla.space/organizer");
+  it("keeps organizer login and cabinet on the current host", () => {
+    expect(organizerCabinetHref("otla.space")).toBe("/organizer");
+    expect(organizerCabinetHref("admin.otla.space")).toBe("/organizer");
     expect(organizerCabinetHref("tournaments.pairly.space")).toBe("/organizer");
     expect(organizerLoginHref("www.otla.space", "/organizer")).toBe(
-      "https://admin.otla.space/login?next=%2Forganizer",
+      "/login?next=%2Forganizer",
     );
   });
 });
