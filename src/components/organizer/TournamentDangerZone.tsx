@@ -10,17 +10,20 @@ import {
 import { cn } from "@/lib/utils";
 import { MiniLabel, Panel } from "./OrganizerUI";
 import { Modal } from "@/components/motion/Modal";
+import { TournamentResetPanel } from "./TournamentResetPanel";
 
 export function TournamentDangerZone({
   id,
   slug,
   title,
   hidden,
+  canReset = false,
 }: {
   id: string;
   slug: string;
   title: string;
   hidden: boolean;
+  canReset?: boolean;
 }) {
   const router = useRouter();
   const [isHidden, setIsHidden] = useState(hidden);
@@ -97,6 +100,8 @@ export function TournamentDangerZone({
           Удалить турнир
         </button>
       </div>
+
+      {canReset ? <TournamentResetPanel id={id} title={title} /> : null}
 
       <p className="mt-3 text-[0.62rem] leading-relaxed text-ink-faint">
         Скрытый турнир остаётся в кабинете, но недоступен на публичном сайте. Удаление необратимо.
