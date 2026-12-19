@@ -517,6 +517,25 @@ export async function updateOrganizerTournament(
   };
 }
 
+export async function resetOrganizerTournament(
+  id: string,
+  scope: "bracket" | "matches" | "play",
+  confirmPhrase: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { response, data } = await apiRequest<ApiErrorBody>(
+    `/organizer/tournaments/${encodeURIComponent(id)}/reset/${encodeURIComponent(scope)}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ confirm_phrase: confirmPhrase }),
+    },
+  );
+  if (response.ok) return { ok: true };
+  return {
+    ok: false,
+    error: data?.message ?? "Не удалось выполнить сброс",
+  };
+}
+
 export async function deleteOrganizerTournament(
   id: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
