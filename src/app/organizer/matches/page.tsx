@@ -153,9 +153,9 @@ export default async function OrganizerMatchesPage({
               Карточка турнира
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
-            <Link href={`/organizer/bracket?tournament=${selected.id}`} className="btn btn-primary btn-sm">
+            <Link href={`/organizer/tournaments/${selected.id}/live`} className="btn btn-primary btn-sm">
               <Network className="size-3.5" aria-hidden="true" />
-              Сетка
+              Сетка и счёт
             </Link>
           </>
         }

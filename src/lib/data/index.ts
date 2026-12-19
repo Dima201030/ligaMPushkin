@@ -599,6 +599,35 @@ export async function getOrganizerTournament(id: string) {
   }
 }
 
+export async function getOrganizerLiveDesk(id: string) {
+  const data = await getOrganizerTournament(id);
+  if (!data) return null;
+  const cookie = await requestCookieHeader();
+  let matches = data.matches;
+  let bracket: {
+    status: string;
+    version: number;
+    publishedAt?: string;
+    thirdPlace: boolean;
+    format: string;
+    matchCount: number;
+  } = {
+    status: "none",
+    version: 0,
+    thirdPlace: false,
+    format: data.tournament.format,
+    matchCount: matches.length,
+  };
+  try {
+    const payload = await fetchOrganizerBracket(id, { cookie });
+    if (payload.matches.length > 0) matches = payload.matches;
+    bracket = payload.bracket;
+  } catch {
+    // Match list from the tournament card is enough if the bracket endpoint is empty.
+  }
+  return { ...data, matches, bracket };
+}
+
 export async function getOrganizerPrintSheet(id: string) {
   const data = await getOrganizerTournament(id);
   if (!data) return null;

@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   MapPin,
+  ClipboardEdit,
   Network,
   Pencil,
   Printer,
@@ -132,7 +133,13 @@ export default async function OrganizerTournamentPage({
               <Printer className="size-3.5" aria-hidden="true" />
               Печать сетки
             </Link>
-            <Link href={`/tournaments/${tournament.slug}`} className="btn btn-primary btn-sm">
+            {!isTeams ? (
+              <Link href={`/organizer/tournaments/${tournament.id}/live`} className="btn btn-primary btn-sm">
+                <ClipboardEdit className="size-3.5" aria-hidden="true" />
+                Провести турнир
+              </Link>
+            ) : null}
+            <Link href={`/tournaments/${tournament.slug}`} className="btn btn-secondary btn-sm">
               Публичная страница
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -279,8 +286,8 @@ export default async function OrganizerTournamentPage({
                         <Printer className="size-3.5" aria-hidden="true" />
                       </Link>
                     ) : null}
-                    <Link href={`/organizer/matches?tournament=${tournament.id}`} className="link-arrow text-xs">
-                      Внести счёт
+                    <Link href={`/organizer/tournaments/${tournament.id}/live`} className="link-arrow text-xs">
+                      Счёт на сетке
                       <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -299,9 +306,9 @@ export default async function OrganizerTournamentPage({
                       title="Матчи ещё не созданы"
                       description="Сгенерируйте сетку после закрытия регистрации — матчи появятся в расписании автоматически."
                       action={
-                        <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-primary btn-sm">
-                          <Network className="size-3.5" aria-hidden="true" />
-                          Сгенерировать сетку
+                        <Link href={`/organizer/tournaments/${tournament.id}/live`} className="btn btn-primary btn-sm">
+                          <ClipboardEdit className="size-3.5" aria-hidden="true" />
+                          Провести турнир
                         </Link>
                       }
                     />
@@ -386,7 +393,13 @@ export default async function OrganizerTournamentPage({
                 <MapPin className="mt-0.5 size-3.5 shrink-0 text-ink-faint" aria-hidden="true" />
                 {tournament.venue.courts} {plural(tournament.venue.courts, "корт", "корта", "кортов")} доступно для проведения
               </div>
-              <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-secondary mt-3 w-full">
+              {!isTeams ? (
+                <Link href={`/organizer/tournaments/${tournament.id}/live`} className="btn btn-primary mt-3 w-full">
+                  <ClipboardEdit className="size-4" aria-hidden="true" />
+                  Провести турнир
+                </Link>
+              ) : null}
+              <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-secondary mt-2 w-full">
                 <Network className="size-4" aria-hidden="true" />
                 {isTeams ? "Встречи и пары команд" : "Открыть генератор сеток"}
               </Link>
