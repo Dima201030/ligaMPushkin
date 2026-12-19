@@ -1248,9 +1248,12 @@ export function BracketStudio({
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[0.62rem] text-ink-muted">
-                  <Link href="/organizer/matches" className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink">
+                  <Link
+                    href={`/organizer/tournaments/${source?.id ?? ""}/live`}
+                    className="inline-flex items-center gap-1.5 text-ink-soft hover:text-ink"
+                  >
                     <ArrowUpRight className="size-3" aria-hidden="true" />
-                    Перейти к внесению счёта
+                    Провести турнир и внести счёт на сетке
                   </Link>
                 </div>
               </>
