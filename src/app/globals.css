@@ -686,18 +686,33 @@
     line-height: 0.9;
   }
 
+  .hero-o-glyph {
+    display: block;
+  }
+
+  /* Inner hole of O. The ball can press the rim, never leave it. */
+  .hero-o-counter {
+    position: absolute;
+    left: 18%;
+    top: 16%;
+    width: 64%;
+    height: 58%;
+    overflow: hidden;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
   .hero-ball-slot {
     position: absolute;
     left: 50%;
-    top: 52%;
+    top: 50%;
     display: grid;
     place-items: center;
-    width: 0.4em;
-    height: 0.4em;
+    width: 74%;
+    height: 74%;
     transform: translate(-50%, -50%);
     transform-origin: 50% 50%;
     will-change: transform, opacity;
-    transition: transform 0.58s cubic-bezier(0.22, 1.15, 0.36, 1);
     pointer-events: none;
   }
 
@@ -726,31 +741,36 @@
     transform-origin: center;
   }
 
-  /* Ball stays inside the O counter on hover and press. */
+  /* After the failed escape, a press still cannot leave O. */
   @media (hover: hover) and (pointer: fine) {
     .hero-wordmark[data-phase="idle"] .hero-letter--o:hover .hero-ball-slot {
-      transform: translate(-50%, -54%) scale(1.06);
+      transform: translate(-50%, -58%) scale(1.04);
+      transition: transform 0.35s cubic-bezier(0.22, 1.15, 0.36, 1);
     }
 
     .hero-wordmark[data-phase="idle"] .hero-letter--o:active .hero-ball-slot {
-      transform: translate(-50%, -46%) scale(1.04, 0.9);
-      transition-duration: 0.13s;
+      transform: translate(-50%, -42%) scale(1.08, 0.86);
+      transition-duration: 0.12s;
     }
   }
 
-  /* ── Intro: ball seats into O ─────────────────────────── */
+  /* ── Intro: ball tries to leave O and fails ───────────── */
 
   .hero-wordmark[data-phase="boot"] .hero-ball-slot {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.2);
+    transform: translate(-50%, -50%) scale(0.35);
   }
 
   .hero-wordmark[data-phase="boot"] .hero-brand {
-    animation: brand-in 480ms var(--ease-out) both;
+    animation: brand-in 420ms var(--ease-out) both;
   }
 
-  .hero-wordmark[data-phase="burst"] .hero-ball-slot {
-    animation: ball-into-o 1650ms cubic-bezier(0.18, 1.4, 0.32, 1) both;
+  .hero-wordmark[data-phase="escape"] .hero-ball-slot {
+    animation: ball-escape-o 2800ms cubic-bezier(0.22, 0.7, 0.28, 1) both;
+  }
+
+  .hero-wordmark[data-phase="escape"] .hero-letter--o {
+    animation: o-holds-ball 2800ms cubic-bezier(0.22, 0.7, 0.28, 1) both;
   }
 
   .hero-wordmark[data-phase="idle"] .hero-ball-slot {
@@ -777,7 +797,7 @@
   }
 
   .hero-wordmark[data-phase="boot"] ~ .hero-kicker,
-  .hero-wordmark[data-phase="burst"] ~ .hero-kicker {
+  .hero-wordmark[data-phase="escape"] ~ .hero-kicker {
     opacity: 0;
   }
 
@@ -801,22 +821,63 @@
     }
   }
 
-  /* Seats into the counter of O without covering the letter outline. */
-  @keyframes ball-into-o {
+  /*
+   * The ball presses the rim of O, the letter holds, and the ball falls back.
+   * Travel stays inside the counter so O keeps its outline.
+   */
+  @keyframes ball-escape-o {
     0% {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.2);
+      transform: translate(-50%, -50%) scale(0.35);
     }
-    42% {
+    10% {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1.08);
+      transform: translate(-50%, -50%) scale(1);
     }
-    72% {
-      transform: translate(-50%, -50%) scale(0.94);
+    24% {
+      transform: translate(calc(-50% + 10%), -50%) scale(1);
+    }
+    34% {
+      transform: translate(calc(-50% + 16%), -50%) scale(0.72, 1.16);
+    }
+    44% {
+      transform: translate(calc(-50% + 2%), -46%) scale(1.06, 0.92);
+    }
+    56% {
+      transform: translate(-50%, calc(-50% - 10%)) scale(1);
+    }
+    66% {
+      transform: translate(-50%, calc(-50% - 16%)) scale(1.16, 0.72);
+    }
+    76% {
+      transform: translate(calc(-50% - 6%), -44%) scale(0.94, 1.08);
+    }
+    86% {
+      transform: translate(calc(-50% + 8%), calc(-50% + 6%)) scale(0.86, 1.1);
     }
     100% {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  @keyframes o-holds-ball {
+    0%,
+    30%,
+    100% {
+      transform: none;
+    }
+    34% {
+      transform: scale(1.018, 0.986);
+    }
+    62% {
+      transform: none;
+    }
+    66% {
+      transform: scale(0.988, 1.016);
+    }
+    74% {
+      transform: none;
     }
   }
 
@@ -1666,13 +1727,18 @@
     transition: none !important;
   }
 
-  .hero-wordmark .hero-ball-slot {
-    opacity: 1 !important;
-    width: 0.4em !important;
-    height: 0.4em !important;
-    transform: translate(-50%, -50%) !important;
+  .hero-wordmark .hero-letter--o,
+  .hero-wordmark .hero-ball-slot,
+  .hero-wordmark .hero-o-counter {
     animation: none !important;
     transition: none !important;
+  }
+
+  .hero-wordmark .hero-ball-slot {
+    opacity: 1 !important;
+    width: 74% !important;
+    height: 74% !important;
+    transform: translate(-50%, -50%) !important;
   }
 
   .digit-reel-strip,
