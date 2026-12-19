@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CLUB_COOKIE, DEFAULT_CLUB_SLUG, isPlatformClubSlug, stripClubPrefix } from "@/lib/club/tenant";
+import {
+  ADMIN_SITE_ORIGIN,
+  PUBLIC_SITE_ORIGIN,
+  isAdminOtlaHost,
+  isPublicOtlaHost,
+} from "@/lib/hosts";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
@@ -13,9 +19,43 @@ function withClubCookie(response: NextResponse, slug: string) {
   return response;
 }
 
+function requestHost(request: NextRequest): string {
+  return request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+}
+
+function isCabinetPath(pathname: string): boolean {
+  return (
+    pathname === "/organizer" ||
+    pathname.startsWith("/organizer/") ||
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/confirm-email" ||
+    pathname.startsWith("/api/") ||
+    pathname === "/status"
+  );
+}
+
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const { clubSlug, restPath } = stripClubPrefix(pathname);
+  const host = requestHost(request);
+
+  if (isPublicOtlaHost(host) && (restPath === "/organizer" || restPath.startsWith("/organizer/"))) {
+    const target = new URL(restPath + request.nextUrl.search, ADMIN_SITE_ORIGIN);
+    return NextResponse.redirect(target, 308);
+  }
+
+  if (isAdminOtlaHost(host)) {
+    if (restPath === "/") {
+      return NextResponse.redirect(new URL("/organizer", request.url), 308);
+    }
+    if (!isCabinetPath(restPath) && !clubSlug) {
+      const target = new URL(restPath + request.nextUrl.search, PUBLIC_SITE_ORIGIN);
+      return NextResponse.redirect(target, 308);
+    }
+  }
 
   // Club-scoped tournament URLs are first-class routes: club comes from the path
   // for that page only. Do not strip the prefix and do not treat this as a global

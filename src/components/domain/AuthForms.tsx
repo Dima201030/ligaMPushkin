@@ -58,6 +58,13 @@ export function LoginForm() {
       if (result.ok) {
         const session = await fetchSession();
         const toOrganizer = session ? canAccessOrganizer(session) : false;
+        if (toOrganizer && typeof window !== "undefined" && window.location.host.replace(/:\d+$/, "") !== "admin.otla.space") {
+          const host = window.location.host.replace(/:\d+$/, "").toLowerCase();
+          if (host === "otla.space" || host === "www.otla.space") {
+            window.location.href = "https://admin.otla.space/organizer";
+            return;
+          }
+        }
         router.push(toOrganizer ? "/organizer" : "/cabinet");
         router.refresh();
         return;
@@ -97,7 +104,7 @@ export function LoginForm() {
       <p className="eyebrow">Личный кабинет</p>
       <h1 className="mt-3 text-3xl text-navy">Вход на платформу</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-        Один аккаунт OTLA: турниры здесь и матчи на pairly.space. Регистрироваться второй раз не нужно.
+        Один аккаунт OTLA для турниров и кабинета. Регистрироваться второй раз не нужно.
       </p>
 
       {state.kind === "email_unverified" ? (
@@ -379,7 +386,7 @@ export function RegisterForm() {
       <p className="eyebrow">Новый игрок</p>
       <h1 className="mt-3 text-3xl text-navy">Регистрация на платформе</h1>
       <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-        Один аккаунт OTLA. Если уже регистрировались на pairly.space — войдите тем же email.
+        Один аккаунт OTLA. Войдите тем же email, если аккаунт уже есть.
         Администратор подтвердит имя и уровень перед кабинетом турниров.
       </p>
 
