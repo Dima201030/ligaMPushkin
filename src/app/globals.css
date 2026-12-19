@@ -671,26 +671,34 @@
     white-space: nowrap;
   }
 
-  /* Pairly stays one visual unit; ball opens from its middle */
+  /* OTLA stays one word. The ball sits in the counter of O. */
   .hero-brand {
     display: inline-flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    align-items: center;
+    align-items: baseline;
     gap: 0;
   }
 
-  .hero-ball-slot {
+  .hero-letter--o {
     position: relative;
+    display: inline-block;
+    line-height: 0.9;
+  }
+
+  .hero-ball-slot {
+    position: absolute;
+    left: 50%;
+    top: 52%;
     display: grid;
     place-items: center;
-    flex: none;
-    width: 0.86em;
-    height: 0.86em;
-    /* Melike charm-art origin */
-    transform-origin: 50% 56%;
-    will-change: transform, opacity, width;
+    width: 0.4em;
+    height: 0.4em;
+    transform: translate(-50%, -50%);
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
     transition: transform 0.58s cubic-bezier(0.22, 1.15, 0.36, 1);
+    pointer-events: none;
   }
 
   .hero-ball {
@@ -718,25 +726,23 @@
     transform-origin: center;
   }
 
-  /* Melike hover: lift + scale 1.11; press: jelly squish */
+  /* Ball stays inside the O counter on hover and press. */
   @media (hover: hover) and (pointer: fine) {
-    .hero-wordmark[data-phase="idle"] .hero-ball-slot:hover {
-      transform: translateY(-5px) rotate(-6deg) scale(1.11);
+    .hero-wordmark[data-phase="idle"] .hero-letter--o:hover .hero-ball-slot {
+      transform: translate(-50%, -54%) scale(1.06);
     }
 
-    .hero-wordmark[data-phase="idle"] .hero-ball-slot:active {
-      transform: scale(1.12, 0.84) translateY(5px);
+    .hero-wordmark[data-phase="idle"] .hero-letter--o:active .hero-ball-slot {
+      transform: translate(-50%, -46%) scale(1.04, 0.9);
       transition-duration: 0.13s;
     }
   }
 
-  /* ── Intro: Pairly → ball from middle ─────────────────── */
+  /* ── Intro: ball seats into O ─────────────────────────── */
 
   .hero-wordmark[data-phase="boot"] .hero-ball-slot {
-    width: 0;
     opacity: 0;
-    transform: scale(0.08);
-    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.2);
   }
 
   .hero-wordmark[data-phase="boot"] .hero-brand {
@@ -744,22 +750,12 @@
   }
 
   .hero-wordmark[data-phase="burst"] .hero-ball-slot {
-    width: 0.86em;
-    /* Birth from the middle of Pairly — long elastic settle */
-    animation: jelly-burst-mid 1650ms cubic-bezier(0.18, 1.4, 0.32, 1) both;
-  }
-
-  .hero-wordmark[data-phase="burst"] .hero-word--pair {
-    animation: pair-open 780ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
-  }
-
-  .hero-wordmark[data-phase="burst"] .hero-word--ly {
-    animation: ly-open 780ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+    animation: ball-into-o 1650ms cubic-bezier(0.18, 1.4, 0.32, 1) both;
   }
 
   .hero-wordmark[data-phase="idle"] .hero-ball-slot {
-    width: 0.86em;
     opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
 
   .hero-expansion {
@@ -805,46 +801,22 @@
     }
   }
 
-  @keyframes pair-open {
-    from {
-      transform: translate3d(0.08em, 0, 0);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  @keyframes ly-open {
-    from {
-      transform: translate3d(-0.08em, 0, 0);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  /* Emerges from center of Pairly (no lateral fly-in from outside) */
-  @keyframes jelly-burst-mid {
+  /* Seats into the counter of O without covering the letter outline. */
+  @keyframes ball-into-o {
     0% {
       opacity: 0;
-      transform: scale(0.05);
+      transform: translate(-50%, -50%) scale(0.2);
     }
-    22% {
+    42% {
       opacity: 1;
-      transform: scale(0.7);
+      transform: translate(-50%, -50%) scale(1.08);
     }
-    48% {
-      transform: scale(1.26) rotate(-7deg);
-    }
-    68% {
-      transform: scale(0.9) rotate(3deg);
-    }
-    84% {
-      transform: scale(1.06) rotate(-1.5deg);
+    72% {
+      transform: translate(-50%, -50%) scale(0.94);
     }
     100% {
       opacity: 1;
-      transform: scale(1) rotate(0deg);
+      transform: translate(-50%, -50%) scale(1);
     }
   }
 
@@ -1683,7 +1655,7 @@
   }
 
   .hero-wordmark .hero-word,
-  .hero-wordmark .hero-ball-slot,
+  .hero-wordmark .hero-letter,
   .hero-expansion,
   .hero-kicker {
     opacity: 1 !important;
@@ -1695,7 +1667,12 @@
   }
 
   .hero-wordmark .hero-ball-slot {
-    width: 0.88em !important;
+    opacity: 1 !important;
+    width: 0.4em !important;
+    height: 0.4em !important;
+    transform: translate(-50%, -50%) !important;
+    animation: none !important;
+    transition: none !important;
   }
 
   .digit-reel-strip,
