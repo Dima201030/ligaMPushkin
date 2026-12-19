@@ -1720,4 +1720,9 @@
   .print-expand {
     overflow: visible !important;
   }
+
+  .page-shell-transition {
+    display: block !important;
+    background: #fff !important;
+  }
 }

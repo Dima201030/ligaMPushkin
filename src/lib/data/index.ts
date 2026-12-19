@@ -19,10 +19,12 @@ import {
   fetchTournaments,
 } from "@/lib/api/tournaments";
 import {
+  fetchOrganizerBracket,
   fetchOrganizerMatches,
   fetchOrganizerTournamentMatches,
   fetchTournamentMatches,
 } from "@/lib/api/matches";
+import { buildPrintSheet } from "@/lib/print-sheet";
 import { fetchAllPlayers, fetchPlayerBySlug } from "@/lib/api/players";
 import { fetchRankings } from "@/lib/api/rankings";
 import {
@@ -595,6 +597,26 @@ export async function getOrganizerTournament(id: string) {
   } catch {
     return null;
   }
+}
+
+export async function getOrganizerPrintSheet(id: string) {
+  const data = await getOrganizerTournament(id);
+  if (!data) return null;
+  const cookie = await requestCookieHeader();
+  let matches = data.matches;
+  let format = data.tournament.format;
+  try {
+    const bracket = await fetchOrganizerBracket(id, { cookie });
+    if (bracket.matches.length > 0) matches = bracket.matches;
+    if (bracket.bracket.format) format = bracket.bracket.format as typeof format;
+  } catch {
+    // Tournament match list is enough when the bracket endpoint is empty.
+  }
+  return {
+    tournament: data.tournament,
+    format,
+    sheet: buildPrintSheet(format, matches),
+  };
 }
 
 export async function getMatchDeskSelection(tournamentId?: string) {

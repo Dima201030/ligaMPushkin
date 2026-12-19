@@ -9,6 +9,7 @@ import {
   MapPin,
   Network,
   Pencil,
+  Printer,
   UserCheck,
   Users,
   Wallet,
@@ -126,6 +127,10 @@ export default async function OrganizerTournamentPage({
             <Link href={`/organizer/tournaments/${tournament.id}/edit`} className="btn btn-secondary btn-sm">
               <Pencil className="size-3.5" aria-hidden="true" />
               Редактировать
+            </Link>
+            <Link href={`/organizer/tournaments/${tournament.id}/print`} className="btn btn-secondary btn-sm">
+              <Printer className="size-3.5" aria-hidden="true" />
+              Печать сетки
             </Link>
             <Link href={`/tournaments/${tournament.slug}`} className="btn btn-primary btn-sm">
               Публичная страница
@@ -267,10 +272,18 @@ export default async function OrganizerTournamentPage({
                 title="Матчи турнира"
                 description={`${matches.length} матчей в расписании`}
                 action={
-                  <Link href={`/organizer/matches?tournament=${tournament.id}`} className="link-arrow text-xs">
-                    Внести счёт
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {matches.length > 0 ? (
+                      <Link href={`/organizer/tournaments/${tournament.id}/print`} className="link-arrow text-xs">
+                        Печать сетки и игр
+                        <Printer className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    ) : null}
+                    <Link href={`/organizer/matches?tournament=${tournament.id}`} className="link-arrow text-xs">
+                      Внести счёт
+                      <ArrowRight className="size-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 }
                 flush
               >
@@ -376,6 +389,10 @@ export default async function OrganizerTournamentPage({
               <Link href={`/organizer/bracket?tournament=${tournament.id}`} className="btn btn-secondary mt-3 w-full">
                 <Network className="size-4" aria-hidden="true" />
                 {isTeams ? "Встречи и пары команд" : "Открыть генератор сеток"}
+              </Link>
+              <Link href={`/organizer/tournaments/${tournament.id}/print`} className="btn btn-secondary mt-2 w-full">
+                <Printer className="size-4" aria-hidden="true" />
+                Печать сетки и игр
               </Link>
             </Panel>
 

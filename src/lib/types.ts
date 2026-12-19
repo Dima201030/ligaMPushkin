@@ -281,6 +281,8 @@ export interface Match {
   bracketStage?: string;
   /** API bracket_key (e.g. A-GAR1M1) — group letter for groups_playoff. */
   bracketKey?: string;
+  /** API position within the round. */
+  position?: number;
   scheduledAt: string;
   court?: string;
   status: MatchStatus;
@@ -289,6 +291,7 @@ export interface Match {
   side1Bye?: boolean;
   side2Bye?: boolean;
   score?: string;
+  scoreSets?: { side1: number; side2: number }[];
   winner: 1 | 2 | null;
   isBye?: boolean;
   isDoubles: boolean;

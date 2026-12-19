@@ -121,6 +121,7 @@ export function mapMatch(raw: ApiMatch, fallbackTitle = "Турнир"): Match {
     roundIndex: raw.round_index,
     bracketStage: raw.stage,
     bracketKey: raw.bracket_key,
+    position: raw.position,
     scheduledAt: raw.scheduled_at ?? new Date().toISOString(),
     court: raw.court ?? undefined,
     status,
@@ -129,6 +130,11 @@ export function mapMatch(raw: ApiMatch, fallbackTitle = "Турнир"): Match {
     side1Bye: Boolean(raw.side1?.is_bye),
     side2Bye: Boolean(raw.side2?.is_bye),
     score: raw.score_text ?? undefined,
+    scoreSets: Array.isArray(raw.score_sets)
+      ? raw.score_sets
+          .filter((set) => Array.isArray(set) && set.length >= 2)
+          .map((set) => ({ side1: Number(set[0]) || 0, side2: Number(set[1]) || 0 }))
+      : undefined,
     winner: raw.winner_side === 1 || raw.winner_side === 2 ? (raw.winner_side as 1 | 2) : null,
     isBye: Boolean(raw.is_bye) || status === "bye",
     isDoubles: ["doubles", "mixed", "teams"].includes(type),

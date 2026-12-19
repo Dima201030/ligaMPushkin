@@ -1,0 +1,244 @@
+.print-sheet-page {
+  background: #f4f5ef;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.print-sheet-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 12px;
+  max-width: 297mm;
+}
+
+.print-sheet {
+  background: #fff;
+  color: #23250f;
+  max-width: 297mm;
+  margin: 0 auto;
+  padding: 10mm 12mm 12mm;
+  border: 1px solid #23250f;
+}
+
+.print-sheet-head {
+  border-bottom: 1.5px solid #23250f;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.print-kicker {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5c5e48;
+}
+
+.print-sheet h1 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.print-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #4c4e38;
+}
+
+.print-empty {
+  margin: 24px 0;
+  font-size: 13px;
+}
+
+.print-block {
+  margin-top: 10px;
+}
+
+.print-block h2,
+.print-group h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.print-groups-playoff {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.print-groups {
+  display: grid;
+  gap: 8px;
+}
+
+.print-groups-many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.print-group {
+  border: 1px solid #23250f;
+  padding: 6px 8px 8px;
+  break-inside: avoid;
+}
+
+.print-group ol,
+.print-rr {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.print-group li,
+.print-rr li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 36px;
+  gap: 6px;
+  align-items: baseline;
+  border-top: 1px solid rgba(35, 37, 15, 0.18);
+  padding: 3px 0;
+  font-size: 12px;
+}
+
+.print-qualify {
+  font-weight: 700;
+}
+
+.print-code {
+  font-variant-numeric: tabular-nums;
+  color: #4c4e38;
+}
+
+.print-qualify .print-code,
+.print-qualify .print-name {
+  color: #23250f;
+}
+
+.print-record {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #4c4e38;
+}
+
+.print-group-matches {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.print-group-matches li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px dashed rgba(35, 37, 15, 0.2);
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+.print-bracket {
+  display: grid;
+  grid-template-columns: repeat(var(--print-rounds, 3), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.print-round-label {
+  margin: 0 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5c5e48;
+}
+
+.print-bracket-matches {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 8px;
+  min-height: 100%;
+}
+
+.print-match {
+  border: 1px solid #23250f;
+  break-inside: avoid;
+}
+
+.print-slot {
+  padding: 4px 6px;
+  font-size: 11px;
+  line-height: 1.25;
+  border-bottom: 1px solid rgba(35, 37, 15, 0.2);
+}
+
+.print-slot-win {
+  font-weight: 700;
+}
+
+.print-match-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 6px 3px;
+  font-size: 10px;
+  color: #5c5e48;
+}
+
+.print-games {
+  break-before: auto;
+}
+
+.print-games table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.print-games th,
+.print-games td {
+  border: 1px solid #23250f;
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.print-games th {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #f4f5ef;
+}
+
+.print-win {
+  font-weight: 700;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .print-sheet-page {
+    background: #fff;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .print-sheet {
+    border: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-games {
+    break-before: page;
+  }
+}

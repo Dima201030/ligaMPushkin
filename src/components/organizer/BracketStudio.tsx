@@ -1143,10 +1143,21 @@ export function BracketStudio({
                     Сохранённая
                   </button>
                 )}
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.print()}>
-                  <Printer className="size-3.5" aria-hidden="true" />
-                  Печать
-                </button>
+                {source?.id ? (
+                  <Link
+                    href={`/organizer/tournaments/${source.id}/print`}
+                    className="btn btn-secondary btn-sm"
+                    target="_blank"
+                  >
+                    <Printer className="size-3.5" aria-hidden="true" />
+                    Печать сетки и игр
+                  </Link>
+                ) : (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.print()}>
+                    <Printer className="size-3.5" aria-hidden="true" />
+                    Печать
+                  </button>
+                )}
                 <button type="button" className="btn btn-secondary btn-sm" onClick={exportCsv} disabled={!previewDraw}>
                   <Download className="size-3.5" aria-hidden="true" />
                   CSV
