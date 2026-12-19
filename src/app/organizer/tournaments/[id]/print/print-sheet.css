@@ -37,7 +37,7 @@
 
 .print-sheet h1 {
   margin: 4px 0 0;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.15;
 }
 
@@ -77,7 +77,7 @@
 }
 
 .print-groups-many {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .print-group {
@@ -167,9 +167,9 @@
 }
 
 .print-slot {
-  padding: 4px 6px;
-  font-size: 11px;
-  line-height: 1.25;
+  padding: 3px 5px;
+  font-size: 10px;
+  line-height: 1.2;
   border-bottom: 1px solid rgba(35, 37, 15, 0.2);
 }
 
@@ -240,5 +240,13 @@
 
   .print-games {
     break-before: page;
+  }
+
+  .print-groups-many {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .print-bracket {
+    gap: 5px;
   }
 }

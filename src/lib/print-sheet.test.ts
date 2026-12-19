@@ -81,6 +81,33 @@ describe("print-sheet", () => {
     expect(sheet.games).toHaveLength(3);
   });
 
+  it("keeps roster order and zero records until a real group match is played", () => {
+    const sheet = buildPrintSheet("groups_playoff", [
+      match({
+        id: "bye",
+        bracketStage: "group",
+        bracketKey: "A-GAR1M1",
+        side1: side("a1", "Иванов", "Иван"),
+        side2: placeholder("Пропуск"),
+        side2Bye: true,
+        status: "bye",
+        winner: 1,
+        isBye: true,
+      }),
+      match({
+        id: "g1",
+        bracketStage: "group",
+        bracketKey: "A-GAR1M2",
+        side1: side("a1", "Иванов", "Иван"),
+        side2: side("a2", "Петров", "Пётр"),
+      }),
+    ]);
+    expect(sheet.groups[0]?.slots.map((slot) => slot.name)).toEqual(["Иванов Иван", "Петров Пётр"]);
+    expect(sheet.groups[0]?.slots[0]?.wins).toBe(0);
+    expect(sheet.groups[0]?.matches).toHaveLength(1);
+    expect(sheet.games).toHaveLength(1);
+  });
+
   it("keeps more than two groups and does not invent a two-group scheme", () => {
     const matches: Match[] = ["A", "B", "C"].flatMap((letter, index) => [
       match({

@@ -77,6 +77,41 @@ function isFinished(match: Match): boolean {
   return FINISHED.has(match.status) || match.status === "walkover";
 }
 
+function isPlayable(match: Match): boolean {
+  return match.status !== "bye" && !match.isBye && !match.side1Bye && !match.side2Bye;
+}
+
+function hasPlayedResults(matches: Match[]): boolean {
+  return matches.some((match) => match.status === "completed" || match.status === "walkover");
+}
+
+function appearanceRows(matches: Match[]): StandingRow[] {
+  const rows: StandingRow[] = [];
+  const seen = new Set<string>();
+  for (const match of matches) {
+    for (const [side, bye] of [
+      [match.side1, match.side1Bye],
+      [match.side2, match.side2Bye],
+    ] as const) {
+      if (bye) continue;
+      const key = sideKey(side);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      rows.push({
+        key,
+        name: printSideName(side),
+        wins: 0,
+        losses: 0,
+        setsFor: 0,
+        setsAgainst: 0,
+        gamesFor: 0,
+        gamesAgainst: 0,
+      });
+    }
+  }
+  return rows;
+}
+
 function matchTitle(match: Match): string {
   return match.stage || match.round || "Матч";
 }
@@ -171,11 +206,7 @@ export function rankPrintStandings(matches: Match[]): StandingRow[] {
   for (const match of matches) {
     const row1 = ensure(match.side1, match.side1Bye);
     const row2 = ensure(match.side2, match.side2Bye);
-    if (match.status === "bye") {
-      if (match.winner === 1 && row1) row1.wins += 1;
-      if (match.winner === 2 && row2) row2.wins += 1;
-      continue;
-    }
+    if (match.status === "bye" || match.isBye) continue;
     if ((match.status === "completed" || match.status === "walkover") && match.winner && row1 && row2) {
       if (match.winner === 1) {
         row1.wins += 1;
@@ -266,7 +297,7 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
   const fillers = new Map<string, string>();
   const groups: PrintSheetGroup[] = letters.map((letter) => {
     const inGroup = sortMatches(groupMatches.filter((match) => groupLetterFromKey(match.bracketKey) === letter));
-    const ranked = rankPrintStandings(inGroup);
+    const ranked = hasPlayedResults(inGroup) ? rankPrintStandings(inGroup) : appearanceRows(inGroup);
     const finished = inGroup.length > 0 && inGroup.every(isFinished);
     const slots = ranked.map((row, index) => {
       const code = `${letter}${index + 1}`;
@@ -283,7 +314,7 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
       letter,
       name: `Группа ${letter}`,
       slots,
-      matches: inGroup.map(toPrintMatch),
+      matches: inGroup.filter(isPlayable).map(toPrintMatch),
       finished,
     };
   });
@@ -325,7 +356,22 @@ export function buildPrintSheet(format: TournamentFormat | string, matches: Matc
       }
     : undefined;
 
-  const games = sortMatches(matches.filter((match) => match.status !== "bye" && !match.isBye)).map(toPrintMatch);
+  const games = [...matches.filter(isPlayable)]
+    .sort((a, b) => {
+      const aGroup = (a.bracketStage || a.round) === "group" ? 0 : 1;
+      const bGroup = (b.bracketStage || b.round) === "group" ? 0 : 1;
+      if (aGroup !== bGroup) return aGroup - bGroup;
+      if (aGroup === 0) {
+        const letter = groupLetterFromKey(a.bracketKey).localeCompare(groupLetterFromKey(b.bracketKey), "en");
+        if (letter !== 0) return letter;
+      }
+      const round = (a.roundIndex ?? 0) - (b.roundIndex ?? 0);
+      if (round !== 0) return round;
+      const pos = (a.position ?? 0) - (b.position ?? 0);
+      if (pos !== 0) return pos;
+      return (a.bracketKey || a.id).localeCompare(b.bracketKey || b.id, "en");
+    })
+    .map(toPrintMatch);
 
   return {
     format,
