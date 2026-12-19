@@ -78,6 +78,37 @@ describe("print-sheet", () => {
     expect(sheet.groups[0]?.slots[0]?.qualifies).toBe(true);
     expect(sheet.playoffRounds[0]?.matches[0]?.side1).toBe("A1 · Иванов Иван");
     expect(sheet.playoffRounds[0]?.matches[0]?.side2).toBe("B1 · Сидоров Сидор");
+  });
+
+  it("fills playoff slots with current group names before the group is finished", () => {
+    const sheet = buildPrintSheet("groups_playoff", [
+      match({
+        id: "g1",
+        bracketStage: "group",
+        bracketKey: "A-GAR1M1",
+        side1: side("a1", "Иванов", "Иван"),
+        side2: side("a2", "Петров", "Пётр"),
+      }),
+      match({
+        id: "g2",
+        bracketStage: "group",
+        bracketKey: "B-GBR1M1",
+        side1: side("b1", "Сидоров", "Сидор"),
+        side2: side("b2", "Козлов", "Козьма"),
+      }),
+      match({
+        id: "sf",
+        stage: "Полуфинал",
+        round: "main",
+        bracketStage: "main",
+        roundIndex: 0,
+        position: 0,
+        side1: placeholder("A1"),
+        side2: placeholder("B1"),
+      }),
+    ]);
+    expect(sheet.playoffRounds[0]?.matches[0]?.side1).toBe("A1 · Иванов Иван");
+    expect(sheet.playoffRounds[0]?.matches[0]?.side2).toBe("B1 · Сидоров Сидор");
     expect(sheet.games).toHaveLength(3);
   });
 

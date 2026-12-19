@@ -162,7 +162,9 @@ export function TournamentPrintSheet({
             ) : null}
 
             {!sideBySide && sheet.playoffRounds.length > 0 ? (
-              <BracketColumns rounds={sheet.playoffRounds} title="Плей-офф" />
+              <div className="print-playoff-page">
+                <BracketColumns rounds={sheet.playoffRounds} title="Плей-офф" />
+              </div>
             ) : null}
             {!sideBySide && sheet.thirdPlace ? (
               <section className="print-block">

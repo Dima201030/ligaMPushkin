@@ -238,6 +238,7 @@
     padding: 0;
   }
 
+  .print-playoff-page,
   .print-games {
     break-before: page;
   }
