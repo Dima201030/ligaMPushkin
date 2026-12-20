@@ -514,6 +514,40 @@ export async function swapBracketSlots(
   };
 }
 
+export async function assignPlayoffSlot(
+  tournamentId: string,
+  input: { matchId: string; side: 1 | 2; playerId?: string },
+): Promise<{ bracket: BracketMeta; matches: Match[] }> {
+  const { response, data } = await apiRequest<{
+    bracket: {
+      status: string;
+      version: number;
+      published_at?: string | null;
+      third_place: boolean;
+      format: string;
+      match_count?: number;
+    };
+    matches: ApiMatch[];
+  } & ApiErrorBody>(`/organizer/tournaments/${encodeURIComponent(tournamentId)}/bracket/playoff-slot`, {
+    method: "POST",
+    body: JSON.stringify({
+      match_id: input.matchId,
+      side: input.side,
+      player_id: input.playerId ?? "",
+    }),
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status, data?.code, data?.message ?? "Не удалось выбрать игрока");
+  }
+  const title = data?.matches?.[0]?.tournament_title;
+  return {
+    bracket: data?.bracket
+      ? mapBracketMeta(data.bracket)
+      : { status: "published", version: 0, thirdPlace: false, format: "groups_playoff", matchCount: 0 },
+    matches: (data?.matches ?? []).map((item) => mapMatch(item, title)),
+  };
+}
+
 export async function publishBracket(tournamentId: string): Promise<BracketMeta> {
   const { response, data } = await apiRequest<{
     bracket: {
