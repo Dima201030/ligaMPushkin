@@ -26,14 +26,26 @@ export default async function OrganizerTournamentLivePage({
   const data = await getOrganizerLiveDesk(id);
   if (!data) notFound();
 
-  const { tournament, matches, confirmed, bracket } = data;
+  const { tournament, matches, confirmed, bracket, participants } = data;
+  const playoffEntrants = participants
+    .filter((item) => item.status === "confirmed")
+    .map((item) => {
+      const player = `${item.player.lastName} ${item.player.firstName}`.trim();
+      const partner = item.partner ? `${item.partner.lastName} ${item.partner.firstName}`.trim() : "";
+      return {
+        playerId: item.playerId,
+        partnerId: item.partnerId,
+        label: partner ? `${player} / ${partner}` : player,
+      };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, "ru"));
 
   return (
     <>
       <OrganizerHeader
         eyebrow="Турнир · проведение"
         title={tournament.title}
-        description="Рабочая сетка на время турнира: группы, выход в плей-офф, финал и завершение. Счёт вносится прямо в клетке или матче."
+        description="Рабочая сетка на время турнира: группы, ручной выбор игроков плей-офф, финал и завершение. Счёт вносится прямо в клетке или матче."
         meta={<StatusPill status={tournament.status} />}
         actions={
           <>
@@ -59,6 +71,7 @@ export default async function OrganizerTournamentLivePage({
             status: tournament.status,
           }}
           confirmedCount={confirmed}
+          playoffEntrants={playoffEntrants}
           initialMatches={matches}
           initialBracket={bracket}
         />

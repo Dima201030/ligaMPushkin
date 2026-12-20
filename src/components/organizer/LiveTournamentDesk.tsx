@@ -16,6 +16,7 @@ import { FORMAT_LABEL } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api/client";
 import {
+  assignPlayoffSlot,
   disqualifyMatch,
   fetchOrganizerBracket,
   generateBracket,
@@ -49,6 +50,12 @@ type BestOf = 1 | 3;
 type StageTab = "groups" | "playoff";
 
 const EMPTY_SET: SetRow = { a: "", b: "" };
+
+export type LivePlayoffEntrant = {
+  playerId: string;
+  partnerId?: string;
+  label: string;
+};
 
 function scoreTextToRows(score: string | undefined, bestOf: BestOf): SetRow[] {
   if (!score?.trim()) {
@@ -100,6 +107,7 @@ function mutationErrorMessage(err: unknown, fallback: string): string {
 export function LiveTournamentDesk({
   tournament,
   confirmedCount,
+  playoffEntrants,
   initialMatches,
   initialBracket,
 }: {
@@ -112,6 +120,7 @@ export function LiveTournamentDesk({
     status: TournamentStatus;
   };
   confirmedCount: number;
+  playoffEntrants: LivePlayoffEntrant[];
   initialMatches: Match[];
   initialBracket: BracketMeta;
 }) {
@@ -349,6 +358,26 @@ export function LiveTournamentDesk({
     }
   }
 
+  async function pickPlayoffPlayer(match: Match, side: 1 | 2, playerId: string) {
+    if (isScored(match) || match.status === "cancelled") return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await assignPlayoffSlot(tournament.id, {
+        matchId: match.id,
+        side,
+        playerId: playerId || undefined,
+      });
+      setMatches(result.matches);
+      setBracket(result.bracket);
+      setNotice(playerId ? "Игрок поставлен в плей-офф." : "Слот плей-офф возвращён к автоматическому выходу.");
+    } catch (err) {
+      setError(mutationErrorMessage(err, "Не удалось выбрать игрока"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function advanceStatus(next: TournamentStatus, label: string) {
     setBusy(true);
     setError(null);
@@ -384,7 +413,7 @@ export function LiveTournamentDesk({
             {FORMAT_LABEL[tournament.format]} · {grid.scoredCount} сыграно · {grid.pendingCount} ждут счёта
           </p>
           <p className="mt-1 text-sm text-ink-soft">
-            Нажмите ячейку группы или матч плей-офф, чтобы внести счёт. Результат сразу появляется на публичной странице.
+            Нажмите ячейку группы, чтобы внести счёт. В плей-офф сами выберите, кто играет в 1/16, 1/8 и следующих кругах, затем внесите счёт. Результат сразу появляется на публичной странице.
           </p>
           {liveMode === "sse" || liveMode === "poll" ? (
             <p className="mt-2 flex items-center gap-1.5 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
@@ -499,27 +528,51 @@ export function LiveTournamentDesk({
                 title={isGroups ? "Плей-офф" : "Сетка"}
                 description={
                   isGroups
-                    ? "После группы вышедшие сами встают в сетку. Нажмите матч, чтобы внести счёт."
-                    : "Нажмите матч, чтобы внести счёт. Победитель переходит дальше."
+                    ? "Выберите игроков каждого круга сами. Автовыход из группы остаётся подсказкой, его можно заменить. Сыгранный матч не меняется."
+                    : "Выберите, кто играет в каждом круге. Сыгранный матч не меняется. Победитель по-прежнему может пройти дальше сам."
                 }
               >
-                <PlayoffBoard rounds={playoffRounds} onOpen={openEditor} />
+                <PlayoffBoard
+                  rounds={playoffRounds}
+                  entrants={playoffEntrants}
+                  busy={busy}
+                  onOpen={openEditor}
+                  onPick={pickPlayoffPlayer}
+                />
                 {grid.thirdPlace ? (
                   <div className="mt-5">
                     <p className="mb-2 text-[0.66rem] uppercase tracking-[0.12em] text-ink-muted">Матч за 3 место</p>
-                    <PlayoffMatchCard match={grid.thirdPlace} onOpen={openEditor} />
+                    <PlayoffMatchCard
+                      match={grid.thirdPlace}
+                      entrants={playoffEntrants}
+                      busy={busy}
+                      onOpen={openEditor}
+                      onPick={pickPlayoffPlayer}
+                    />
                   </div>
                 ) : null}
                 {grid.lowerRounds.length > 0 ? (
                   <div className="mt-6">
                     <p className="mb-2 text-[0.66rem] uppercase tracking-[0.12em] text-ink-muted">Нижняя сетка</p>
-                    <PlayoffBoard rounds={grid.lowerRounds} onOpen={openEditor} />
+                    <PlayoffBoard
+                      rounds={grid.lowerRounds}
+                      entrants={playoffEntrants}
+                      busy={busy}
+                      onOpen={openEditor}
+                      onPick={pickPlayoffPlayer}
+                    />
                   </div>
                 ) : null}
                 {grid.grandFinal ? (
                   <div className="mt-5">
                     <p className="mb-2 text-[0.66rem] uppercase tracking-[0.12em] text-ink-muted">Гранд-финал</p>
-                    <PlayoffMatchCard match={grid.grandFinal} onOpen={openEditor} />
+                    <PlayoffMatchCard
+                      match={grid.grandFinal}
+                      entrants={playoffEntrants}
+                      busy={busy}
+                      onOpen={openEditor}
+                      onPick={pickPlayoffPlayer}
+                    />
                   </div>
                 ) : null}
               </Panel>
@@ -891,10 +944,16 @@ function CrossCell({
 
 function PlayoffBoard({
   rounds,
+  entrants,
+  busy,
   onOpen,
+  onPick,
 }: {
   rounds: { index: number; label: string; matches: Match[] }[];
+  entrants: LivePlayoffEntrant[];
+  busy: boolean;
   onOpen: (match: Match) => void;
+  onPick: (match: Match, side: 1 | 2, playerId: string) => void;
 }) {
   if (rounds.length === 0) {
     return <p className="text-sm text-ink-muted">Плей-офф появится после сборки сетки.</p>;
@@ -902,11 +961,18 @@ function PlayoffBoard({
   return (
     <div className="flex gap-4 overflow-x-auto pb-2">
       {rounds.map((round) => (
-        <div key={round.index} className="min-w-[15.5rem] flex-1">
+        <div key={round.index} className="min-w-[16.5rem] flex-1">
           <p className="mb-2 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">{round.label}</p>
           <div className="space-y-2">
             {round.matches.map((match) => (
-              <PlayoffMatchCard key={match.id} match={match} onOpen={onOpen} />
+              <PlayoffMatchCard
+                key={match.id}
+                match={match}
+                entrants={entrants}
+                busy={busy}
+                onOpen={onOpen}
+                onPick={onPick}
+              />
             ))}
           </div>
         </div>
@@ -915,17 +981,32 @@ function PlayoffBoard({
   );
 }
 
-function PlayoffMatchCard({ match, onOpen }: { match: Match; onOpen: (match: Match) => void }) {
+function sidePlayerId(match: Match, side: 1 | 2): string {
+  const current = side === 1 ? match.side1 : match.side2;
+  return current.playerIds[0] ?? "";
+}
+
+function PlayoffMatchCard({
+  match,
+  entrants,
+  busy,
+  onOpen,
+  onPick,
+}: {
+  match: Match;
+  entrants: LivePlayoffEntrant[];
+  busy: boolean;
+  onOpen: (match: Match) => void;
+  onPick: (match: Match, side: 1 | 2, playerId: string) => void;
+}) {
   const playable = canEnterScore(match);
   const scored = isScored(match);
+  const locked = scored || match.status === "cancelled";
   return (
-    <button
-      type="button"
-      disabled={!playable}
-      onClick={() => onOpen(match)}
+    <div
       className={cn(
-        "w-full border px-3 py-2.5 text-left transition-colors",
-        playable ? "border-line bg-surface hover:bg-surface-hover" : "border-line/70 bg-canvas-deep/40",
+        "w-full border px-3 py-2.5 text-left",
+        playable ? "border-line bg-surface" : "border-line/70 bg-canvas-deep/40",
         match.status === "live" && "border-negative/50",
       )}
     >
@@ -933,11 +1014,47 @@ function PlayoffMatchCard({ match, onOpen }: { match: Match; onOpen: (match: Mat
         {match.stage}
         {match.status === "live" ? " · идёт" : ""}
       </p>
-      <p className={cn("mt-1 truncate text-sm", match.winner === 1 && "font-medium")}>{liveSideName(match, 1)}</p>
-      <p className={cn("truncate text-sm", match.winner === 2 && "font-medium")}>{liveSideName(match, 2)}</p>
-      <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">
+      {locked ? (
+        <>
+          <p className={cn("mt-1 truncate text-sm", match.winner === 1 && "font-medium")}>{liveSideName(match, 1)}</p>
+          <p className={cn("truncate text-sm", match.winner === 2 && "font-medium")}>{liveSideName(match, 2)}</p>
+        </>
+      ) : (
+        <div className="mt-2 space-y-1.5">
+          {([1, 2] as const).map((side) => {
+            const bye = side === 1 ? match.side1Bye : match.side2Bye;
+            const currentId = sidePlayerId(match, side);
+            return (
+              <label key={side} className="block">
+                <span className="sr-only">
+                  Игрок {side} · {match.stage}
+                </span>
+                <select
+                  className="field text-sm"
+                  disabled={busy}
+                  value={currentId}
+                  onChange={(event) => onPick(match, side, event.target.value)}
+                >
+                  <option value="">{bye ? "Пропуск / авто" : "Автовыход / пусто"}</option>
+                  {entrants.map((entrant) => (
+                    <option key={`${side}-${entrant.playerId}`} value={entrant.playerId}>
+                      {entrant.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          })}
+        </div>
+      )}
+      <button
+        type="button"
+        disabled={!playable || busy}
+        onClick={() => onOpen(match)}
+        className="mt-2 text-[0.72rem] tabular-nums text-ink-soft disabled:text-ink-faint"
+      >
         {scored ? match.score || "результат есть" : playable ? "внести счёт" : "ждём участников"}
-      </p>
-    </button>
+      </button>
+    </div>
   );
 }
