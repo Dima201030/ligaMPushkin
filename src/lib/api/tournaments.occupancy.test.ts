@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { mapTournament, tournamentOccupiedCount } from "./tournaments";
+import {
+  mapTournament,
+  showsRegistrationCapacity,
+  tournamentFreeSpots,
+  tournamentOccupiedCount,
+  tournamentWaitlistCount,
+} from "./tournaments";
 import type { Tournament } from "@/lib/types";
 
 const baseRaw = {
@@ -48,5 +54,14 @@ describe("tournamentOccupiedCount", () => {
       ],
     } as Tournament;
     expect(tournamentOccupiedCount(tournament)).toBe(2);
+  });
+
+  it("counts free seats and waitlist for registration plaques", () => {
+    const mapped = mapTournament({ ...baseRaw, confirmed_count: 9, waitlist_count: 2, max_participants: 12 });
+    expect(tournamentFreeSpots(mapped)).toBe(3);
+    expect(tournamentWaitlistCount(mapped)).toBe(2);
+    expect(showsRegistrationCapacity("registration_soon")).toBe(true);
+    expect(showsRegistrationCapacity("registration_closed")).toBe(true);
+    expect(showsRegistrationCapacity("live")).toBe(false);
   });
 });

@@ -12,12 +12,17 @@ import {
   Users,
 } from "lucide-react";
 import { getHomeData } from "@/lib/data";
-import { tournamentOccupiedCount } from "@/lib/api/tournaments";
+import {
+  showsRegistrationCapacity,
+  tournamentFreeSpots,
+  tournamentOccupiedCount,
+  tournamentWaitlistCount,
+} from "@/lib/api/tournaments";
 import { tournamentPath } from "@/lib/club/tenant";
 import { TYPE_BY_VALUE } from "@/lib/domain";
 import { formatNumber, formatTime, pluralizePlayers, weekday } from "@/lib/utils";
 import { HeroWordmark } from "@/components/ui/HeroWordmark";
-import { CategoryText } from "@/components/ui/Badges";
+import { CategoryText, StatusPill } from "@/components/ui/Badges";
 
 const MONTHS_GENITIVE = [
   "января",
@@ -319,6 +324,9 @@ export default async function HomePage() {
             data.upcoming.map((tournament) => {
               const date = new Date(tournament.startsAt);
               const filled = tournamentOccupiedCount(tournament);
+              const free = tournamentFreeSpots(tournament);
+              const waitlist = tournamentWaitlistCount(tournament);
+              const showCapacity = showsRegistrationCapacity(tournament.status);
               return (
                 <Link
                   key={tournament.id}
@@ -335,7 +343,10 @@ export default async function HomePage() {
                   </div>
 
                   <div className="min-w-0">
-                    <h3 className="text-[1.05rem] font-medium leading-snug transition-opacity group-hover:opacity-60 md:text-[1.4rem]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill status={tournament.status} />
+                    </div>
+                    <h3 className="mt-2 text-[1.05rem] font-medium leading-snug transition-opacity group-hover:opacity-60 md:text-[1.4rem]">
                       {tournament.title}
                     </h3>
                     <p className="mt-1.5 text-[0.62rem] uppercase leading-relaxed tracking-[0.12em] text-ink-muted">
@@ -345,9 +356,19 @@ export default async function HomePage() {
                     </p>
                   </div>
 
-                  <p className="col-start-2 text-xs text-ink-muted md:col-start-auto md:text-right">
-                    {filled} / {tournament.maxParticipants} участников
-                  </p>
+                  <div className="col-start-2 text-xs text-ink-muted md:col-start-auto md:text-right">
+                    <p>
+                      {filled} / {tournament.maxParticipants} участников
+                    </p>
+                    {showCapacity ? (
+                      <p className="mt-1 font-semibold text-ink">
+                        {free > 0 ? `${free} свободно` : "мест нет"}
+                      </p>
+                    ) : null}
+                    {waitlist > 0 ? (
+                      <p className="mt-1 font-semibold text-ink">лист ожидания {waitlist}</p>
+                    ) : null}
+                  </div>
 
                   <span className="col-start-3 row-span-2 grid size-9 place-items-center self-center rounded-full border border-line text-ink-faint transition-colors group-hover:border-ink group-hover:text-ink md:col-start-auto md:row-span-1">
                     <ArrowUpRight className="size-4" aria-hidden="true" />

@@ -1,6 +1,12 @@
 import { ArrowUpRight } from "lucide-react";
 import type { Tournament } from "@/lib/types";
-import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
+import {
+  formatTournamentCreatorLabel,
+  showsRegistrationCapacity,
+  tournamentFreeSpots,
+  tournamentOccupiedCount,
+  tournamentWaitlistCount,
+} from "@/lib/api/tournaments";
 import { tournamentPath } from "@/lib/club/tenant";
 import { TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatMoney, weekday } from "@/lib/utils";
@@ -37,9 +43,10 @@ export function TournamentCard({
 }) {
   const startsAt = new Date(tournament.startsAt);
   const filled = tournamentOccupiedCount(tournament);
-  const free = Math.max(0, tournament.maxParticipants - filled);
+  const free = tournamentFreeSpots(tournament);
+  const waitlist = tournamentWaitlistCount(tournament);
   const isCompleted = tournament.status === "completed";
-  const isOpen = tournament.status === "registration_open";
+  const showCapacity = showsRegistrationCapacity(tournament.status);
   const spotsTone = free <= 0 ? "text-negative" : free <= 4 ? "text-warning" : "text-positive";
   const winners = tournament.winners?.filter((item) => item.place === 1);
   const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
@@ -53,11 +60,11 @@ export function TournamentCard({
           ) : (
             <div className="size-full court-pattern-static" aria-hidden="true" />
           )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 px-3.5 pt-3.5 sm:px-4 sm:pt-4">
-            <span className="pointer-events-auto max-w-[62%] rounded-full bg-navy/55 p-0.5">
-              <StatusPill status={tournament.status} tone="dark" className="max-w-full" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-2 px-3.5 pt-3.5 sm:px-4 sm:pt-4">
+            <span className="pointer-events-auto max-w-full shrink-0 rounded-full bg-navy/55 p-0.5">
+              <StatusPill status={tournament.status} tone="dark" className="max-w-full whitespace-normal" />
             </span>
-            <span className="pointer-events-auto shrink-0 rounded-full bg-navy/55 p-0.5">
+            <span className="pointer-events-auto ml-auto shrink-0 rounded-full bg-navy/55 p-0.5">
               <CategoryBadge category={tournament.category} tone="dark" />
             </span>
           </div>
@@ -93,9 +100,14 @@ export function TournamentCard({
               <span>
                 {TYPE_BY_VALUE[tournament.type].label} · {filled} / {tournament.maxParticipants}{" "}
                 {isPairs(tournament.type) ? "пар" : "игроков"}
-                {isOpen ? (
+                {showCapacity ? (
                   <span className={cn("ml-1.5 font-semibold", spotsTone)}>
                     · {free > 0 ? `${free} свободно` : "мест нет"}
+                  </span>
+                ) : null}
+                {waitlist > 0 ? (
+                  <span className="ml-1.5 font-semibold text-ink">
+                    · лист ожидания {waitlist}
                   </span>
                 ) : null}
               </span>

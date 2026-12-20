@@ -8,6 +8,7 @@ import {
   cancelRegistration,
   createRegistration,
   tournamentOccupiedCount,
+  tournamentWaitlistCount,
 } from "@/lib/api/tournaments";
 import { fetchPlayers } from "@/lib/api/players";
 import { cn, formatDateTime, plural, relativeDeadline } from "@/lib/utils";
@@ -63,6 +64,7 @@ export function RegistrationPanel({
 
   const confirmed = tournamentOccupiedCount(tournament);
   const free = Math.max(0, tournament.maxParticipants - confirmed);
+  const waitlist = tournamentWaitlistCount(tournament);
   const isOpen = tournament.status === "registration_open";
   const isCompleted = tournament.status === "completed";
   const daysLeft = Math.ceil(
@@ -225,6 +227,16 @@ export function RegistrationPanel({
       {isOpen && free === 0 ? (
         <p className="mt-2 text-[0.68rem] font-medium text-warning">
           Свободных мест нет — новые заявки пойдут в лист ожидания.
+        </p>
+      ) : null}
+      {waitlist > 0 ? (
+        <p className="mt-2 text-[0.68rem] font-medium text-ink">
+          Лист ожидания: {waitlist}
+        </p>
+      ) : null}
+      {tournament.status === "registration_soon" ? (
+        <p className="mt-2 text-[0.68rem] font-medium text-ink">
+          Открытие регистрации: {formatDateTime(tournament.registrationOpensAt)}
         </p>
       ) : null}
 
@@ -394,7 +406,7 @@ export function RegistrationPanel({
         {!isOpen && !isCompleted && (
           <p className="mt-2 text-center text-[0.68rem] text-ink-muted">
             {tournament.status === "registration_soon"
-              ? "Регистрация откроется позже"
+              ? `Регистрация откроется ${formatDateTime(tournament.registrationOpensAt)}`
               : "Следите за обновлениями"}
           </p>
         )}

@@ -238,6 +238,29 @@ export function tournamentOccupiedCount(tournament: Tournament): number {
   return 0;
 }
 
+/** Free seats for capacity plaques. One seat is one player or one pair. */
+export function tournamentFreeSpots(tournament: Tournament): number {
+  return Math.max(0, tournament.maxParticipants - tournamentOccupiedCount(tournament));
+}
+
+/** Waitlist size from the list payload, or from loaded registrations. */
+export function tournamentWaitlistCount(tournament: Tournament): number {
+  if (typeof tournament.waitlistCount === "number" && Number.isFinite(tournament.waitlistCount)) {
+    return Math.max(0, tournament.waitlistCount);
+  }
+  return tournament.participants.filter((item) => item.status === "waitlist").length;
+}
+
+/** Registration plaques stay on the card while the calendar still talks about seats. */
+export function showsRegistrationCapacity(status: Tournament["status"]): boolean {
+  return (
+    status === "registration_soon" ||
+    status === "registration_open" ||
+    status === "registration_closed" ||
+    status === "scheduled"
+  );
+}
+
 export function mapRegistration(raw: ApiRegistration): Registration & {
   id: string;
   player?: { id: string; firstName: string; lastName: string; level: string; slug: string; category: CategorySlug; rating: number };

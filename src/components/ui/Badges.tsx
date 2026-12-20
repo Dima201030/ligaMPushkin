@@ -106,7 +106,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "badge",
+        "badge max-w-full",
         dark ? "border" : STATUS_TONE[item.tone],
         status === "registration_open" && "badge-breathe",
         className,

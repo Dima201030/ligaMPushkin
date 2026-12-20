@@ -8,7 +8,11 @@ import {
   Users,
 } from "lucide-react";
 import { fetchSession } from "@/lib/api/auth";
-import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
+import {
+  formatTournamentCreatorLabel,
+  tournamentOccupiedCount,
+  tournamentWaitlistCount,
+} from "@/lib/api/tournaments";
 import { getTournamentPage } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
 import { CATEGORY_BY_SLUG, FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE, entryFeeForUnit, entryFeeUnitLabel } from "@/lib/domain";
@@ -49,6 +53,7 @@ export async function TournamentDetailView({
   const winners = tournament.winners ?? [];
   const filled = tournamentOccupiedCount({ ...tournament, participants });
   const free = Math.max(0, tournament.maxParticipants - filled);
+  const waitlist = tournamentWaitlistCount({ ...tournament, participants });
   const daysLeft = Math.ceil(
     (new Date(tournament.registrationClosesAt).getTime() - Date.now()) / 86_400_000,
   );
@@ -189,9 +194,25 @@ export async function TournamentDetailView({
                   <p className="mt-1 text-xs text-ink-muted">из {tournament.maxParticipants}</p>
                 </div>
                 <div>
+                  <p className="stat-label">Открытие регистрации</p>
+                  <p className="mt-1.5 text-sm font-semibold">{formatDateTime(tournament.registrationOpensAt)}</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {tournament.status === "registration_soon"
+                      ? "Скоро откроется регистрация"
+                      : "Запись открывается с этой даты"}
+                  </p>
+                </div>
+                <div>
                   <p className="stat-label">Дедлайн регистрации</p>
                   <p className={cn("mt-1.5 text-sm font-semibold", deadlineTone)}>{formatDateTime(tournament.registrationClosesAt)}</p>
                   <p className={cn("mt-1 text-xs font-medium", deadlineTone)}>{relativeDeadline(tournament.registrationClosesAt)}</p>
+                </div>
+                <div>
+                  <p className="stat-label">Лист ожидания</p>
+                  <p className="mt-1.5 text-sm font-semibold">{waitlist}</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {waitlist > 0 ? "заявки ждут свободное место" : "очередь пуста"}
+                  </p>
                 </div>
               </div>
 
@@ -398,9 +419,9 @@ export async function TournamentDetailView({
                   href={tournamentPath(item.clubSlug, item.slug)}
                   className="card-flat group p-4"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <StatusPill status={item.status} />
                     <CategoryBadge category={item.category} />
-                    <span className="text-[0.66rem] text-ink-muted">{new Date(item.startsAt).getFullYear()}</span>
                   </div>
                   <p className="mt-3 text-sm font-semibold group-hover:text-accent">{item.title}</p>
                   <p className="mt-1 text-xs text-ink-muted">
