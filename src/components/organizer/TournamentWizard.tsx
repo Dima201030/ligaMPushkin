@@ -29,7 +29,7 @@ import {
 import { TOURNAMENT_LIMITS, validateTournamentFields } from "@/lib/tournament-limits";
 import { REGULATION_PRESETS } from "@/lib/handbook";
 import { cn, formatDate, formatMoney, formatTime, plural } from "@/lib/utils";
-import { CategoryBadge } from "@/components/ui/Badges";
+import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { MiniLabel, Panel } from "./OrganizerUI";
 import { TeamConfigEditor, defaultTeamConfig } from "./TeamConfigEditor";
 import { TournamentCreatorField, type CreatorOption } from "./TournamentCreatorField";
@@ -54,6 +54,7 @@ interface FormState {
   surface: Surface;
   format: TournamentFormat;
   startsAt: string;
+  registrationOpensAt: string;
   registrationClosesAt: string;
   venueId: string;
   venueCourts: string;
@@ -78,8 +79,21 @@ function defaultDates() {
   const deadline = new Date(start);
   deadline.setDate(deadline.getDate() - 2);
   deadline.setHours(20, 0, 0, 0);
-  return { start: toLocalInput(start), deadline: toLocalInput(deadline) };
+  return {
+    start: toLocalInput(start),
+    opens: toLocalInput(new Date()),
+    deadline: toLocalInput(deadline),
+  };
 }
+
+const PUBLISH_OPTIONS: {
+  value: FormState["publish"];
+  hint: string;
+}[] = [
+  { value: "draft", hint: "Виден только организаторам" },
+  { value: "registration_soon", hint: "На сайте, без приёма заявок" },
+  { value: "registration_open", hint: "Игроки могут записываться" },
+];
 
 export function TournamentWizard({
   venues,
@@ -121,6 +135,7 @@ export function TournamentWizard({
     surface: "hard",
     format: "olympic",
     startsAt: dates.start,
+    registrationOpensAt: dates.opens,
     registrationClosesAt: dates.deadline,
     venueId: venues[0]?.id ?? "v1",
     venueCourts: String(venues[0]?.courts ?? 1),
@@ -161,6 +176,7 @@ export function TournamentWizard({
       description: form.description,
       regulations: form.regulations,
       startsAt: form.startsAt,
+      registrationOpensAt: form.registrationOpensAt,
       registrationClosesAt: form.registrationClosesAt,
       maxParticipants: form.maxParticipants,
       entryFee: form.entryFee,
@@ -169,6 +185,9 @@ export function TournamentWizard({
     }) as Partial<Record<keyof FormState, string>>;
     if (!form.clubSlug.trim()) {
       fieldErrors.clubSlug = "Выберите клуб для карточки турнира";
+    }
+    if (!form.registrationOpensAt) {
+      fieldErrors.registrationOpensAt = "Укажите дату открытия регистрации";
     }
     return fieldErrors;
   }, [form]);
@@ -182,7 +201,7 @@ export function TournamentWizard({
   const checklist = [
     { label: "Клуб на карточке", done: Boolean(form.clubSlug) },
     { label: "Название и описание", done: form.title.trim().length >= 3 },
-    { label: "Даты и дедлайн", done: Boolean(form.startsAt && form.registrationClosesAt) },
+    { label: "Даты и дедлайн", done: Boolean(form.startsAt && form.registrationOpensAt && form.registrationClosesAt) },
     { label: "Формат и вместимость", done: Number(form.maxParticipants) >= 4 },
     { label: "Регламент", done: form.regulations.trim().length >= 20 },
     { label: "Площадка и корты", done: Boolean(venue) && courts >= TOURNAMENT_LIMITS.venueCourtsMin },
@@ -206,6 +225,7 @@ export function TournamentWizard({
       format: form.format,
       status: form.publish,
       startsAt: new Date(form.startsAt).toISOString(),
+      registrationOpensAt: new Date(form.registrationOpensAt).toISOString(),
       registrationClosesAt: new Date(form.registrationClosesAt).toISOString(),
       venueName: venue?.name,
       venueAddress: venue?.address,
@@ -260,6 +280,20 @@ export function TournamentWizard({
             <div>
               <dt className="stat-label">Тип</dt>
               <dd className="mt-1 text-sm">{TYPE_BY_VALUE[form.type].label}</dd>
+            </div>
+            <div>
+              <dt className="stat-label">Статус</dt>
+              <dd className="mt-1">
+                <StatusPill status={form.publish} />
+              </dd>
+            </div>
+            <div>
+              <dt className="stat-label">Открытие регистрации</dt>
+              <dd className="mt-1 text-sm">
+                {form.registrationOpensAt
+                  ? `${formatDate(form.registrationOpensAt)}, ${formatTime(form.registrationOpensAt)}`
+                  : "—"}
+              </dd>
             </div>
             <div>
               <dt className="stat-label">Старт</dt>
@@ -329,6 +363,7 @@ export function TournamentWizard({
             <MiniLabel>Турнир</MiniLabel>
             <p className="mt-1 text-sm text-ink">{form.title || "Без названия"}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
+              <StatusPill status={form.publish} />
               <CategoryBadge category={form.category} />
               <span className="badge badge-neutral">{TYPE_BY_VALUE[form.type].label}</span>
             </div>
@@ -586,7 +621,7 @@ export function TournamentWizard({
           </label>
         </Panel>
 
-        <Panel title="03 · Даты и корты" description="Расписание и дедлайн регистрации.">
+        <Panel title="03 · Даты и корты" description="Расписание, открытие регистрации и дедлайн.">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="field-label">Старт турнира</span>
@@ -597,6 +632,18 @@ export function TournamentWizard({
                 onChange={(event) => update("startsAt", event.target.value)}
               />
               {attempted && errors.startsAt && <span className="mt-1 block text-[0.68rem] text-negative">{errors.startsAt}</span>}
+            </label>
+            <label className="block">
+              <span className="field-label">Открытие регистрации</span>
+              <input
+                type="datetime-local"
+                className={cn("field", attempted && errors.registrationOpensAt && "border-negative")}
+                value={form.registrationOpensAt}
+                onChange={(event) => update("registrationOpensAt", event.target.value)}
+              />
+              {attempted && errors.registrationOpensAt && (
+                <span className="mt-1 block text-[0.68rem] text-negative">{errors.registrationOpensAt}</span>
+              )}
             </label>
             <label className="block">
               <span className="field-label">Регистрация закрывается</span>
@@ -653,11 +700,7 @@ export function TournamentWizard({
 
         <Panel title="04 · Публикация" description="Определяет видимость турнира и приём заявок.">
           <div className="grid gap-2 sm:grid-cols-3">
-            {[
-              { value: "draft", label: "Черновик", hint: "Виден только организаторам" },
-              { value: "registration_soon", label: "Анонс", hint: "На сайте, без приёма заявок" },
-              { value: "registration_open", label: "Открыть регистрацию", hint: "Игроки могут записываться" },
-            ].map((item) => (
+            {PUBLISH_OPTIONS.map((item) => (
               <label
                 key={item.value}
                 className={cn(
@@ -670,10 +713,10 @@ export function TournamentWizard({
                     type="radio"
                     name="publish"
                     checked={form.publish === item.value}
-                    onChange={() => update("publish", item.value as FormState["publish"])}
+                    onChange={() => update("publish", item.value)}
                     className="size-3.5 accent-[var(--color-accent)]"
                   />
-                  <span className="text-[0.76rem] font-medium text-ink">{item.label}</span>
+                  <StatusPill status={item.value} />
                 </span>
                 <span className="mt-1 block pl-5 text-[0.64rem] text-ink-muted">{item.hint}</span>
               </label>
@@ -723,6 +766,7 @@ export function TournamentWizard({
           <Panel title="Предпросмотр карточки">
             <div className="wizard-card-preview" key={`${form.title}-${form.category}-${form.type}-${form.startsAt}`}>
             <div className="flex flex-wrap items-center gap-1.5">
+              <StatusPill status={form.publish} />
               <CategoryBadge category={form.category} />
               <span className="badge badge-neutral">{TYPE_BY_VALUE[form.type].label}</span>
             </div>
@@ -740,6 +784,15 @@ export function TournamentWizard({
               <p className="flex items-center gap-2">
                 <CalendarDays className="size-3.5 text-ink-faint" aria-hidden="true" />
                 {form.startsAt ? `${formatDate(form.startsAt)}, ${formatTime(form.startsAt)}` : "Дата не выбрана"}
+              </p>
+              <p>
+                Открытие регистрации:{" "}
+                {form.registrationOpensAt
+                  ? `${formatDate(form.registrationOpensAt)}, ${formatTime(form.registrationOpensAt)}`
+                  : "не указано"}
+              </p>
+              <p>
+                Свободно: {Number(form.maxParticipants) || 0} · лист ожидания 0
               </p>
               <p className="flex items-center gap-2">
                 <MapPin className="size-3.5 text-ink-faint" aria-hidden="true" />
