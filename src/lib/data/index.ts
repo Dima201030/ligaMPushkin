@@ -22,10 +22,11 @@ import {
   fetchOrganizerBracket,
   fetchOrganizerMatches,
   fetchOrganizerTournamentMatches,
+  fetchPlayerMatches,
   fetchTournamentMatches,
 } from "@/lib/api/matches";
 import { buildPrintSheet } from "@/lib/print-sheet";
-import { fetchAllPlayers, fetchPlayerBySlug } from "@/lib/api/players";
+import { fetchAllPlayers, fetchPlayerBySlug, fetchPlayerRatingEvents } from "@/lib/api/players";
 import { fetchRankings } from "@/lib/api/rankings";
 import {
   fetchEventBySlug,
@@ -284,17 +285,26 @@ export async function getPlayerProfile(slug: string) {
     if (!rawPlayer) return null;
     const player = { ...rawPlayer, city: publicCity(rawPlayer.city) };
 
-    const [globalRankings, categoryRankings] = await Promise.all([
+    const [globalRankings, categoryRankings, matches, awards] = await Promise.all([
       fetchRankings({}, { cookie }),
       fetchRankings({ category: player.category }, { cookie }),
+      fetchPlayerMatches(slug, { cookie }).catch(() => []),
+      fetchPlayerRatingEvents(slug, { cookie, limit: 50 }).catch(() => []),
     ]);
     const rank = globalRankings.rows.find((entry) => entry.playerId === player.id)?.position ?? 0;
     const categoryRank =
       categoryRankings.rows.find((entry) => entry.playerId === player.id)?.position ?? 0;
+    const orderedMatches = [...matches].sort((a, b) => {
+      const aTime = Date.parse(a.scheduledAt);
+      const bTime = Date.parse(b.scheduledAt);
+      if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) return bTime - aTime;
+      return b.id.localeCompare(a.id);
+    });
 
     return {
       player,
-      matches: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
+      matches: orderedMatches,
+      awards,
       titles: [] as { year: number; tournamentTitle: string; type: TournamentType; place: 1 | 2 | 3 | 4 }[],
       rank,
       categoryRank,

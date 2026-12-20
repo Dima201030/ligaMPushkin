@@ -27,6 +27,7 @@ export interface ApiMatch {
   tournament_slug?: string;
   tournament_title?: string;
   tournament_type?: string;
+  tournament_status?: string;
   bracket_key: string;
   stage: string;
   round_index: number;
@@ -139,6 +140,7 @@ export function mapMatch(raw: ApiMatch, fallbackTitle = "Турнир"): Match {
     isBye: Boolean(raw.is_bye) || status === "bye",
     isDoubles: ["doubles", "mixed", "teams"].includes(type),
     version: raw.version,
+    tournamentStatus: raw.tournament_status,
   };
 }
 
@@ -678,6 +680,22 @@ export async function disqualifyMatch(
     throw new ApiError(response.status, data?.code, data?.message ?? "Не удалось дисквалифицировать");
   }
   return mapMatch(data.match);
+}
+
+export async function fetchPlayerMatches(
+  slug: string,
+  opts?: { cookie?: string },
+): Promise<Match[]> {
+  const { response, data } = await apiRequest<{ matches: ApiMatch[] }>(
+    `/players/${encodeURIComponent(slug)}/matches`,
+    {
+      absolute: typeof window === "undefined",
+      headers: opts?.cookie ? { Cookie: opts.cookie } : undefined,
+    },
+  );
+  if (response.status === 404) return [];
+  await throwIfNotOk(response, data as ApiErrorBody | undefined, "Не удалось загрузить матчи");
+  return (data?.matches ?? []).map((item) => mapMatch(item));
 }
 
 export async function fetchMyMatches(opts?: { cookie?: string }): Promise<Match[]> {

@@ -126,3 +126,60 @@ export async function fetchPlayerBySlug(
   await throwIfNotOk(response, data as ApiErrorBody | undefined, "Не удалось загрузить игрока");
   return data?.player ? mapPlayer(data.player) : null;
 }
+
+export interface PlayerRatingEvent {
+  id: string;
+  kind: string;
+  reason: string;
+  pointsDelta: number;
+  ratingDelta: number;
+  ratingAfter: number;
+  pointsAfter: number;
+  tournamentId?: string;
+  tournamentSlug?: string;
+  tournamentTitle?: string;
+  matchId?: string;
+  createdAt: string;
+}
+
+export async function fetchPlayerRatingEvents(
+  slug: string,
+  opts?: { cookie?: string; limit?: number },
+): Promise<PlayerRatingEvent[]> {
+  const limit = opts?.limit ?? 50;
+  const { response, data } = await apiRequest<{
+    events: Array<{
+      id: string;
+      kind: string;
+      reason: string;
+      points_delta: number;
+      rating_delta: number;
+      rating_after: number;
+      points_after: number;
+      tournament_id?: string;
+      tournament_slug?: string;
+      tournament_title?: string;
+      match_id?: string;
+      created_at: string;
+    }>;
+  }>(`/players/${encodeURIComponent(slug)}/rating-events?limit=${limit}`, {
+    absolute: typeof window === "undefined",
+    headers: opts?.cookie ? { Cookie: opts.cookie } : undefined,
+  });
+  if (response.status === 404) return [];
+  await throwIfNotOk(response, data as ApiErrorBody | undefined, "Не удалось загрузить начисления");
+  return (data?.events ?? []).map((event) => ({
+    id: event.id,
+    kind: event.kind,
+    reason: event.reason,
+    pointsDelta: event.points_delta,
+    ratingDelta: event.rating_delta,
+    ratingAfter: event.rating_after,
+    pointsAfter: event.points_after,
+    tournamentId: event.tournament_id,
+    tournamentSlug: event.tournament_slug,
+    tournamentTitle: event.tournament_title,
+    matchId: event.match_id,
+    createdAt: event.created_at,
+  }));
+}
