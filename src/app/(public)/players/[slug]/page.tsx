@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Award, MapPin, Trophy, UserPlus } from "lucide-react";
 import { getPlayerProfile } from "@/lib/data";
 import { CATEGORY_BY_SLUG } from "@/lib/domain";
-import { cn, formatDate, formatRating, publicCity, winRate } from "@/lib/utils";
+import { formatAwardAmount, formatAwardReason } from "@/lib/rating-award";
+import { cn, formatDate, formatDateShort, formatRating, publicCity, winRate } from "@/lib/utils";
 import { FormDots, RatingChart, WinRateRing } from "@/components/charts";
 import { Breadcrumbs } from "@/components/ui/Section";
 import {
@@ -35,7 +36,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
   const profile = await getPlayerProfile(slug);
   if (!profile) notFound();
 
-  const { player, matches, titles, rank, categoryRank, form } = profile;
+  const { player, matches, awards, titles, rank, categoryRank, form } = profile;
   const rate = winRate(player.wins, player.losses);
   const totalMatches = player.wins + player.losses;
   const category = CATEGORY_BY_SLUG[player.category];
@@ -110,6 +111,47 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
               <RatingChart values={player.trend} className="mt-4" />
             </section>
 
+            <section className="border-t border-line pt-6">
+              <div className="mb-3">
+                <h2 className="text-xl">Начисления</h2>
+                <p className="mt-1 text-xs text-ink-muted">За что начислены очки и рейтинг</p>
+              </div>
+              {awards.length > 0 ? (
+                <ul className="divide-y divide-divider border-y border-line">
+                  {awards.map((award) => {
+                    const tournamentHref = award.tournamentSlug
+                      ? `/tournaments/${award.tournamentSlug}`
+                      : null;
+                    return (
+                      <li key={award.id} className="flex items-start justify-between gap-4 py-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-ink">
+                            {formatAwardReason(award.reason, award.kind)}
+                          </p>
+                          <p className="mt-1 text-xs text-ink-muted">
+                            {tournamentHref ? (
+                              <Link href={tournamentHref} className="font-medium text-ink-soft hover:text-accent">
+                                {award.tournamentTitle || "Турнир"}
+                              </Link>
+                            ) : (
+                              <span>{award.tournamentTitle || "Без турнира"}</span>
+                            )}
+                            <span className="text-ink-faint"> · </span>
+                            <span>{formatDateShort(award.createdAt)}</span>
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-right text-sm font-bold tabular-nums text-ink">
+                          {formatAwardAmount(award.pointsDelta, award.ratingDelta)}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-muted">Пока нет начислений.</p>
+              )}
+            </section>
+
             <section>
               <div className="mb-3 flex items-end justify-between gap-4">
                 <div>
@@ -117,7 +159,11 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
                   <p className="mt-1 text-xs text-ink-muted">{matches.length} матчей на платформе · {totalMatches} по статистике профиля</p>
                 </div>
               </div>
-              <MatchTimeline matches={matches} />
+              {matches.length > 0 ? (
+                <MatchTimeline matches={matches} />
+              ) : (
+                <p className="text-sm text-ink-muted">Матчей пока нет.</p>
+              )}
             </section>
 
             <section className="border-t border-line pt-6">
