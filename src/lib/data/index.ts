@@ -295,9 +295,12 @@ export async function getPlayerProfile(slug: string) {
     const categoryRank =
       categoryRankings.rows.find((entry) => entry.playerId === player.id)?.position ?? 0;
     const orderedMatches = [...matches].sort((a, b) => {
-      const aTime = Date.parse(a.scheduledAt);
-      const bTime = Date.parse(b.scheduledAt);
-      if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) return bTime - aTime;
+      const aTime = a.scheduledAt ? Date.parse(a.scheduledAt) : Number.NaN;
+      const bTime = b.scheduledAt ? Date.parse(b.scheduledAt) : Number.NaN;
+      const aOk = Number.isFinite(aTime);
+      const bOk = Number.isFinite(bTime);
+      if (aOk && bOk && aTime !== bTime) return bTime - aTime;
+      if (aOk !== bOk) return aOk ? -1 : 1;
       return b.id.localeCompare(a.id);
     });
 

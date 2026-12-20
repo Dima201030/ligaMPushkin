@@ -123,7 +123,7 @@ export function mapMatch(raw: ApiMatch, fallbackTitle = "Турнир"): Match {
     bracketStage: raw.stage,
     bracketKey: raw.bracket_key,
     position: raw.position,
-    scheduledAt: raw.scheduled_at ?? new Date().toISOString(),
+    scheduledAt: raw.scheduled_at ?? "",
     court: raw.court ?? undefined,
     status,
     side1: mapSide(raw.side1),
