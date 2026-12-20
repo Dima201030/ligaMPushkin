@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Player } from "@/lib/types";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
-import { cn, winRate } from "@/lib/utils";
+import { cn, formatRating, winRate } from "@/lib/utils";
 
 /** Face / stats flip card for player grids. */
 export function PlayerCardFlip({ player, className }: { player: Player; className?: string }) {
@@ -32,7 +32,7 @@ export function PlayerCardFlip({ player, className }: { player: Player; classNam
         </div>
         <div className="player-flip-back" aria-hidden={!flipped}>
           <p className="stat-label">Рейтинг</p>
-          <p className="display mt-1 text-2xl tabular-nums">{player.rating}</p>
+          <p className="display mt-1 text-2xl tabular-nums">{formatRating(player.rating)}</p>
           <p className="mt-4 text-xs text-ink-muted">
             {player.wins}W · {player.losses}L · {rate}%
           </p>

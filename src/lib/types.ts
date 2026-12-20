@@ -286,6 +286,8 @@ export interface Match {
   scheduledAt: string;
   court?: string;
   status: MatchStatus;
+  /** Tournament status, used to hide open-match plaques after the event is finished. */
+  tournamentStatus?: string;
   side1: MatchSide;
   side2: MatchSide;
   side1Bye?: boolean;

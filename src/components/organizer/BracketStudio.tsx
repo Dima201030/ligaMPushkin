@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { Match, TeamConfig, TournamentFormat } from "@/lib/types";
 import { FORMATS, FORMAT_LABEL, TYPE_BY_VALUE } from "@/lib/domain";
-import { cn } from "@/lib/utils";
+import { cn, formatRating } from "@/lib/utils";
 import {
   generateDraw,
   normalizeQualifiers,
@@ -896,6 +896,7 @@ export function BracketStudio({
                 format={source.format}
                 config={teamConfig}
                 players={source.teamPlayers ?? []}
+                tournamentStatus={source.status}
               />
             </Panel>
           </div>
@@ -1071,7 +1072,7 @@ export function BracketStudio({
                       </span>
                     )}
                   </div>
-                  <span className="text-[0.6rem] tabular-nums text-ink-faint">{entry.rating}</span>
+                  <span className="text-[0.6rem] tabular-nums text-ink-faint">{formatRating(entry.rating ?? 0)}</span>
                 </li>
               );
             })}

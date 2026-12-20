@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { CategorySlug, Player } from "@/lib/types";
 import { CATEGORIES, CATEGORY_BY_SLUG } from "@/lib/domain";
-import { cn, formatNumber, publicCity, winRate } from "@/lib/utils";
+import { cn, formatNumber, formatRating, publicCity, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -137,7 +137,7 @@ export function PlayersExplorer({ rows }: { rows: { player: Player; rank: number
                     {player.firstName} {player.lastName}
                   </Link>
                   <CategoryBadge category={player.category} />
-                  <span className="w-14 text-right font-bold tabular-nums text-navy">{player.rating}</span>
+                  <span className="w-14 text-right font-bold tabular-nums text-navy">{formatRating(player.rating)}</span>
                   <span className="w-12 text-right text-xs tabular-nums text-ink-muted">{rate}%</span>
                 </div>
               );
@@ -188,7 +188,7 @@ export function PlayersExplorer({ rows }: { rows: { player: Player; rank: number
                       </div>
                     </td>
                     <td><CategoryBadge category={player.category} /></td>
-                    <td className="text-right font-bold tabular-nums text-navy">{player.rating}</td>
+                    <td className="text-right font-bold tabular-nums text-navy">{formatRating(player.rating)}</td>
                     <td className="text-right tabular-nums text-ink-soft">{formatNumber(player.points)}</td>
                     <td className="text-right text-xs tabular-nums text-ink-muted">
                       {player.wins} / {player.losses}

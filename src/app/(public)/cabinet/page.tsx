@@ -11,7 +11,7 @@ import {
 import { getCabinetData } from "@/lib/data";
 import { isOrganizerRole } from "@/lib/api/auth";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
-import { formatDate, formatNumber, publicCity, publicPhone, winRate } from "@/lib/utils";
+import { formatDate, formatNumber, formatRating, publicCity, publicPhone, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { MatchRow } from "@/components/domain/MatchRow";
@@ -125,7 +125,7 @@ export default async function CabinetPage() {
             </div>
             <div className="flex gap-8 border-t border-white/15 pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0">
               <div>
-                <p className="display text-[2rem] leading-none text-white">{player.rating}</p>
+                <p className="display text-[2rem] leading-none text-white">{formatRating(player.rating)}</p>
                 <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-white/45">рейтинг</p>
               </div>
               <div>

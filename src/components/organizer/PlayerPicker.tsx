@@ -15,7 +15,7 @@ import { Check, ChevronDown, Search, X } from "lucide-react";
 import { CATEGORY_BY_SLUG } from "@/lib/domain";
 import { searchPlayers, type SearchablePlayer } from "@/lib/player-search";
 import type { CategorySlug } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatRating } from "@/lib/utils";
 import { CategoryText } from "@/components/ui/Badges";
 
 export interface PlayerPickerOption extends SearchablePlayer {
@@ -369,7 +369,7 @@ export function PlayerPicker({
                               <CategoryText category={player.level!} className="text-[0.62rem]" />
                             ) : null}
                             {typeof player.rating === "number" ? (
-                              <span className="tabular-nums">рейтинг {player.rating}</span>
+                              <span className="tabular-nums">рейтинг {formatRating(player.rating)}</span>
                             ) : null}
                             {player.city ? <span>{player.city}</span> : null}
                             {player.email ? <span className="truncate">{player.email}</span> : null}

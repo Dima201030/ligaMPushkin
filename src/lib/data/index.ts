@@ -176,6 +176,7 @@ export async function getTournamentPage(slug: string, opts?: { clubSlug?: string
     } catch {
       matches = [];
     }
+    matches = matches.map((match) => ({ ...match, tournamentStatus: tournament.status }));
     return {
       tournament,
       matches,
@@ -478,12 +479,20 @@ export async function getCabinetData() {
     reason: event.reason,
   }));
 
+  const statusByTournament = new Map(
+    registrations.map((registration) => [registration.tournamentId, registration.tournamentStatus]),
+  );
+  const stampedMatches = matches.map((match) => ({
+    ...match,
+    tournamentStatus: statusByTournament.get(match.tournamentId) ?? match.tournamentStatus,
+  }));
+
   return {
     session,
     player,
     registrations,
-    matches,
-    upcoming: matches
+    matches: stampedMatches,
+    upcoming: stampedMatches
       .filter((match) => match.status === "scheduled" || match.status === "live")
       .sort((a, b) => +new Date(a.scheduledAt) - +new Date(b.scheduledAt)),
     ranking,
@@ -579,6 +588,7 @@ export async function getOrganizerTournament(id: string) {
     } catch {
       matches = [];
     }
+    matches = matches.map((match) => ({ ...match, tournamentStatus: tournament.status }));
     return {
       tournament,
       participants,
@@ -659,12 +669,20 @@ export async function getMatchDeskSelection(tournamentId?: string) {
     // Tournament-scoped desk must use the tournament matches endpoint: the global
     // /organizer/matches list is filtered by X-Club-Slug (default tenant) and
     // drops cross-club team rubbers (e.g. Kaliningrad).
-    const matches = selected
-      ? await fetchOrganizerTournamentMatches(selected.id, {
-          cookie,
-          clubSlug: selected.clubSlug,
-        })
-      : await fetchOrganizerMatches({ cookie });
+    const matches = (
+      selected
+        ? await fetchOrganizerTournamentMatches(selected.id, {
+            cookie,
+            clubSlug: selected.clubSlug,
+          })
+        : await fetchOrganizerMatches({ cookie })
+    ).map((match) => ({
+      ...match,
+      tournamentStatus:
+        selected?.status ??
+        tournaments.find((item) => item.id === match.tournamentId)?.status ??
+        match.tournamentStatus,
+    }));
 
     const counts = new Map<string, { live: number; scheduled: number; completed: number; total: number }>();
     for (const match of matches) {
@@ -845,6 +863,11 @@ export async function getOrganizerDashboard() {
       }[],
       tournaments: upcoming,
       results: matches
+        .map((match) => ({
+          ...match,
+          tournamentStatus:
+            tournaments.find((item) => item.id === match.tournamentId)?.status ?? match.tournamentStatus,
+        }))
         .filter((match) => match.status === "completed" || match.status === "walkover")
         .slice(0, 5),
       audit: [] as { id: string; actor: string; action: string; entity: string; createdAt: string }[],
@@ -859,6 +882,11 @@ export async function getOrganizerDashboard() {
       }[],
       players,
       matches: matches
+        .map((match) => ({
+          ...match,
+          tournamentStatus:
+            tournaments.find((item) => item.id === match.tournamentId)?.status ?? match.tournamentStatus,
+        }))
         .filter((match) => match.status === "live" || match.status === "scheduled")
         .slice(0, 8),
       news,

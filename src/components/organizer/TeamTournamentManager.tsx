@@ -39,6 +39,7 @@ import {
   type TiePairingRubber,
 } from "@/lib/api/teams";
 import { cn, formatDateTime } from "@/lib/utils";
+import { hideFinishedTournamentOpenPlaque } from "@/lib/domain";
 import { minPlayersToField } from "./TeamConfigEditor";
 import { pairingDraftFromRubbers, type PairingDraft } from "./pairingDraft";
 import { PlayerPicker } from "./PlayerPicker";
@@ -83,12 +84,14 @@ export function TeamTournamentManager({
   format,
   config,
   players,
+  tournamentStatus,
 }: {
   tournamentId: string;
   tournamentSlug: string;
   format: string;
   config: TeamConfig;
   players: TeamPlayerOption[];
+  tournamentStatus?: string;
 }) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [ties, setTies] = useState<TeamTie[]>([]);
@@ -856,7 +859,9 @@ export function TeamTournamentManager({
                               <span className="text-[0.82rem] font-medium text-ink">
                                 {tie.homeTeam?.name ?? "Победитель пары"} — {tie.awayTeam?.name ?? "Победитель пары"}
                               </span>
-                              <span className={tieStatusClass(tie.status)}>{MATCH_STATUS_LABEL[tie.status] ?? tie.status}</span>
+                              {hideFinishedTournamentOpenPlaque(tie.status, tournamentStatus) ? null : (
+                                <span className={tieStatusClass(tie.status)}>{MATCH_STATUS_LABEL[tie.status] ?? tie.status}</span>
+                              )}
                               {tie.winnerTeamId ? (
                                 <span className="text-[0.62rem] text-positive">
                                   Победа: {tie.homeTeam?.id === tie.winnerTeamId ? tie.homeTeam?.name : tie.awayTeam?.name}
@@ -997,7 +1002,10 @@ export function TeamTournamentManager({
                                       <li key={rubber.id} className="flex flex-wrap items-center justify-between gap-2 text-[0.68rem]">
                                         <span className="text-ink-soft">{rubber.label}</span>
                                         <span className="text-ink-muted">
-                                          {rubber.scoreText ?? MATCH_STATUS_LABEL[rubber.status ?? "scheduled"]}
+                                          {rubber.scoreText ??
+                                            (hideFinishedTournamentOpenPlaque(rubber.status ?? "scheduled", tournamentStatus)
+                                              ? "—"
+                                              : MATCH_STATUS_LABEL[rubber.status ?? "scheduled"])}
                                         </span>
                                       </li>
                                     ))}

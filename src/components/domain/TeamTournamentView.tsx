@@ -7,6 +7,7 @@ import type { Team, TeamTie } from "@/lib/types";
 import { getPublicTeams, getPublicTies } from "@/lib/api/teams";
 import { cn, formatDateTime } from "@/lib/utils";
 import { canSeePublicLineup } from "@/components/domain/publicLineupVisibility";
+import { hideFinishedTournamentOpenPlaque } from "@/lib/domain";
 
 const STATUS_LABEL: Record<string, string> = {
   scheduled: "Запланирована",
@@ -21,7 +22,15 @@ function fullName(player: { firstName: string; lastName: string }) {
   return `${player.firstName} ${player.lastName}`.trim();
 }
 
-export function TeamTournamentView({ slug, clubSlug }: { slug: string; clubSlug?: string }) {
+export function TeamTournamentView({
+  slug,
+  clubSlug,
+  tournamentStatus,
+}: {
+  slug: string;
+  clubSlug?: string;
+  tournamentStatus?: string;
+}) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [ties, setTies] = useState<TeamTie[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -116,7 +125,7 @@ export function TeamTournamentView({ slug, clubSlug }: { slug: string; clubSlug?
                 </p>
                 <ul className="divide-y divide-line">
                   {list.map((tie) => (
-                    <PublicTie key={tie.id} tie={tie} />
+                    <PublicTie key={tie.id} tie={tie} tournamentStatus={tournamentStatus} />
                   ))}
                 </ul>
               </div>
@@ -128,7 +137,7 @@ export function TeamTournamentView({ slug, clubSlug }: { slug: string; clubSlug?
   );
 }
 
-function PublicTie({ tie }: { tie: TeamTie }) {
+function PublicTie({ tie, tournamentStatus }: { tie: TeamTie; tournamentStatus?: string }) {
   const [open, setOpen] = useState(false);
   const canSeeLineup = canSeePublicLineup(tie);
   const bothPublished = tie.homeLineupPublished && tie.awayLineupPublished;
@@ -154,18 +163,20 @@ function PublicTie({ tie }: { tie: TeamTie }) {
             <span className="text-[0.84rem] font-medium text-ink">
               {homeName} — {awayName}
             </span>
-            <span
-              className={cn(
-                "badge text-[0.55rem]",
-                tie.status === "live"
-                  ? "badge-negative"
-                  : finished
-                    ? "badge-positive"
-                    : "badge-neutral",
-              )}
-            >
-              {STATUS_LABEL[tie.status] ?? tie.status}
-            </span>
+            {hideFinishedTournamentOpenPlaque(tie.status, tournamentStatus) ? null : (
+              <span
+                className={cn(
+                  "badge text-[0.55rem]",
+                  tie.status === "live"
+                    ? "badge-negative"
+                    : finished
+                      ? "badge-positive"
+                      : "badge-neutral",
+                )}
+              >
+                {STATUS_LABEL[tie.status] ?? tie.status}
+              </span>
+            )}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.62rem] text-ink-muted">
             <span>{tie.scheduledAt ? formatDateTime(tie.scheduledAt) : "Время уточняется"}</span>
@@ -210,7 +221,10 @@ function PublicTie({ tie }: { tie: TeamTie }) {
                     {canSeeLineup && rubber.away.length > 0 ? rubber.away.map(fullName).join(" / ") : "—"}
                   </td>
                   <td className="py-1.5 text-right tabular-nums text-ink">
-                    {rubber.scoreText ?? STATUS_LABEL[rubber.status ?? "scheduled"]}
+                    {rubber.scoreText ??
+                      (hideFinishedTournamentOpenPlaque(rubber.status ?? "scheduled", tournamentStatus)
+                        ? "—"
+                        : STATUS_LABEL[rubber.status ?? "scheduled"])}
                   </td>
                 </tr>
               ))}
@@ -223,7 +237,10 @@ function PublicTie({ tie }: { tie: TeamTie }) {
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-[0.72rem] font-medium text-ink-soft">{rubber.label}</p>
                   <p className="text-[0.78rem] tabular-nums text-ink">
-                    {rubber.scoreText ?? STATUS_LABEL[rubber.status ?? "scheduled"]}
+                    {rubber.scoreText ??
+                      (hideFinishedTournamentOpenPlaque(rubber.status ?? "scheduled", tournamentStatus)
+                        ? "—"
+                        : STATUS_LABEL[rubber.status ?? "scheduled"])}
                   </p>
                 </div>
                 <div className="mt-1.5 space-y-1 text-[0.72rem] text-ink">

@@ -132,6 +132,15 @@ export const MATCH_STATUS_LABEL: Record<MatchStatus, string> = {
   bye: "Пропуск",
 };
 
+/** Hide «Запланирован» / «Идёт» once the tournament itself is finished. */
+export function hideFinishedTournamentOpenPlaque(
+  matchStatus: string | undefined,
+  tournamentStatus?: string | null,
+) {
+  if (tournamentStatus !== "completed") return false;
+  return matchStatus === "scheduled" || matchStatus === "live";
+}
+
 export const RATING_RULES = [
   "Очки начисляются за число побед в сетке, её размер, категорию и тип турнира.",
   "В зачёт входят лучшие 10 одиночных и 5 парных результатов за последние 52 недели.",

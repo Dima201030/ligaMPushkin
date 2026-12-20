@@ -27,7 +27,7 @@ import {
 } from "@/lib/api/tournaments";
 import { fetchOrganizerPlayersList } from "@/lib/api/organizer-ratings";
 import { REGISTRATION_STATUS_LABEL, FORMAT_LABEL, STATUS_BY_VALUE } from "@/lib/domain";
-import { cn, formatDateTime, formatMoney } from "@/lib/utils";
+import { cn, formatDateTime, formatMoney, formatRating } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
@@ -651,7 +651,7 @@ export function ParticipantsManager({
                   </Link>
                 </td>
                 <td><CategoryBadge category={row.category} withName={false} /></td>
-                <td className="text-right text-[0.72rem] tabular-nums">{row.rating}</td>
+                <td className="text-right text-[0.72rem] tabular-nums">{formatRating(row.rating)}</td>
                 <td className="text-[0.7rem] text-ink-soft">
                   {isPairs && editingPairId === row.registrationId ? (
                     <div className="min-w-[12rem] space-y-2 py-1">
@@ -819,7 +819,7 @@ export function ParticipantsManager({
                 </Link>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <CategoryBadge category={row.category} withName={false} />
-                  <span className="text-[0.72rem] tabular-nums text-ink-soft">{row.rating}</span>
+                  <span className="text-[0.72rem] tabular-nums text-ink-soft">{formatRating(row.rating)}</span>
                   <span className={cn("badge", TONE[row.status])}>
                     {REGISTRATION_STATUS_LABEL[row.status]}
                   </span>

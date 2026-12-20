@@ -122,6 +122,7 @@ export function MatchScoreDesk({ matches, lockTournament = false }: { matches: M
     setMatches: setItems,
     mode: liveMode,
     updatedAt: liveUpdatedAt,
+    tournamentStatus: liveTournamentStatus,
   } = useTournamentMatchesLive(
     { kind: "organizer", tournamentId: liveTournamentId ?? "" },
     {
@@ -518,7 +519,11 @@ export function MatchScoreDesk({ matches, lockTournament = false }: { matches: M
                   </div>
                 </div>
 
-                <MatchRow match={match} showTournament={false} />
+                <MatchRow
+                  match={match}
+                  showTournament={false}
+                  tournamentStatus={liveTournamentStatus || match.tournamentStatus || matches[0]?.tournamentStatus}
+                />
 
                 {isEditing && (
                   <div className="border-t border-line bg-canvas-deep/60 px-4 py-5">
