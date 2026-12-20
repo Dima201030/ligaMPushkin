@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bell, Check } from "lucide-react";
-import { cn, formatDate, formatDateShort, formatDayMonth } from "@/lib/utils";
+import { cn, formatDate, formatDateShort, formatDayMonth, formatRating } from "@/lib/utils";
 import { REGISTRATION_STATUS_LABEL } from "@/lib/domain";
 import type { CategorySlug, RegistrationStatus } from "@/lib/types";
 import { CategoryText } from "@/components/ui/Badges";
@@ -322,7 +322,7 @@ export function RatingHistoryTable({
                   {row.delta > 0 ? "+" : ""}
                   {row.delta}
                 </td>
-                <td className="whitespace-nowrap text-right font-bold tabular-nums">{row.after}</td>
+                <td className="whitespace-nowrap text-right font-bold tabular-nums">{formatRating(row.after)}</td>
               </tr>
             ))}
           </tbody>
@@ -349,7 +349,7 @@ export function RatingHistoryTable({
                 {row.delta > 0 ? "+" : ""}
                 {row.delta}
               </p>
-              <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">{row.after}</p>
+              <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">{formatRating(row.after)}</p>
             </div>
           </li>
         ))}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { daysUntil, plural, pluralizePlayers, publicCity, publicPhone, winRate } from "./utils";
+import { daysUntil, formatRating, plural, pluralizePlayers, publicCity, publicPhone, winRate } from "./utils";
+import { hideFinishedTournamentOpenPlaque } from "./domain";
 
 describe("publicCity", () => {
   it("hides legacy club city values", () => {
@@ -59,6 +60,24 @@ describe("winRate", () => {
   it("computes the percentage", () => {
     expect(winRate(3, 1)).toBe(75);
     expect(winRate(1, 2)).toBe(33);
+  });
+});
+
+describe("formatRating", () => {
+  it("rounds Elo to a whole number", () => {
+    expect(formatRating(1154.8671774055624)).toBe("1155");
+    expect(formatRating(1215.6)).toBe("1216");
+    expect(formatRating(1200)).toBe("1200");
+  });
+});
+
+describe("hideFinishedTournamentOpenPlaque", () => {
+  it("hides scheduled and live plaques only on a completed tournament", () => {
+    expect(hideFinishedTournamentOpenPlaque("scheduled", "completed")).toBe(true);
+    expect(hideFinishedTournamentOpenPlaque("live", "completed")).toBe(true);
+    expect(hideFinishedTournamentOpenPlaque("completed", "completed")).toBe(false);
+    expect(hideFinishedTournamentOpenPlaque("scheduled", "live")).toBe(false);
+    expect(hideFinishedTournamentOpenPlaque("live", "scheduled")).toBe(false);
   });
 });
 

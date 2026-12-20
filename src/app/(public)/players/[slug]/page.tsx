@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Award, MapPin, Trophy, UserPlus } from "lucide-react";
 import { getPlayerProfile } from "@/lib/data";
 import { CATEGORY_BY_SLUG } from "@/lib/domain";
-import { cn, formatDate, publicCity, winRate } from "@/lib/utils";
+import { cn, formatDate, formatRating, publicCity, winRate } from "@/lib/utils";
 import { FormDots, RatingChart, WinRateRing } from "@/components/charts";
 import { Breadcrumbs } from "@/components/ui/Section";
 import {
@@ -26,7 +26,7 @@ export async function generateMetadata({
   if (!profile) return { title: "Игрок не найден" };
   return {
     title: `${profile.player.firstName} ${profile.player.lastName}`,
-    description: `Профиль игрока OTLA: ${profile.player.category}, рейтинг ${profile.player.rating}.`,
+    description: `Профиль игрока OTLA: ${profile.player.category}, рейтинг ${formatRating(profile.player.rating)}.`,
   };
 }
 

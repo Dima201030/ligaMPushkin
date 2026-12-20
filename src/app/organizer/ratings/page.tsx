@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Minus, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { getRatingDesk } from "@/lib/data";
 import { CATEGORIES, RATING_RULES } from "@/lib/domain";
-import { cn, formatDateShort, formatNumber, timeAgo } from "@/lib/utils";
+import { cn, formatDateShort, formatNumber, formatRating, timeAgo } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { OrganizerHeader, OrgStat, Panel, MiniLabel } from "@/components/organizer/OrganizerUI";
@@ -119,7 +119,7 @@ export default async function OrganizerRatingsPage() {
                           <td className="text-right text-[0.72rem] tabular-nums text-ink-soft">
                             {formatNumber(row.points)}
                           </td>
-                          <td className="text-right text-[0.76rem] tabular-nums text-ink">{row.rating}</td>
+                          <td className="text-right text-[0.76rem] tabular-nums text-ink">{formatRating(row.rating)}</td>
                           <td>
                             <Link
                               href={`/players/${row.player.slug}`}
@@ -179,7 +179,7 @@ export default async function OrganizerRatingsPage() {
                           </span>
                         </span>
                         <span className="shrink-0 text-right">
-                          <span className="block text-[0.9rem] tabular-nums text-ink">{row.rating}</span>
+                          <span className="block text-[0.9rem] tabular-nums text-ink">{formatRating(row.rating)}</span>
                           <span className="mt-1 block text-[0.66rem] tabular-nums text-ink-muted">
                             {formatNumber(row.points)} очк.
                           </span>
@@ -221,7 +221,7 @@ export default async function OrganizerRatingsPage() {
                           {entry.delta > 0 ? "+" : ""}
                           {entry.delta}
                         </td>
-                        <td className="text-right tabular-nums">{entry.after}</td>
+                        <td className="text-right tabular-nums">{formatRating(entry.after)}</td>
                         <td className="text-[0.68rem] text-ink-muted">{entry.reason}</td>
                       </tr>
                     ))}
@@ -249,7 +249,7 @@ export default async function OrganizerRatingsPage() {
                         {entry.delta > 0 ? "+" : ""}
                         {entry.delta}
                       </p>
-                      <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">{entry.after}</p>
+                      <p className="mt-1 text-[0.72rem] tabular-nums text-ink-soft">{formatRating(entry.after)}</p>
                     </div>
                   </li>
                 ))}

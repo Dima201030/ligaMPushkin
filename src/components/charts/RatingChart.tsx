@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, formatRating } from "@/lib/utils";
 import { CountUp } from "@/components/motion/CountUp";
 import { prefersReducedMotion } from "@/lib/motion/reduced-motion";
 
@@ -83,7 +83,7 @@ export function RatingChart({
         </div>
         <p className={cn("text-xs font-bold", delta >= 0 ? "text-positive" : "text-negative")}>
           {delta >= 0 ? "+" : ""}
-          {delta} за период
+          {formatRating(delta)} за период
         </p>
       </div>
       <svg
@@ -135,9 +135,9 @@ export function RatingChart({
         ))}
       </svg>
       <div className="mt-2 flex justify-between text-[0.65rem] font-medium text-ink-faint">
-        <span>{first.value}</span>
+        <span>{formatRating(first.value)}</span>
         <span>{caption}</span>
-        <span>{last.value}</span>
+        <span>{formatRating(last.value)}</span>
       </div>
     </div>
   );

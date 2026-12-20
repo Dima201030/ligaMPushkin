@@ -112,7 +112,12 @@ function cellScore(match: Match, rowIsSide1: boolean): string {
   return "";
 }
 
-function groupCells(rowKey: string, keys: string[], matches: Match[]): LiveGridCell[] {
+function groupCells(
+  rowKey: string,
+  keys: string[],
+  matches: Match[],
+  tournamentStatus?: string,
+): LiveGridCell[] {
   return keys.map((otherKey) => {
     if (otherKey === rowKey) {
       return { matchId: null, text: "", result: "self", playable: false };
@@ -125,7 +130,7 @@ function groupCells(rowKey: string, keys: string[], matches: Match[]): LiveGridC
     if (!isScored(meeting) || !meeting.winner) {
       return {
         matchId: meeting.id,
-        text: meeting.status === "live" ? "идёт" : "",
+        text: meeting.status === "live" && tournamentStatus !== "completed" ? "идёт" : "",
         result: "pending",
         playable,
       };
@@ -189,7 +194,13 @@ function roundsFrom(matches: Match[], fallback: string): LivePlayoffRound[] {
     }));
 }
 
-function slotsFor(matches: Match[], codesPrefix: string, qualifiers: number, rankedNames: Map<string, { name: string; tableName: string; wins: number; losses: number; points: number; place: number | null; qualifies: boolean; code: string }>): LiveGridSlot[] {
+function slotsFor(
+  matches: Match[],
+  codesPrefix: string,
+  qualifiers: number,
+  rankedNames: Map<string, { name: string; tableName: string; wins: number; losses: number; points: number; place: number | null; qualifies: boolean; code: string }>,
+  tournamentStatus?: string,
+): LiveGridSlot[] {
   const appearance = appearanceKeys(matches);
   const keysFromRank = [...rankedNames.keys()];
   const keys = keysFromRank.length > 0 ? keysFromRank : appearance.map((row) => row.key);
@@ -206,7 +217,7 @@ function slotsFor(matches: Match[], codesPrefix: string, qualifiers: number, ran
       losses: ranked?.losses ?? 0,
       points: ranked?.points ?? 0,
       place: ranked?.place ?? null,
-      cells: groupCells(key, keys, matches),
+      cells: groupCells(key, keys, matches, tournamentStatus),
     };
   });
 }
@@ -217,7 +228,7 @@ export function liveSideName(match: Match, side: 1 | 2): string {
   return printSideName(current, bye);
 }
 
-export function buildLiveGrid(format: string, matches: Match[]): LiveGrid {
+export function buildLiveGrid(format: string, matches: Match[], tournamentStatus?: string): LiveGrid {
   const sheet = buildPrintSheet(format, matches);
   const groupMatches = matches.filter((match) => matchStage(match) === "group");
   const letters = [...new Set(groupMatches.map((match) => groupLetterFromKey(match.bracketKey)).filter(Boolean))].sort();
@@ -249,7 +260,7 @@ export function buildLiveGrid(format: string, matches: Match[]): LiveGrid {
     return {
       letter,
       name: `Группа ${letter}`,
-      slots: slotsFor(inGroup, letter, sheet.qualifiersPerGroup, ranked),
+      slots: slotsFor(inGroup, letter, sheet.qualifiersPerGroup, ranked, tournamentStatus),
       matches: inGroup.filter((match) => !isByeMatch(match)),
       finished: Boolean(printed?.finished),
     };
@@ -292,7 +303,7 @@ export function buildLiveGrid(format: string, matches: Match[]): LiveGrid {
     roundRobin = {
       letter: "",
       name: "Круговая таблица",
-      slots: slotsFor(matches, "", 1, ranked),
+      slots: slotsFor(matches, "", 1, ranked, tournamentStatus),
       matches: sortMatches(matches.filter((match) => !isByeMatch(match))),
       finished: matches.filter((match) => !isByeMatch(match)).every(isScored),
     };

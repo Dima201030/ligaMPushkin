@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CategorySlug } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatRating } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 
@@ -45,7 +45,7 @@ export function PlayerMini({
         <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
           {category ? <CategoryBadge category={category} withName={false} /> : null}
           {showRating && player.rating != null ? (
-            <span className="text-[0.6rem] tabular-nums text-ink-faint">{player.rating}</span>
+            <span className="text-[0.6rem] tabular-nums text-ink-faint">{formatRating(player.rating)}</span>
           ) : null}
         </span>
       )}

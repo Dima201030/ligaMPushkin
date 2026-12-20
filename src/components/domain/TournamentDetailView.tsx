@@ -271,12 +271,14 @@ export async function TournamentDetailView({
               <TeamTournamentView
                 slug={tournament.slug}
                 clubSlug={clubSlug ?? tournament.clubSlug}
+                tournamentStatus={tournament.status}
               />
             ) : (
               <TournamentMatchBoard
                 slug={tournament.slug}
                 clubSlug={clubSlug ?? tournament.clubSlug}
                 initialMatches={matches}
+                tournamentStatus={tournament.status}
               />
             )}
 

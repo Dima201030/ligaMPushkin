@@ -159,7 +159,10 @@ export function LiveTournamentDesk({
   );
 
   const liveStatus = (tournamentStatus as TournamentStatus) || status;
-  const grid = useMemo(() => buildLiveGrid(tournament.format, matches), [tournament.format, matches]);
+  const grid = useMemo(
+    () => buildLiveGrid(tournament.format, matches, liveStatus),
+    [tournament.format, matches, liveStatus],
+  );
   const playoffRounds = playoffRoundsFor(grid, tournament.format);
   const editing = matches.find((match) => match.id === editingId) ?? null;
   const locked = hasRecordedResults(matches);
@@ -536,6 +539,7 @@ export function LiveTournamentDesk({
                   rounds={playoffRounds}
                   entrants={playoffEntrants}
                   busy={busy}
+                  tournamentStatus={liveStatus}
                   onOpen={openEditor}
                   onPick={pickPlayoffPlayer}
                 />
@@ -546,6 +550,7 @@ export function LiveTournamentDesk({
                       match={grid.thirdPlace}
                       entrants={playoffEntrants}
                       busy={busy}
+                      tournamentStatus={liveStatus}
                       onOpen={openEditor}
                       onPick={pickPlayoffPlayer}
                     />
@@ -558,6 +563,7 @@ export function LiveTournamentDesk({
                       rounds={grid.lowerRounds}
                       entrants={playoffEntrants}
                       busy={busy}
+                      tournamentStatus={liveStatus}
                       onOpen={openEditor}
                       onPick={pickPlayoffPlayer}
                     />
@@ -570,6 +576,7 @@ export function LiveTournamentDesk({
                       match={grid.grandFinal}
                       entrants={playoffEntrants}
                       busy={busy}
+                      tournamentStatus={liveStatus}
                       onOpen={openEditor}
                       onPick={pickPlayoffPlayer}
                     />
@@ -946,12 +953,14 @@ function PlayoffBoard({
   rounds,
   entrants,
   busy,
+  tournamentStatus,
   onOpen,
   onPick,
 }: {
   rounds: { index: number; label: string; matches: Match[] }[];
   entrants: LivePlayoffEntrant[];
   busy: boolean;
+  tournamentStatus?: string;
   onOpen: (match: Match) => void;
   onPick: (match: Match, side: 1 | 2, playerId: string) => void;
 }) {
@@ -970,6 +979,7 @@ function PlayoffBoard({
                 match={match}
                 entrants={entrants}
                 busy={busy}
+                tournamentStatus={tournamentStatus}
                 onOpen={onOpen}
                 onPick={onPick}
               />
@@ -990,12 +1000,14 @@ function PlayoffMatchCard({
   match,
   entrants,
   busy,
+  tournamentStatus,
   onOpen,
   onPick,
 }: {
   match: Match;
   entrants: LivePlayoffEntrant[];
   busy: boolean;
+  tournamentStatus?: string;
   onOpen: (match: Match) => void;
   onPick: (match: Match, side: 1 | 2, playerId: string) => void;
 }) {
@@ -1012,7 +1024,7 @@ function PlayoffMatchCard({
     >
       <p className="text-[0.58rem] uppercase tracking-[0.12em] text-ink-muted">
         {match.stage}
-        {match.status === "live" ? " · идёт" : ""}
+        {match.status === "live" && tournamentStatus !== "completed" ? " · идёт" : ""}
       </p>
       {locked ? (
         <>

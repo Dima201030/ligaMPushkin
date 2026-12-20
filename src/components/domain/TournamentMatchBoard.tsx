@@ -11,15 +11,18 @@ export function TournamentMatchBoard({
   slug,
   clubSlug,
   initialMatches,
+  tournamentStatus,
 }: {
   slug: string;
   clubSlug?: string;
   initialMatches: Match[];
+  tournamentStatus?: string;
 }) {
-  const { matches, mode, updatedAt } = useTournamentMatchesLive(
+  const { matches, mode, updatedAt, tournamentStatus: liveTournamentStatus } = useTournamentMatchesLive(
     { kind: "public", slug, clubSlug },
     { initialMatches, enabled: true },
   );
+  const plaqueTournamentStatus = liveTournamentStatus || tournamentStatus;
   const [pulse, setPulse] = useState(false);
   const prevUpdated = useRef<number | null>(null);
 
@@ -69,7 +72,12 @@ export function TournamentMatchBoard({
       {matches.length > 0 ? (
         <div className="divide-y divide-divider">
           {matches.map((match) => (
-            <MatchRow key={match.id} match={match} showTournament={false} />
+            <MatchRow
+              key={match.id}
+              match={match}
+              showTournament={false}
+              tournamentStatus={plaqueTournamentStatus}
+            />
           ))}
         </div>
       ) : (

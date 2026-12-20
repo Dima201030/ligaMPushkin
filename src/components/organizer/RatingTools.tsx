@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Calculator, CheckCircle2, RefreshCw, SlidersHorizontal } from "lucide-react";
 import type { CategorySlug } from "@/lib/types";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber, formatRating } from "@/lib/utils";
 import { applyManualRating, snapshotRatings } from "@/lib/api/organizer-ratings";
 import { DemoNote, MiniLabel } from "./OrganizerUI";
 import { CategoryText } from "@/components/ui/Badges";
@@ -123,7 +123,7 @@ export function ManualAdjustment({
       return;
     }
     setSaved(
-      `${player.name}: ${numericDelta > 0 ? "+" : ""}${numericDelta}, ориентир рейтинга ${nextRating}.`,
+      `${player.name}: ${numericDelta > 0 ? "+" : ""}${numericDelta}, ориентир рейтинга ${formatRating(nextRating)}.`,
     );
     setReason("");
   }
@@ -157,7 +157,7 @@ export function ManualAdjustment({
         <div className="border-b border-line pb-1.5">
           <MiniLabel>Станет</MiniLabel>
           <p className="mt-0.5 text-sm tabular-nums text-ink">
-            {nextRating}
+            {formatRating(nextRating)}
             <span className="ml-1 text-[0.6rem] text-ink-faint">очков рейтинга</span>
           </p>
         </div>

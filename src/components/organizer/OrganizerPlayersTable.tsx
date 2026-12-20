@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { CategorySlug, Player, ProfileVerificationStatus } from "@/lib/types";
 import { CATEGORIES } from "@/lib/domain";
-import { cn, formatDateShort, winRate } from "@/lib/utils";
+import { cn, formatDateShort, formatRating, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryText } from "@/components/ui/Badges";
 import { Modal } from "@/components/motion/Modal";
@@ -332,7 +332,7 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
                         {label}
                       </span>
                     </td>
-                    <td className="text-right text-[0.78rem] tabular-nums text-ink">{player.rating}</td>
+                    <td className="text-right text-[0.78rem] tabular-nums text-ink">{formatRating(player.rating)}</td>
                     <td className="text-right text-[0.7rem] tabular-nums text-ink-soft">
                       {player.wins}–{player.losses}
                     </td>
@@ -404,7 +404,7 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block text-[0.95rem] tabular-nums text-ink">{player.rating}</span>
+                    <span className="block text-[0.95rem] tabular-nums text-ink">{formatRating(player.rating)}</span>
                     <span
                       className={cn(
                         "mt-1 block text-[0.7rem] tabular-nums",
@@ -759,7 +759,7 @@ function PlayerDetailsModal({
 
         <div className="grid gap-2 border-t border-line pt-4 text-[0.68rem] text-ink-muted sm:grid-cols-3">
           <p>
-            Рейтинг: <span className="tabular-nums text-ink">{player.rating}</span>
+            Рейтинг: <span className="tabular-nums text-ink">{formatRating(player.rating)}</span>
             <span className="text-ink-faint"> · {player.points} очков</span>
           </p>
           <p>

@@ -1,5 +1,6 @@
 import {
   CATEGORY_BY_SLUG,
+  hideFinishedTournamentOpenPlaque,
   MATCH_STATUS_LABEL,
   STATUS_BY_VALUE,
   SURFACE_LABEL,
@@ -119,7 +120,16 @@ export function StatusPill({
   );
 }
 
-export function MatchStatusPill({ status, className }: { status: MatchStatus; className?: string }) {
+export function MatchStatusPill({
+  status,
+  tournamentStatus,
+  className,
+}: {
+  status: MatchStatus;
+  tournamentStatus?: string | null;
+  className?: string;
+}) {
+  if (hideFinishedTournamentOpenPlaque(status, tournamentStatus)) return null;
   const tone =
     status === "live"
       ? "badge-negative"

@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight, Info, Minus } from "lucide-react";
 import { getRankingPage } from "@/lib/data";
 import { CATEGORIES, CATEGORY_BY_SLUG, RATING_RULES } from "@/lib/domain";
 import type { CategorySlug } from "@/lib/types";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber, formatRating } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/Section";
 import { CategoryBadge, CategoryText } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
@@ -99,7 +99,7 @@ export default async function RatingPage({
                   {String(row.position).padStart(2, "0")}
                 </span>
                 <span className="text-[0.58rem] uppercase tracking-[0.14em] text-ink-muted">
-                  рейтинг {row.rating}
+                  рейтинг {formatRating(row.rating)}
                 </span>
               </div>
 
@@ -179,7 +179,7 @@ export default async function RatingPage({
                         </div>
                       </td>
                       <td><CategoryBadge category={row.category} /></td>
-                      <td className="text-right font-medium tabular-nums text-ink-soft">{row.rating}</td>
+                      <td className="text-right font-medium tabular-nums text-ink-soft">{formatRating(row.rating)}</td>
                       <td className="text-right text-sm font-bold tabular-nums text-navy">{formatNumber(row.points)}</td>
                     </tr>
                   );
@@ -226,7 +226,7 @@ export default async function RatingPage({
                     <div className="shrink-0 text-right">
                       <p className="text-[0.95rem] font-bold tabular-nums text-navy">{formatNumber(row.points)}</p>
                       <p className="mt-1 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
-                        рейт. {row.rating}
+                        рейт. {formatRating(row.rating)}
                       </p>
                     </div>
                   </Link>

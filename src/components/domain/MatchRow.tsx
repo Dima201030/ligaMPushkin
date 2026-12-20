@@ -98,8 +98,17 @@ function Seed({ seed }: { seed: number }) {
   );
 }
 
-export function MatchRow({ match, showTournament = true }: { match: Match; showTournament?: boolean }) {
+export function MatchRow({
+  match,
+  showTournament = true,
+  tournamentStatus,
+}: {
+  match: Match;
+  showTournament?: boolean;
+  tournamentStatus?: string | null;
+}) {
   const date = new Date(match.scheduledAt);
+  const plaqueTournamentStatus = tournamentStatus ?? match.tournamentStatus;
 
   return (
     <div
@@ -134,7 +143,11 @@ export function MatchRow({ match, showTournament = true }: { match: Match; showT
             </>
           )}
         </div>
-        <MatchStatusPill status={match.status} className="shrink-0" />
+        <MatchStatusPill
+          status={match.status}
+          tournamentStatus={plaqueTournamentStatus}
+          className="shrink-0"
+        />
       </div>
 
       <div className="hidden grid-cols-[1fr_auto_1fr] items-center gap-3 md:grid">

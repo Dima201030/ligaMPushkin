@@ -71,6 +71,12 @@ export function formatNumber(value: number) {
   return new Intl.NumberFormat("ru-RU").format(value);
 }
 
+/** Show Elo as a whole number. Stored rating and math stay unchanged. */
+export function formatRating(value: number) {
+  if (!Number.isFinite(value)) return "—";
+  return String(Math.round(value));
+}
+
 export function plural(count: number, one: string, few: string, many: string) {
   const mod10 = count % 10;
   const mod100 = count % 100;

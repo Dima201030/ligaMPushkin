@@ -270,6 +270,7 @@ export default async function OrganizerTournamentPage({
                   format={tournament.format}
                   config={tournament.teamConfig ?? defaultTeamConfig()}
                   players={teamPlayers}
+                  tournamentStatus={tournament.status}
                 />
               </Panel>
             ) : null}
@@ -297,7 +298,12 @@ export default async function OrganizerTournamentPage({
                 {matches.length > 0 ? (
                   <div className="divide-y divide-line">
                     {matches.map((match) => (
-                      <MatchRow key={match.id} match={match} showTournament={false} />
+                      <MatchRow
+                        key={match.id}
+                        match={match}
+                        showTournament={false}
+                        tournamentStatus={tournament.status}
+                      />
                     ))}
                   </div>
                 ) : (
