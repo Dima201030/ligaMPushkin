@@ -410,6 +410,7 @@
     line-height: 1.5;
     text-transform: uppercase;
     white-space: nowrap;
+    max-width: 100%;
   }
 
   .badge-neutral {
