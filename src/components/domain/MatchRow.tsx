@@ -107,7 +107,8 @@ export function MatchRow({
   showTournament?: boolean;
   tournamentStatus?: string | null;
 }) {
-  const date = new Date(match.scheduledAt);
+  const scheduled = Boolean(match.scheduledAt);
+  const date = scheduled ? new Date(match.scheduledAt) : null;
   const plaqueTournamentStatus = tournamentStatus ?? match.tournamentStatus;
 
   return (
@@ -134,7 +135,7 @@ export function MatchRow({
           <span>{match.stage}</span>
           <span className="text-ink-faint">·</span>
           <span>
-            {formatDateShort(date)}, {formatTime(date)}
+            {date ? `${formatDateShort(date)}, ${formatTime(date)}` : "Время не назначено"}
           </span>
           {match.court && (
             <>
@@ -163,7 +164,7 @@ export function MatchRow({
             />
           ) : (
             <span className="text-[0.72rem] font-medium text-ink-faint">
-              {match.status === "cancelled" ? "—" : formatTime(date)}
+              {match.status === "cancelled" || !date ? "—" : formatTime(date)}
             </span>
           )}
         </div>
@@ -186,7 +187,7 @@ export function MatchRow({
             />
           ) : (
             <span className="text-[0.78rem] font-medium text-ink-faint">
-              {match.status === "cancelled" ? "—" : formatTime(date)}
+              {match.status === "cancelled" || !date ? "—" : formatTime(date)}
             </span>
           )}
         </div>
@@ -200,7 +201,7 @@ export function MatchCompact({ match }: { match: Match }) {
     <div className="border-b border-divider px-4 py-3.5 last:border-b-0">
       <div className="flex items-center justify-between gap-3 text-[0.68rem] font-medium text-ink-muted">
         <span className="truncate">{match.tournamentTitle}</span>
-        <span className="shrink-0">{formatDateShort(match.scheduledAt)}</span>
+        <span className="shrink-0">{match.scheduledAt ? formatDateShort(match.scheduledAt) : "—"}</span>
       </div>
       <div className="mt-2 flex items-center justify-between gap-3">
         <div className="grid min-w-0 flex-1 gap-1.5">

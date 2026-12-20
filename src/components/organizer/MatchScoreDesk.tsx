@@ -492,7 +492,7 @@ export function MatchScoreDesk({ matches, lockTournament = false }: { matches: M
                     <span className="font-mono text-[0.6rem] uppercase tracking-[0.08em] text-ink-soft">{match.id.slice(0, 8).toUpperCase()}</span>
                     <span className="truncate">{match.tournamentTitle}</span>
                     <span className="text-ink-faint">·</span>
-                    <span>{formatDateShort(match.scheduledAt)}, {formatTime(match.scheduledAt)}</span>
+                    <span>{match.scheduledAt ? `${formatDateShort(match.scheduledAt)}, ${formatTime(match.scheduledAt)}` : "Время не назначено"}</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {match.status === "scheduled" && (
