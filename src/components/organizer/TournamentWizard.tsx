@@ -699,7 +699,7 @@ export function TournamentWizard({
         </Panel>
 
         <Panel title="04 · Публикация" description="Определяет видимость турнира и приём заявок.">
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2">
             {PUBLISH_OPTIONS.map((item) => (
               <label
                 key={item.value}
@@ -716,7 +716,7 @@ export function TournamentWizard({
                     onChange={() => update("publish", item.value)}
                     className="size-3.5 accent-[var(--color-accent)]"
                   />
-                  <StatusPill status={item.value} />
+                  <StatusPill status={item.value} className="whitespace-normal" />
                 </span>
                 <span className="mt-1 block pl-5 text-[0.64rem] text-ink-muted">{item.hint}</span>
               </label>
@@ -750,7 +750,7 @@ export function TournamentWizard({
                     ? "Публикация…"
                     : form.publish === "registration_open"
                       ? "Опубликовать и открыть регистрацию"
-                      : "Опубликовать анонс"}
+                      : "Опубликовать, регистрация откроется позже"}
                 </>
               )}
             </button>
