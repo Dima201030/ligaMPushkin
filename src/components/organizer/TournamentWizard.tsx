@@ -750,7 +750,7 @@ export function TournamentWizard({
                     ? "Публикация…"
                     : form.publish === "registration_open"
                       ? "Опубликовать и открыть регистрацию"
-                      : "Опубликовать, регистрация откроется позже"}
+                      : "Опубликовать"}
                 </>
               )}
             </button>
