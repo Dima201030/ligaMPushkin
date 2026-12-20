@@ -690,13 +690,13 @@
     display: block;
   }
 
-  /* Inner hole of O. The ball can press the rim, never leave it. */
+  /* Inner hole of O. The ball sits close to the rim and cannot leave it. */
   .hero-o-counter {
     position: absolute;
-    left: 18%;
-    top: 16%;
-    width: 64%;
-    height: 58%;
+    left: 12.5%;
+    top: 10.5%;
+    width: 75%;
+    height: 68%;
     overflow: hidden;
     border-radius: 50%;
     pointer-events: none;
@@ -708,8 +708,8 @@
     top: 50%;
     display: grid;
     place-items: center;
-    width: 74%;
-    height: 74%;
+    width: 96%;
+    height: 96%;
     transform: translate(-50%, -50%);
     transform-origin: 50% 50%;
     will-change: transform, opacity;
@@ -835,25 +835,25 @@
       transform: translate(-50%, -50%) scale(1);
     }
     24% {
-      transform: translate(calc(-50% + 10%), -50%) scale(1);
+      transform: translate(calc(-50% + 4%), -50%) scale(1);
     }
     34% {
-      transform: translate(calc(-50% + 16%), -50%) scale(0.72, 1.16);
+      transform: translate(calc(-50% + 7%), -50%) scale(0.78, 1.12);
     }
     44% {
-      transform: translate(calc(-50% + 2%), -46%) scale(1.06, 0.92);
+      transform: translate(calc(-50% + 1%), -47%) scale(1.04, 0.94);
     }
     56% {
-      transform: translate(-50%, calc(-50% - 10%)) scale(1);
+      transform: translate(-50%, calc(-50% - 4%)) scale(1);
     }
     66% {
-      transform: translate(-50%, calc(-50% - 16%)) scale(1.16, 0.72);
+      transform: translate(-50%, calc(-50% - 7%)) scale(1.12, 0.78);
     }
     76% {
-      transform: translate(calc(-50% - 6%), -44%) scale(0.94, 1.08);
+      transform: translate(calc(-50% - 3%), -46%) scale(0.96, 1.06);
     }
     86% {
-      transform: translate(calc(-50% + 8%), calc(-50% + 6%)) scale(0.86, 1.1);
+      transform: translate(calc(-50% + 3%), calc(-50% + 3%)) scale(0.9, 1.08);
     }
     100% {
       opacity: 1;
@@ -1736,8 +1736,8 @@
 
   .hero-wordmark .hero-ball-slot {
     opacity: 1 !important;
-    width: 74% !important;
-    height: 74% !important;
+    width: 96% !important;
+    height: 96% !important;
     transform: translate(-50%, -50%) !important;
   }
 
