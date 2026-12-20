@@ -28,6 +28,15 @@ describe("validateTournamentFields", () => {
     expect(validateTournamentFields(base)).toEqual({});
   });
 
+  it("rejects registration opening after the deadline", () => {
+    expect(
+      validateTournamentFields({
+        ...base,
+        registrationOpensAt: base.startsAt,
+      }).registrationOpensAt,
+    ).toMatch(/позже дедлайна/);
+  });
+
   it("rejects oversized text", () => {
     expect(
       validateTournamentFields({
