@@ -1759,6 +1759,10 @@
     animation: none !important;
   }
 
+  .stagger-grid > .card-stagger-item {
+    opacity: 1 !important;
+  }
+
   .blur-up-img,
   .player-flip-inner {
     transition: none !important;
