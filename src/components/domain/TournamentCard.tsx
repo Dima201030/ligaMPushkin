@@ -12,7 +12,7 @@ import { TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatMoney, weekday } from "@/lib/utils";
 import { PrefetchLink } from "@/components/motion/PrefetchLink";
 import { StatusPill, CategoryBadge, CategoryText } from "@/components/ui/Badges";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { UserPhoto } from "@/components/ui/UserPhoto";
 
 const MONTHS_GENITIVE = [
   "января",
@@ -55,7 +55,11 @@ export function TournamentCard({
     <article className={cn("league-tournament-card group flex h-full flex-col card-stagger-item", className)}>
       <PrefetchLink href={tournamentPath(tournament.clubSlug, tournament.slug)} className="flex h-full flex-col">
         <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-[1.5rem]">
-          <PhotoPlaceholder label={`Место для фото турнира ${tournament.title}`} className="size-full" />
+          <UserPhoto
+            src={tournament.coverUrl}
+            label={`Место для фото турнира ${tournament.title}`}
+            className="size-full"
+          />
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-2 px-3.5 pt-3.5 sm:px-4 sm:pt-4">
             <span className="pointer-events-auto max-w-full shrink-0 rounded-full bg-navy/55 p-0.5">
               <StatusPill status={tournament.status} tone="dark" className="max-w-full whitespace-normal" />

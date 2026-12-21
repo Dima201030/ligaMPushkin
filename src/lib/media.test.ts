@@ -61,3 +61,30 @@ describe("resolveCoverUrl", () => {
     expect(resolveCoverUrl("/api/tournaments")).toBe(`${BASE}/api/tournaments`);
   });
 });
+
+describe("userMediaSrc", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    delete process.env.NEXT_PUBLIC_BASE_PATH;
+  });
+
+  it("keeps uploaded API files and drops stock covers", async () => {
+    const { userMediaSrc } = await loadMedia();
+    expect(userMediaSrc("/api/files/ef1b4a79-cac2-4ecb-a908-85f2d9ca256b")).toBe(
+      "/api/files/ef1b4a79-cac2-4ecb-a908-85f2d9ca256b",
+    );
+    expect(userMediaSrc("/images/hero.jpg")).toBeUndefined();
+    expect(userMediaSrc("/images/club/courts-aerial.webp")).toBeUndefined();
+    expect(userMediaSrc("/images/cover-placeholder.svg")).toBeUndefined();
+    expect(userMediaSrc("/images/news-tournament.jpg")).toBeUndefined();
+    expect(userMediaSrc("")).toBeUndefined();
+    expect(userMediaSrc(null)).toBeUndefined();
+  });
+
+  it("prefixes uploaded files with the app base path", async () => {
+    process.env.NEXT_PUBLIC_BASE_PATH = BASE;
+    const { userMediaSrc } = await loadMedia();
+    expect(userMediaSrc("/api/files/abc")).toBe(`${BASE}/api/files/abc`);
+    expect(userMediaSrc(`${BASE}/api/files/abc`)).toBe(`${BASE}/api/files/abc`);
+  });
+});

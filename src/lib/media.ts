@@ -27,3 +27,31 @@ export function resolveCoverUrl(url?: string | null): string {
   }
   return url;
 }
+
+/**
+ * A photo the organizer uploaded through the API.
+ * Stock paths under /images and the Pairly placeholder are not user media.
+ */
+export function userMediaSrc(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  const raw = url.trim();
+  if (!raw || raw.includes("cover-placeholder")) return undefined;
+
+  let path = raw;
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      path = new URL(raw).pathname;
+    } catch {
+      return undefined;
+    }
+  }
+
+  if (BASE_PATH && path.startsWith(`${BASE_PATH}/`)) {
+    path = path.slice(BASE_PATH.length);
+  }
+  if (!path.startsWith("/api/files/")) return undefined;
+
+  const id = path.slice("/api/files/".length);
+  if (!id || id.includes("/") || id.includes("..") || id.includes("?")) return undefined;
+  return resolveCoverUrl(`/api/files/${id}`);
+}

@@ -55,7 +55,7 @@ function mapNews(raw: ApiNews): NewsPost {
     title: raw.title,
     excerpt: raw.excerpt,
     body: raw.body ?? [],
-    coverUrl: resolveCoverUrl(raw.cover_url || "/images/hero.jpg"),
+    coverUrl: raw.cover_url ? resolveCoverUrl(raw.cover_url) : "",
     images: (raw.images ?? []).map((image) => ({
       id: image.id,
       url: resolveCoverUrl(image.url),

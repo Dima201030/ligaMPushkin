@@ -47,7 +47,7 @@ function mapNews(raw: ApiNews): NewsPost & { status: string } {
     title: raw.title,
     excerpt: raw.excerpt,
     body: raw.body ?? [],
-    coverUrl: resolveCoverUrl(raw.cover_url || "/images/hero.jpg"),
+    coverUrl: raw.cover_url ? resolveCoverUrl(raw.cover_url) : "",
     images: (raw.images ?? []).map(mapNewsImage),
     publishedAt: raw.published_at || "",
     tag: raw.tag || "OTLA",

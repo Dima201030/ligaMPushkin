@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import type { ClubEvent } from "@/lib/types";
 import { formatDayMonth, formatTime, weekday } from "@/lib/utils";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { UserPhoto } from "@/components/ui/UserPhoto";
 
 const KIND_LABEL = {
   tournament: "Турнир",
@@ -55,7 +55,7 @@ export function EventCard({ event }: { event: ClubEvent }) {
   return (
     <Link href={`/events/${event.slug}`} className="group flex flex-col">
       <div className="cover-image relative aspect-[4/3]">
-        <PhotoPlaceholder label={`Место для фото: ${event.title}`} className="size-full" />
+        <UserPhoto src={event.coverUrl} label={`Место для фото: ${event.title}`} className="size-full" />
       </div>
       <div className="flex flex-1 flex-col pt-4">
         <div className="flex items-baseline justify-between gap-3 text-[0.56rem] uppercase tracking-[0.14em] text-ink-muted">

@@ -14,6 +14,7 @@ import { formatDayMonth, formatNumber, formatRating, formatTime } from "@/lib/ut
 import { CategoryText, StatusPill } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { UserPhoto } from "@/components/ui/UserPhoto";
 
 export default async function HomePage() {
   const [data, session] = await Promise.all([
@@ -86,7 +87,10 @@ export default async function HomePage() {
             ) : (
               <article className="league-feature">
                 <div className="league-feature-cover">
-                  <PhotoPlaceholder label="Место для фото турнира" />
+                  <UserPhoto
+                    src={featured?.coverUrl}
+                    label={featured ? `Фото турнира ${featured.title}` : "Место для фото турнира"}
+                  />
                 </div>
                 <div className="league-feature-body">
                   {featured ? (
@@ -212,7 +216,7 @@ export default async function HomePage() {
               {data.news.map((post) => (
                 <li key={post.id}>
                   <Link href={`/news/${post.slug}`}>
-                    <PhotoPlaceholder label={`Место для обложки: ${post.title}`} />
+                    <UserPhoto src={post.coverUrl} label={`Обложка: ${post.title}`} />
                     <span>{post.tag}</span>
                     <strong>{post.title}</strong>
                   </Link>
