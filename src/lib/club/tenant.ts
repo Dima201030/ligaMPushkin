@@ -43,6 +43,18 @@ export function resolveClubSlug(
   return DEFAULT_CLUB_SLUG;
 }
 
+/**
+ * Organizer members/settings and API tenant selection use `?club=`.
+ * That query is not a public current-club switcher, so middleware must keep it.
+ */
+export function keepsClubQuery(restPath: string): boolean {
+  return (
+    restPath === "/organizer" ||
+    restPath.startsWith("/organizer/") ||
+    restPath.startsWith("/api/")
+  );
+}
+
 /** Strip optional /c/:slug prefix from a pathname (no basePath). */
 export function stripClubPrefix(pathname: string): {
   clubSlug: string | null;

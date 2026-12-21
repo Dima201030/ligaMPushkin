@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { CLUB_COOKIE, DEFAULT_CLUB_SLUG, isPlatformClubSlug, stripClubPrefix } from "@/lib/club/tenant";
+import {
+  CLUB_COOKIE,
+  DEFAULT_CLUB_SLUG,
+  isPlatformClubSlug,
+  keepsClubQuery,
+  stripClubPrefix,
+} from "@/lib/club/tenant";
 import { PUBLIC_SITE_ORIGIN, isAdminOtlaHost } from "@/lib/hosts";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -59,13 +65,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Single-tenant install for other paths: /c/:slug and ?club= are accepted for
-  // old links but never switch tenants. A stale cookie is overwritten with the
-  // default club.
-  if (restPath !== pathname || searchParams.has("club")) {
+  // Public pages still ignore ?club= so a query cannot become a site-wide
+  // current club. Organizer members/settings and API requests keep ?club=:
+  // owners open another club from /organizer/clubs, and EventSource cannot
+  // send X-Club-Slug.
+  const preserveClubQuery = keepsClubQuery(restPath);
+  if (restPath !== pathname || (searchParams.has("club") && !preserveClubQuery)) {
     const url = request.nextUrl.clone();
     url.pathname = restPath;
-    url.searchParams.delete("club");
+    if (!preserveClubQuery) url.searchParams.delete("club");
     return withClubCookie(NextResponse.redirect(url), DEFAULT_CLUB_SLUG);
   }
 

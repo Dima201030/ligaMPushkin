@@ -3,6 +3,7 @@ import {
   clubPath,
   isPlatformClubName,
   isPlatformClubSlug,
+  keepsClubQuery,
   normalizeClubSlug,
   parseClubCookie,
   resolveClubSlug,
@@ -68,6 +69,22 @@ describe("parseClubCookie", () => {
     expect(parseClubCookie("pairly_club=bad slug")).toBeNull();
     expect(parseClubCookie("other=1")).toBeNull();
     expect(parseClubCookie(null)).toBeNull();
+  });
+});
+
+describe("keepsClubQuery", () => {
+  it("keeps club query for organizer pages and API tenant selection", () => {
+    expect(keepsClubQuery("/organizer/members")).toBe(true);
+    expect(keepsClubQuery("/organizer/settings")).toBe(true);
+    expect(keepsClubQuery("/organizer/clubs")).toBe(true);
+    expect(keepsClubQuery("/api/tournaments/demo/matches/events")).toBe(true);
+  });
+
+  it("does not keep club query on public pages", () => {
+    expect(keepsClubQuery("/")).toBe(false);
+    expect(keepsClubQuery("/rating")).toBe(false);
+    expect(keepsClubQuery("/players")).toBe(false);
+    expect(keepsClubQuery("/tournaments")).toBe(false);
   });
 });
 
