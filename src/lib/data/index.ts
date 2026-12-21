@@ -37,6 +37,7 @@ import {
   type CmsPage,
 } from "@/lib/api/content";
 import { fetchMyRegistrations, fetchSession } from "@/lib/api/auth";
+import { fetchClubs } from "@/lib/api/clubs";
 import { fetchMyMatches } from "@/lib/api/matches";
 import { fetchOrganizerEvents, fetchOrganizerNews } from "@/lib/api/organizer-content";
 import { fetchOrganizerPlayersList } from "@/lib/api/organizer-ratings";
@@ -75,20 +76,24 @@ async function requestCookieHeader(): Promise<string | undefined> {
 
 export async function getHomeData() {
   const cookie = await requestCookieHeader();
-  const [upcoming, rankings, news, events, players, allTournaments] = await Promise.all([
+  const [upcoming, rankings, news, events, players, allTournaments, clubs] = await Promise.all([
     fetchTournaments({ status: "upcoming", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
     fetchRankings({}, { cookie }).catch(() => null),
     fetchNews({ limit: 3 }, { cookie }).catch(() => [] as NewsPost[]),
     fetchEvents({ limit: 4 }, { cookie }).catch(() => [] as ClubEvent[]),
     fetchAllPlayers({}, { cookie }).catch(() => [] as Player[]),
     fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
+    fetchClubs({ cookie, absolute: true }).catch(() => []),
   ]);
 
   const openOrLive = upcoming.filter((tournament) => tournament.status !== "completed");
-  const heroTournament = openOrLive[0] ?? allTournaments[0] ?? null;
+  const completed = allTournaments.filter((tournament) => tournament.status === "completed");
+  const heroTournament = openOrLive[0] ?? completed[0] ?? allTournaments[0] ?? null;
 
   return {
-    upcoming: openOrLive.filter((tournament) => tournament.status !== "live").slice(0, 3),
+    upcoming: openOrLive.filter((tournament) => tournament.status !== "live").slice(0, 4),
+    recent: completed.slice(0, 4),
+    clubs,
     heroTournament,
     live: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
     results: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
@@ -98,6 +103,9 @@ export async function getHomeData() {
     stats: {
       players: players.length || rankings?.totalPlayers || 0,
       tournaments: allTournaments.length,
+      activeTournaments: openOrLive.length,
+      completedTournaments: completed.length,
+      clubs: clubs.length,
       matches: 0,
       courts: 0,
     },

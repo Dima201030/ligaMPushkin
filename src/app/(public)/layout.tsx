@@ -12,11 +12,20 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <ToastProvider>
       <TipProvider>
-        <SiteHeader />
-        <EmailConfirmBanner />
-        <PullToRefreshHint />
-        <main className="page-shell-transition flex-1">{children}</main>
-        <SiteFooter />
+        <div className="league-public flex min-h-screen flex-col lg:flex-row">
+          <a href="#main" className="skip-link">
+            К содержанию
+          </a>
+          <SiteHeader />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <EmailConfirmBanner />
+            <PullToRefreshHint />
+            <main id="main" className="page-shell-transition flex-1" tabIndex={-1}>
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
+        </div>
         <RevealObserver />
         <SmoothScroll />
         <HeroParallax />

@@ -17,9 +17,7 @@ const LINK_GROUPS = [
     links: [
       { href: "/about", label: "Организаторам" },
       { href: "/clubs", label: "Клубы" },
-      { href: "/#features", label: "Возможности" },
-      { href: "/#how", label: "Как это работает" },
-      { href: "/#faq", label: "Вопросы" },
+      { href: "/news", label: "Журнал" },
       { href: "/contacts", label: "Контакты" },
     ],
   },
@@ -32,6 +30,7 @@ export function SiteFooter() {
         <div className="grid gap-10 py-12 md:grid-cols-[1.4fr_0.7fr_0.7fr_1.1fr]">
           <div>
             <p className="text-[0.78rem] font-medium uppercase tracking-[0.16em]">{CLUB.productName}</p>
+            <p className="mt-2 text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted">{CLUB.fullName}</p>
             <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-ink-soft">
               Платформа для создания и проведения турниров: заявки, сетки, расписание,
               счёт, рейтинг и контент в одном месте.
@@ -77,7 +76,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-6 border-t border-line py-8 md:flex-row md:items-end md:justify-between">
-          <p className="display text-[clamp(2.6rem,7vw,6rem)] leading-[0.85] tracking-[-0.04em]">
+          <p className="display text-[clamp(2.2rem,5vw,4.2rem)] leading-[0.85] tracking-[-0.04em]">
             {CLUB.productName}
           </p>
           <div className="flex flex-col gap-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted md:items-end">
@@ -88,7 +87,7 @@ export function SiteFooter() {
               <Link href="/terms" className="transition-colors hover:text-ink">Соглашение</Link>
               <Link href="/contacts" className="transition-colors hover:text-ink">Контакты</Link>
             </div>
-            <p>© 2026 {CLUB.productName} · Платформа для организации турниров</p>
+            <p>© 2026 {CLUB.productName} · {CLUB.fullName}</p>
           </div>
         </div>
       </div>

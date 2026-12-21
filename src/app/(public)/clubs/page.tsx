@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { PageHeader } from "@/components/ui/Section";
 import { fetchClubs } from "@/lib/api/clubs";
+import { clubCoverSrc } from "@/lib/club/cover";
 import { CLUB } from "@/lib/domain";
-import { publicCity } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Клубы",
@@ -33,35 +33,26 @@ export default async function ClubsPage() {
             Клубов пока нет.
           </p>
         ) : (
-          <ul className="divide-y divide-line border-y border-line">
-            {clubs.map((club) => (
+          <ul className="league-clubs league-clubs-page">
+            {clubs.map((club, index) => (
               <li key={club.id}>
-                <Link
-                  href={`/clubs/${encodeURIComponent(club.slug)}`}
-                  className="flex flex-wrap items-center justify-between gap-4 py-5 transition-colors hover:bg-surface-hover/40"
-                >
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-[1.05rem] font-medium text-ink">
-                      <Building2 className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                      {club.name}
-                    </p>
-                    {publicCity(club.city) ? (
-                      <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-muted">
-                        <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                        {publicCity(club.city)}
-                      </p>
-                    ) : null}
-                  </div>
-                  <span className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-accent">
-                    Открыть
-                  </span>
+                <Link href={`/clubs/${encodeURIComponent(club.slug)}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={clubCoverSrc(club.slug, index)} alt="" />
+                  <span className="league-club-name">{club.name}</span>
+                  {club.city ? (
+                    <span className="league-club-city">
+                      <MapPin className="size-3" aria-hidden="true" />
+                      {club.city}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             ))}
           </ul>
         )}
         <p className="mt-6 text-xs leading-relaxed text-ink-muted">
-          Хотите проводить турниры на OTLA?{" "}
+          Хотите проводить турниры на {CLUB.productName}?{" "}
           <Link href="/about" className="font-semibold text-accent hover:underline">
             Организаторам
           </Link>
