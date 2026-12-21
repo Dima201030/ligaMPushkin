@@ -2026,8 +2026,10 @@
 }
 
 .league-feature-cover .photo-placeholder,
+.league-feature-cover .user-photo,
 .league-clubs .photo-placeholder,
 .league-news .photo-placeholder,
+.league-news .user-photo,
 .league-promo .photo-placeholder {
   width: 100%;
   height: 100%;
@@ -2128,9 +2130,11 @@
 }
 
 .league-clubs .photo-placeholder,
-.league-news .photo-placeholder {
+.league-news .photo-placeholder,
+.league-news .user-photo {
   aspect-ratio: 4 / 3;
   border-radius: 16px;
+  object-fit: cover;
 }
 
 .league-club-name,
@@ -2318,6 +2322,13 @@
   min-height: 100%;
 }
 
+.user-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .league-hero .photo-placeholder,
 .league-promo .photo-placeholder,
 .league-auth .photo-placeholder {
@@ -2408,7 +2419,10 @@
 
 .league-tournament-hero-media {
   min-height: 180px;
+  width: 100%;
+  height: 100%;
   border-radius: 22px;
+  object-fit: cover;
 }
 
 .league-public .page-shell {

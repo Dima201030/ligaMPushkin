@@ -7,7 +7,8 @@ import { formatDate } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/ui/Section";
 import { NewsCard } from "@/components/domain/NewsCard";
 import { ShareButton } from "@/components/domain/ShareButton";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { userMediaSrc } from "@/lib/media";
+import { UserPhoto } from "@/components/ui/UserPhoto";
 
 export async function generateMetadata({
   params,
@@ -62,7 +63,11 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
             <ShareButton title={post.title} text={post.excerpt} />
           </div>
 
-          <PhotoPlaceholder label={`Место для обложки: ${post.title}`} className="mt-7 aspect-[16/9] rounded-[24px]" />
+          <UserPhoto
+            src={post.coverUrl}
+            label={`Место для обложки: ${post.title}`}
+            className="mt-7 aspect-[16/9] rounded-[24px]"
+          />
 
           <div className="mt-8 space-y-5">
             {post.body.map((paragraph) => (
@@ -72,17 +77,20 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
             ))}
           </div>
 
-          {post.images && post.images.length > 0 ? (
+          {post.images?.some((image) => userMediaSrc(image.url)) ? (
             <div className="mt-10">
               <p className="eyebrow text-ink-muted">Фотографии</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {post.images.map((image) => (
-                  <PhotoPlaceholder
-                    key={image.id}
-                    label="Место для фото публикации"
-                    className="aspect-square rounded-[18px]"
-                  />
-                ))}
+                {post.images
+                  .filter((image) => userMediaSrc(image.url))
+                  .map((image) => (
+                    <UserPhoto
+                      key={image.id}
+                      src={image.url}
+                      label={`Фото публикации ${post.title}`}
+                      className="aspect-square rounded-[18px]"
+                    />
+                  ))}
               </div>
             </div>
           ) : null}

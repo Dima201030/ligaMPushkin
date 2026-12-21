@@ -24,7 +24,8 @@ import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
 import { PlayerMiniPair } from "@/components/domain/PlayerMini";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { userMediaSrc } from "@/lib/media";
+import { UserPhoto } from "@/components/ui/UserPhoto";
 
 export async function TournamentDetailView({
   slug,
@@ -66,7 +67,11 @@ export async function TournamentDetailView({
     <>
       <section className="league-page-intro otla-enter">
         <div className="league-page-intro-inner league-tournament-hero">
-          <PhotoPlaceholder label={`Место для фото турнира ${tournament.title}`} className="league-tournament-hero-media" />
+          <UserPhoto
+            src={tournament.coverUrl}
+            label={`Место для фото турнира ${tournament.title}`}
+            className="league-tournament-hero-media"
+          />
           <div>
           <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
             <Link href="/" className="hover:text-ink">Главная</Link>
@@ -232,22 +237,22 @@ export async function TournamentDetailView({
               />
             )}
 
-            {tournament.images && tournament.images.length > 0 && (
+            {tournament.images?.some((image) => userMediaSrc(image.url)) && (
               <section className="card overflow-hidden rounded-[24px]">
                 <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
                   <h2 className="text-lg">Галерея</h2>
-                  <span className="text-xs font-medium text-ink-muted">
-                    фото появятся после загрузки снимков лиги
-                  </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">
-                  {tournament.images.map((image) => (
-                    <PhotoPlaceholder
-                      key={image.id}
-                      label="Место для фото турнира"
-                      className="aspect-[4/3] rounded-[18px]"
-                    />
-                  ))}
+                  {tournament.images
+                    .filter((image) => userMediaSrc(image.url))
+                    .map((image) => (
+                      <UserPhoto
+                        key={image.id}
+                        src={image.url}
+                        label={`Фото турнира ${tournament.title}`}
+                        className="aspect-[4/3] rounded-[18px]"
+                      />
+                    ))}
                 </div>
               </section>
             )}
