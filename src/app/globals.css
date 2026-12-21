@@ -1771,6 +1771,489 @@
   }
 }
 
+/* Public league redesign. Organizer cabinet keeps the editorial tokens. */
+.league-public {
+  --color-canvas: #0b0d0a;
+  --color-canvas-deep: #070806;
+  --color-surface: #141612;
+  --color-surface-muted: #1a1d16;
+  --color-surface-hover: #22261c;
+  --color-ink: #f3f4ea;
+  --color-ink-soft: #c9cdb8;
+  --color-ink-muted: #9aa08a;
+  --color-ink-faint: #727866;
+  --color-ink-inverse: #0b1008;
+  --color-navy: #10140c;
+  --color-navy-soft: #171c12;
+  --color-accent: #c8f53f;
+  --color-accent-strong: #d8ff62;
+  --color-accent-soft: #243016;
+  --color-accent-line: #3a4a22;
+  --color-sky: #c8f53f;
+  --color-sky-soft: #243016;
+  --color-line: rgba(243, 244, 234, 0.12);
+  --color-line-strong: rgba(243, 244, 234, 0.24);
+  --color-divider: rgba(243, 244, 234, 0.08);
+  --color-positive: #b6e27a;
+  --color-positive-soft: #1c2a14;
+  --color-negative: #f0a090;
+  --color-negative-soft: #2a1612;
+  --color-warning: #e2c56a;
+  --color-warning-soft: #2a2412;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.league-public .skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 80;
+  border-radius: 999px;
+  background: var(--color-sky);
+  color: #0b1008;
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.league-public .skip-link:focus {
+  top: 12px;
+}
+
+.league-public h1,
+.league-public h2 {
+  color: var(--color-ink);
+}
+
+/* Old editorial classes used navy as ink. On the dark public shell that ink must stay light. */
+.league-public .text-navy {
+  color: var(--color-ink);
+}
+
+.league-public .btn-primary {
+  background: var(--color-sky);
+  color: #0b1008;
+  border-color: var(--color-sky);
+}
+
+.league-public .btn-primary:hover {
+  background: #d8ff62;
+  border-color: #d8ff62;
+  color: #0b1008;
+}
+
+.league-public .btn-secondary {
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.league-public .btn-secondary:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #0b1008;
+}
+
+.league-public .btn-on-dark:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #0b1008;
+}
+
+.league-public .page-shell {
+  max-width: none;
+}
+
+.league-home {
+  display: grid;
+  gap: 20px;
+  padding: 16px;
+}
+
+.league-home-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.league-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 240px;
+  border-radius: 24px;
+  border: 1px solid var(--color-line);
+}
+
+.league-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.league-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 8, 6, 0.88) 0%, rgba(7, 8, 6, 0.45) 58%, rgba(7, 8, 6, 0.2) 100%);
+}
+
+.league-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+}
+
+.league-kicker {
+  color: var(--color-sky);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.league-hero h1 {
+  margin-top: 10px;
+  max-width: 12ch;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 0.95;
+  color: #fff;
+}
+
+.league-hero-lead,
+.league-hero-cities {
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.92rem;
+}
+
+.league-hero-cities {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.league-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.league-stats > div,
+.league-panel,
+.league-rail-card,
+.league-promo {
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.league-stats > div {
+  padding: 16px;
+}
+
+.league-stat-value {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.league-stat-label {
+  margin-top: 6px;
+  color: var(--color-ink-muted);
+  font-size: 0.72rem;
+}
+
+.league-split {
+  display: grid;
+  gap: 16px;
+}
+
+.league-panel {
+  padding: 18px;
+}
+
+.league-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.league-panel-head h2,
+.league-rail-card h2,
+.league-promo h2 {
+  font-size: 1.15rem;
+  line-height: 1.15;
+}
+
+.league-panel-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.league-panel-head a:hover {
+  color: var(--color-ink);
+}
+
+.league-empty,
+.league-rail-copy {
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.league-feature {
+  display: grid;
+  gap: 14px;
+}
+
+.league-feature-cover {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+}
+
+.league-feature-cover img,
+.league-clubs img,
+.league-news img,
+.league-promo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.league-feature-date,
+.league-feature-meta,
+.league-feature-club,
+.league-club-city,
+.league-news span {
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+}
+
+.league-feature-body h3 {
+  margin-top: 6px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.league-feature-club,
+.league-club-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.league-mini-list,
+.league-rank,
+.league-clubs,
+.league-news {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.league-mini-list a,
+.league-rank a {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+  border-radius: 14px;
+  padding: 10px 8px;
+}
+
+.league-rank a {
+  grid-template-columns: 1.4rem auto minmax(0, 1fr) auto;
+}
+
+.league-mini-list a {
+  grid-template-columns: 1fr;
+}
+
+.league-mini-list a:hover,
+.league-rank a:hover,
+.league-clubs a:hover,
+.league-news a:hover {
+  background: var(--color-surface-hover);
+}
+
+.league-mini-list span,
+.league-mini-list em {
+  color: var(--color-ink-muted);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.league-rank-pos {
+  width: 1.4rem;
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.league-rank-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.league-rank-points {
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.league-clubs {
+  grid-template-columns: 1fr;
+}
+
+.league-clubs a,
+.league-news a {
+  display: grid;
+  gap: 8px;
+  overflow: hidden;
+  border-radius: 16px;
+  padding-bottom: 10px;
+}
+
+.league-clubs img,
+.league-news img {
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+}
+
+.league-club-name,
+.league-news strong {
+  padding-inline: 4px;
+  font-size: 0.95rem;
+}
+
+.league-club-city,
+.league-news span {
+  padding-inline: 4px;
+}
+
+.league-rail {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.league-rail-card,
+.league-promo {
+  padding: 18px;
+}
+
+.league-rail-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.league-rail-name {
+  font-weight: 600;
+}
+
+.league-rail-role {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.league-rail-rating {
+  margin-top: 16px;
+}
+
+.league-rail-rating p,
+.league-rail-rating span {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.league-rail-rating strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.league-promo {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  padding: 0;
+}
+
+.league-promo img {
+  position: absolute;
+  inset: 0;
+}
+
+.league-promo div {
+  position: relative;
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px;
+  background: linear-gradient(180deg, transparent, rgba(7, 8, 6, 0.88));
+}
+
+.league-promo h2 {
+  color: #fff;
+  max-width: 10ch;
+}
+
+@media (min-width: 768px) {
+  .league-home {
+    padding: 20px 24px 28px;
+  }
+
+  .league-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .league-feature {
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .league-clubs,
+  .league-news {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .league-clubs-page {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .league-home {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+  }
+
+  .league-split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .league-hero,
+  .league-hero-copy {
+    min-height: 280px;
+  }
+}
+
 @media print {
   body {
     background: #fff;
