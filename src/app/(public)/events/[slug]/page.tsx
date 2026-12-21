@@ -6,6 +6,7 @@ import { getEventBySlug, listEvents } from "@/lib/data";
 import { formatDate, formatTime } from "@/lib/utils";
 import { Breadcrumbs, PageHeader } from "@/components/ui/Section";
 import { EventCard } from "@/components/domain/EventRow";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 const KIND_LABEL = {
   tournament: "Турнир",
@@ -56,14 +57,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
         <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
           <div className="space-y-8">
-            <div className="cover-image aspect-[16/9]">
-              {event.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={event.coverUrl} alt="" />
-              ) : (
-                <div className="size-full court-pattern" />
-              )}
-            </div>
+            <PhotoPlaceholder label={`Место для фото: ${event.title}`} className="aspect-[16/9] rounded-[24px]" />
             <div className="border-t border-line pt-6">
               <h2 className="text-lg">О мероприятии</h2>
               <p className="mt-3 text-sm leading-relaxed text-ink-soft">{event.description}</p>

@@ -79,6 +79,8 @@
     font-size: 17px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+    background: #0b0d0a;
   }
 
   @media (min-width: 768px) {
@@ -89,8 +91,8 @@
 
   body {
     margin: 0;
-    min-height: 100vh;
-    background: var(--color-canvas);
+    min-height: 100dvh;
+    background: #0b0d0a;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -1771,7 +1773,8 @@
   }
 }
 
-/* Public league redesign. Organizer cabinet keeps the editorial tokens. */
+/* Dark OTLA tokens for public site, auth, and organizer cabinet. */
+.otla-dark,
 .league-public {
   --color-canvas: #0b0d0a;
   --color-canvas-deep: #070806;
@@ -1889,7 +1892,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .league-hero-shade {
@@ -1900,7 +1902,7 @@
 
 .league-hero-copy {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   min-height: 240px;
   flex-direction: column;
@@ -2023,13 +2025,12 @@
   border-radius: 16px;
 }
 
-.league-feature-cover img,
-.league-clubs img,
-.league-news img,
-.league-promo img {
+.league-feature-cover .photo-placeholder,
+.league-clubs .photo-placeholder,
+.league-news .photo-placeholder,
+.league-promo .photo-placeholder {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .league-feature-date,
@@ -2126,8 +2127,8 @@
   padding-bottom: 10px;
 }
 
-.league-clubs img,
-.league-news img {
+.league-clubs .photo-placeholder,
+.league-news .photo-placeholder {
   aspect-ratio: 4 / 3;
   border-radius: 16px;
 }
@@ -2194,13 +2195,14 @@
   padding: 0;
 }
 
-.league-promo img {
+.league-promo .photo-placeholder {
   position: absolute;
   inset: 0;
 }
 
 .league-promo div {
   position: relative;
+  z-index: 2;
   display: flex;
   min-height: 220px;
   flex-direction: column;
@@ -2255,8 +2257,15 @@
 }
 
 @media print {
-  body {
+  html,
+  body,
+  .otla-dark {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-ink: #111111;
+    --color-ink-muted: #555555;
     background: #fff;
+    color: #111;
   }
 
   .no-print {
@@ -2270,5 +2279,234 @@
   .page-shell-transition {
     display: block !important;
     background: #fff !important;
+  }
+}
+
+.otla-dark .text-navy {
+  color: var(--color-ink);
+}
+
+.otla-dark .btn-primary {
+  background: var(--color-sky);
+  color: #0b1008;
+  border-color: var(--color-sky);
+}
+
+.otla-dark .btn-primary:hover {
+  background: #d8ff62;
+  border-color: #d8ff62;
+  color: #0b1008;
+}
+
+.otla-dark .btn-secondary:hover,
+.otla-dark .btn-on-dark:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #0b1008;
+}
+
+.otla-dark .btn-light {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.photo-placeholder {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-height: 100%;
+}
+
+.league-hero .photo-placeholder,
+.league-promo .photo-placeholder,
+.league-auth .photo-placeholder {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 78% 28%, rgba(200, 245, 63, 0.18), transparent 28%),
+    linear-gradient(145deg, #1a2114 0%, #10140c 52%, #0b0d0a 100%);
+}
+
+.photo-placeholder-court {
+  position: absolute;
+  inset: 14%;
+  border: 1px solid rgba(200, 245, 63, 0.28);
+  border-radius: 18px;
+}
+
+.photo-placeholder-court::before,
+.photo-placeholder-court::after {
+  content: "";
+  position: absolute;
+  background: rgba(200, 245, 63, 0.22);
+}
+
+.photo-placeholder-court::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.photo-placeholder-court::after {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.photo-placeholder-ball {
+  position: absolute;
+  right: 16%;
+  top: 18%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: #c8f53f;
+  box-shadow: inset -6px -8px 0 rgba(11, 16, 8, 0.18);
+}
+
+.league-page-intro {
+  padding: 16px 16px 0;
+}
+
+.league-page-intro-inner {
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  background: var(--color-surface);
+  padding: 24px;
+}
+
+.league-page-intro h1 {
+  max-width: 16ch;
+}
+
+.league-page-intro .text-white,
+.league-public .text-white {
+  color: var(--color-ink);
+}
+
+.league-page-intro .text-white\/55,
+.league-page-intro .text-white\/60,
+.league-page-intro .text-white\/45,
+.league-public .text-white\/55,
+.league-public .text-white\/60,
+.league-public .text-white\/45 {
+  color: var(--color-ink-muted);
+}
+
+.league-page-intro .border-white\/15,
+.league-public .border-white\/15 {
+  border-color: var(--color-line);
+}
+
+.league-tournament-hero {
+  display: grid;
+  gap: 20px;
+}
+
+.league-tournament-hero-media {
+  min-height: 180px;
+  border-radius: 22px;
+}
+
+.league-public .page-shell {
+  padding-inline: 16px;
+}
+
+.league-public .section {
+  padding-block: 20px 28px;
+}
+
+.league-public .card,
+.league-organizer .card,
+.otla-dark .card {
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background: var(--color-surface);
+}
+
+.league-tournament-card {
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  background: var(--color-surface);
+  padding: 12px;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.league-tournament-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(200, 245, 63, 0.35);
+}
+
+.league-organizer {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.league-organizer aside,
+.league-organizer .page-shell {
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  .league-page-intro {
+    padding: 20px 24px 0;
+  }
+
+  .league-page-intro-inner {
+    padding: 32px;
+  }
+
+  .league-public .page-shell {
+    padding-inline: 24px;
+  }
+
+  .league-tournament-hero {
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .otla-enter {
+    animation: otla-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .otla-enter-delay-1 {
+    animation-delay: 70ms;
+  }
+
+  .otla-enter-delay-2 {
+    animation-delay: 130ms;
+  }
+
+  .league-panel,
+  .league-rail-card,
+  .league-stats > div,
+  .league-page-intro-inner {
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .league-panel:hover,
+  .league-rail-card:hover,
+  .league-page-intro-inner:hover {
+    border-color: rgba(200, 245, 63, 0.28);
+  }
+}
+
+@keyframes otla-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

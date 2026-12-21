@@ -25,7 +25,7 @@ const LINK_GROUPS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line">
+    <footer className="mt-auto border-t border-line pb-[env(safe-area-inset-bottom)]">
       <div className="page-shell">
         <div className="grid gap-10 py-12 md:grid-cols-[1.4fr_0.7fr_0.7fr_1.1fr]">
           <div>

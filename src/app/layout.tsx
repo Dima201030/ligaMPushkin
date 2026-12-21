@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Prata } from "next/font/google";
 import { CLUB } from "@/lib/domain";
 import "./globals.css";
@@ -24,6 +24,14 @@ const siteUrl =
 
 /** Explicit icons must include basePath — Next does not prefix metadata.icons. */
 const iconBase = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b0d0a",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -57,8 +65,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${manrope.variable} ${prata.variable}`}>
-      <body className="flex min-h-screen flex-col">{children}</body>
+    <html lang="ru" className={`otla-dark ${manrope.variable} ${prata.variable}`}>
+      <body className="otla-dark flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

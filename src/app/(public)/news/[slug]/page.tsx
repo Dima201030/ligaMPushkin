@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/utils";
 import { Breadcrumbs } from "@/components/ui/Section";
 import { NewsCard } from "@/components/domain/NewsCard";
 import { ShareButton } from "@/components/domain/ShareButton";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 export async function generateMetadata({
   params,
@@ -61,10 +62,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
             <ShareButton title={post.title} text={post.excerpt} />
           </div>
 
-          <div className="cover-image mt-7 aspect-[16/9]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.coverUrl} alt="" />
-          </div>
+          <PhotoPlaceholder label={`Место для обложки: ${post.title}`} className="mt-7 aspect-[16/9] rounded-[24px]" />
 
           <div className="mt-8 space-y-5">
             {post.body.map((paragraph) => (
@@ -79,10 +77,11 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
               <p className="eyebrow text-ink-muted">Фотографии</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {post.images.map((image) => (
-                  <div key={image.id} className="cover-image aspect-square">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={image.url} alt="" loading="lazy" />
-                  </div>
+                  <PhotoPlaceholder
+                    key={image.id}
+                    label="Место для фото публикации"
+                    className="aspect-square rounded-[18px]"
+                  />
                 ))}
               </div>
             </div>

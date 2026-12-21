@@ -24,6 +24,7 @@ import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
 import { PlayerMiniPair } from "@/components/domain/PlayerMini";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 export async function TournamentDetailView({
   slug,
@@ -63,62 +64,55 @@ export async function TournamentDetailView({
 
   return (
     <>
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div className="absolute inset-0 opacity-45 cover-image">
-          {tournament.coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={tournament.coverUrl} alt="" className="size-full object-cover" />
-          ) : (
-            <div className="size-full court-pattern-static" aria-hidden="true" />
-          )}
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/90 to-navy/50" aria-hidden="true" />
-        <div className="page-shell relative py-10 md:py-14">
-          <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-white/45">
-            <Link href="/" className="hover:text-white">Главная</Link>
+      <section className="league-page-intro otla-enter">
+        <div className="league-page-intro-inner league-tournament-hero">
+          <PhotoPlaceholder label={`Место для фото турнира ${tournament.title}`} className="league-tournament-hero-media" />
+          <div>
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <Link href="/" className="hover:text-ink">Главная</Link>
             <span>/</span>
-            <Link href="/tournaments" className="hover:text-white">Турниры</Link>
+            <Link href="/tournaments" className="hover:text-ink">Турниры</Link>
             <span>/</span>
-            <span className="text-white/75">{tournament.title}</span>
+            <span className="text-ink-soft">{tournament.title}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="badge border-white/35 text-white/85">{TYPE_BY_VALUE[tournament.type].label}</span>
+            <span className="badge">{TYPE_BY_VALUE[tournament.type].label}</span>
             <CategoryBadge category={tournament.category} tone="dark" />
-            <span className="badge border-white/35 text-white/85">{SURFACE_LABEL[tournament.surface]}</span>
+            <span className="badge">{SURFACE_LABEL[tournament.surface]}</span>
             <StatusPill status={tournament.status} tone="dark" />
           </div>
 
-          <h1 className="mt-4 max-w-[24ch] text-white">{tournament.title}</h1>
+          <h1 className="mt-4 max-w-[24ch]">{tournament.title}</h1>
           {tournament.clubName ? (
-            <p className="mt-3 text-sm text-white/55">Организатор: {tournament.clubName}</p>
+            <p className="mt-3 text-sm text-ink-muted">Организатор: {tournament.clubName}</p>
           ) : null}
           {formatTournamentCreatorLabel(tournament.createdBy) ? (
-            <p className={`${tournament.clubName ? "mt-1" : "mt-3"} text-sm text-white/55`}>
+            <p className={`${tournament.clubName ? "mt-1" : "mt-3"} text-sm text-ink-muted`}>
               Создатель: {formatTournamentCreatorLabel(tournament.createdBy)}
             </p>
           ) : null}
 
-          <div className="mt-6 grid max-w-4xl gap-4 text-sm text-white/70 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-4 text-sm text-ink-soft sm:grid-cols-2">
             <div className="flex items-start gap-2.5">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-white/40">Дата</p>
-                <p className="mt-1 font-semibold text-white">{formatDateTime(tournament.startsAt)}</p>
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-ink-faint">Дата</p>
+                <p className="mt-1 font-semibold text-ink">{formatDateTime(tournament.startsAt)}</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-white/40">Место</p>
-                <p className="mt-1 font-semibold text-white">{tournament.venue.name}</p>
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-ink-faint">Место</p>
+                <p className="mt-1 font-semibold text-ink">{tournament.venue.name}</p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <Users className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-white/40">Участники</p>
-                <p className="mt-1 font-semibold text-white">
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-ink-faint">Участники</p>
+                <p className="mt-1 font-semibold text-ink">
                   {filled} / {tournament.maxParticipants}{" "}
                   {isPairs ? "пар" : "игроков"}
                 </p>
@@ -127,10 +121,11 @@ export async function TournamentDetailView({
             <div className="flex items-start gap-2.5">
               <Clock className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-white/40">Формат</p>
-                <p className="mt-1 font-semibold text-white">{FORMAT_LABEL[tournament.format]}</p>
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.1em] text-ink-faint">Формат</p>
+                <p className="mt-1 font-semibold text-ink">{FORMAT_LABEL[tournament.format]}</p>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </section>
@@ -238,30 +233,20 @@ export async function TournamentDetailView({
             )}
 
             {tournament.images && tournament.images.length > 0 && (
-              <section className="card overflow-hidden">
+              <section className="card overflow-hidden rounded-[24px]">
                 <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
                   <h2 className="text-lg">Галерея</h2>
                   <span className="text-xs font-medium text-ink-muted">
-                    {tournament.images.length} фото
+                    фото появятся после загрузки снимков лиги
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-1 p-1 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3">
                   {tournament.images.map((image) => (
-                    <a
+                    <PhotoPlaceholder
                       key={image.id}
-                      href={image.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group relative aspect-[4/3] overflow-hidden bg-navy/5"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={image.url}
-                        alt=""
-                        loading="lazy"
-                        className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                      />
-                    </a>
+                      label="Место для фото турнира"
+                      className="aspect-[4/3] rounded-[18px]"
+                    />
                   ))}
                 </div>
               </section>
