@@ -87,12 +87,12 @@ export default async function RatingPage({
           ))}
         </div>
 
-        <div className="mt-8 grid gap-px border-y border-line bg-line md:grid-cols-3">
+        <div className="mt-8 grid gap-3 md:grid-cols-3">
           {top.map((row) => (
             <Link
               key={row.playerId}
               href={`/players/${row.player.slug}`}
-              className="group flex min-w-0 flex-col bg-canvas p-5 transition-colors hover:bg-white/45 md:p-6"
+              className="group flex min-w-0 flex-col rounded-[24px] border border-line bg-surface p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-sky/40 md:p-6"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <span className="display text-[2.4rem] leading-none text-ink-faint transition-colors group-hover:text-ink">
@@ -195,7 +195,7 @@ export default async function RatingPage({
                 <li key={row.playerId}>
                   <Link
                     href={`/players/${row.player.slug}`}
-                    className="flex items-start gap-3 py-3.5 transition-colors active:bg-white/40"
+                    className="flex items-start gap-3 rounded-2xl py-3.5 transition-colors active:bg-surface-hover"
                   >
                     <span className="display w-8 shrink-0 pt-0.5 text-[1.35rem] leading-none tabular-nums text-ink-faint">
                       {String(row.position).padStart(2, "0")}

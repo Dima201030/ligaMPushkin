@@ -11,8 +11,8 @@ import { tournamentPath } from "@/lib/club/tenant";
 import { TYPE_BY_VALUE } from "@/lib/domain";
 import { cn, formatMoney, weekday } from "@/lib/utils";
 import { PrefetchLink } from "@/components/motion/PrefetchLink";
-import { BlurImage } from "@/components/motion/BlurImage";
 import { StatusPill, CategoryBadge, CategoryText } from "@/components/ui/Badges";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 const MONTHS_GENITIVE = [
   "января",
@@ -52,14 +52,10 @@ export function TournamentCard({
   const creatorLabel = formatTournamentCreatorLabel(tournament.createdBy);
 
   return (
-    <article className={cn("group flex h-full flex-col card-stagger-item", className)}>
+    <article className={cn("league-tournament-card group flex h-full flex-col card-stagger-item", className)}>
       <PrefetchLink href={tournamentPath(tournament.clubSlug, tournament.slug)} className="flex h-full flex-col">
-        <div className="cover-image relative aspect-[4/3] shrink-0 overflow-hidden rounded-[1.75rem]">
-          {tournament.coverUrl ? (
-            <BlurImage src={tournament.coverUrl} alt="" className="size-full" imgClassName="size-full object-cover" />
-          ) : (
-            <div className="size-full court-pattern-static" aria-hidden="true" />
-          )}
+        <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-[1.5rem]">
+          <PhotoPlaceholder label={`Место для фото турнира ${tournament.title}`} className="size-full" />
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-2 px-3.5 pt-3.5 sm:px-4 sm:pt-4">
             <span className="pointer-events-auto max-w-full shrink-0 rounded-full bg-navy/55 p-0.5">
               <StatusPill status={tournament.status} tone="dark" className="max-w-full whitespace-normal" />

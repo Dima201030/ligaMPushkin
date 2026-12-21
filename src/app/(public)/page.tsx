@@ -9,11 +9,11 @@ import {
 import { getHomeData } from "@/lib/data";
 import { fetchSession } from "@/lib/api/auth";
 import { tournamentPath } from "@/lib/club/tenant";
-import { clubCoverSrc } from "@/lib/club/cover";
 import { CLUB, TYPE_BY_VALUE } from "@/lib/domain";
 import { formatDayMonth, formatNumber, formatRating, formatTime } from "@/lib/utils";
 import { CategoryText, StatusPill } from "@/components/ui/Badges";
 import { Avatar } from "@/components/ui/Avatar";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 export default async function HomePage() {
   const [data, session] = await Promise.all([
@@ -30,9 +30,8 @@ export default async function HomePage() {
   return (
     <div className="league-home">
       <div className="league-home-main">
-        <section className="league-hero">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/hero.jpg" alt="" className="league-hero-photo" />
+        <section className="league-hero otla-enter">
+          <PhotoPlaceholder label="Место для фото лиги" className="league-hero-photo" />
           <div className="league-hero-shade" aria-hidden="true" />
           <div className="league-hero-copy">
             <p className="league-kicker">{CLUB.productName}</p>
@@ -47,7 +46,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="league-stats" aria-label="Сводка лиги">
+        <section className="league-stats otla-enter otla-enter-delay-1" aria-label="Сводка лиги">
           <div>
             <Trophy className="size-4 text-sky" aria-hidden="true" />
             <p className="league-stat-value">{formatNumber(data.stats.activeTournaments)}</p>
@@ -70,7 +69,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div className="league-split">
+        <div className="league-split otla-enter otla-enter-delay-2">
           <section className="league-panel">
             <div className="league-panel-head">
               <h2>{listingTitle}</h2>
@@ -87,11 +86,7 @@ export default async function HomePage() {
             ) : (
               <article className="league-feature">
                 <div className="league-feature-cover">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={featured?.coverUrl || "/images/news-tournament.jpg"}
-                    alt=""
-                  />
+                  <PhotoPlaceholder label="Место для фото турнира" />
                 </div>
                 <div className="league-feature-body">
                   {featured ? (
@@ -186,11 +181,10 @@ export default async function HomePage() {
             <p className="league-empty">Клубы появятся, когда организатор добавит площадку.</p>
           ) : (
             <ul className="league-clubs">
-              {data.clubs.map((club, index) => (
+              {data.clubs.map((club) => (
                 <li key={club.id}>
                   <Link href={`/clubs/${encodeURIComponent(club.slug)}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={clubCoverSrc(club.slug, index)} alt="" />
+                    <PhotoPlaceholder label={`Место для фото клуба ${club.name}`} />
                     <span className="league-club-name">{club.name}</span>
                     {club.city ? (
                       <span className="league-club-city">
@@ -218,8 +212,7 @@ export default async function HomePage() {
               {data.news.map((post) => (
                 <li key={post.id}>
                   <Link href={`/news/${post.slug}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={post.coverUrl} alt="" />
+                    <PhotoPlaceholder label={`Место для обложки: ${post.title}`} />
                     <span>{post.tag}</span>
                     <strong>{post.title}</strong>
                   </Link>
@@ -230,7 +223,7 @@ export default async function HomePage() {
         ) : null}
       </div>
 
-      <aside className="league-rail" aria-label="Кабинет и ближайшее событие">
+      <aside className="league-rail otla-enter otla-enter-delay-2" aria-label="Кабинет и ближайшее событие">
         <section className="league-rail-card">
           {session ? (
             <>
@@ -306,8 +299,7 @@ export default async function HomePage() {
         </section>
 
         <section className="league-promo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/club/coaching.webp" alt="" />
+          <PhotoPlaceholder label="Место для фото лиги" />
           <div>
             <h2>Ваша теннисная лига</h2>
             <Link href="/tournaments" className="btn btn-primary btn-sm mt-4">

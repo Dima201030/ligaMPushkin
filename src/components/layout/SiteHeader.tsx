@@ -94,13 +94,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
 
         <div className="relative overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#070806] p-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/club/courts-aerial.webp"
-            alt=""
-            className="absolute inset-0 size-full object-cover opacity-45"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070806] via-[#070806]/80 to-transparent" aria-hidden="true" />
           <div className="relative">
             <p className="text-[0.52rem] font-semibold uppercase tracking-[0.18em] text-sky">
               Сезон {CLUB.season}
@@ -144,11 +137,11 @@ export function SiteHeader() {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 border-r border-white/10 bg-[#0b0d0a] lg:block">
+      <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 border-r border-white/10 bg-[#0b0d0a] pt-[env(safe-area-inset-top)] lg:block">
         <SidebarContent />
       </aside>
 
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-[#0b0d0a]/95 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between border-b border-white/10 bg-[#0b0d0a]/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
         <LeagueBrand compact variant="light" />
         <button
           type="button"

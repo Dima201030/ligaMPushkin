@@ -12,7 +12,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <ToastProvider>
       <TipProvider>
-        <div className="league-public flex min-h-screen flex-col lg:flex-row">
+        <div className="league-public otla-dark flex min-h-dvh flex-col lg:flex-row">
           <a href="#main" className="skip-link">
             К содержанию
           </a>

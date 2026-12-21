@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import type { NewsPost } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 export function NewsCard({ post, featured = false }: { post: NewsPost; featured?: boolean }) {
   return (
@@ -17,8 +18,7 @@ export function NewsCard({ post, featured = false }: { post: NewsPost; featured?
               featured && "md:aspect-[5/4] md:h-full",
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.coverUrl} alt="" loading="lazy" />
+            <PhotoPlaceholder label={`Место для обложки: ${post.title}`} className="size-full" />
           </div>
         </div>
 
@@ -67,8 +67,7 @@ export function NewsRow({ post }: { post: NewsPost }) {
       className="group flex gap-4 border-b border-line py-4 last:border-b-0"
     >
       <div className="cover-image aspect-square w-20 shrink-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={post.coverUrl} alt="" loading="lazy" />
+        <PhotoPlaceholder label={`Место для обложки: ${post.title}`} className="size-full" />
       </div>
       <div className="min-w-0">
         <p className="text-[0.56rem] uppercase tracking-[0.14em] text-ink-muted">{post.tag}</p>

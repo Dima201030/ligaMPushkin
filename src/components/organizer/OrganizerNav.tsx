@@ -205,7 +205,7 @@ export function OrganizerNav({
 
   return (
     <>
-      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-canvas px-4 lg:hidden print:hidden">
+      <div className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-line bg-canvas px-4 pt-[env(safe-area-inset-top)] lg:hidden print:hidden">
         <Logo compact />
         <button
           type="button"
@@ -218,7 +218,7 @@ export function OrganizerNav({
         </button>
       </div>
 
-      <aside className="sticky top-0 hidden h-screen bg-navy lg:block print:hidden">
+      <aside className="sticky top-0 hidden h-dvh bg-navy pt-[env(safe-area-inset-top)] lg:block print:hidden">
         <SidebarContent
           organizerName={organizerName}
           organizerEmail={organizerEmail}

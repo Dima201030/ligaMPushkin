@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { CLUB } from "@/lib/domain";
+import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
+    <div className="otla-dark league-auth grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
       <div className="flex flex-col px-6 py-6 md:px-10">
         <header className="flex items-center justify-between">
           <Logo />
@@ -22,26 +23,21 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       <div className="relative hidden overflow-hidden bg-navy lg:sticky lg:top-0 lg:block lg:h-screen lg:self-start">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/auth/auth.jpg"
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-        />
+        <PhotoPlaceholder label="Место для фото лиги" />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-navy/5"
+          className="absolute inset-0 bg-gradient-to-t from-[#0b0d0a] via-[#0b0d0a]/70 to-transparent"
           aria-hidden="true"
         />
-        <div className="relative flex h-full flex-col justify-end p-12 text-white">
+        <div className="relative flex h-full flex-col justify-end p-12 text-ink">
           <p className="eyebrow eyebrow-plain text-sky">{CLUB.productName}</p>
           <p className="mt-4 max-w-[20ch] font-display text-4xl font-semibold leading-tight">
             Турнир без ручных таблиц
           </p>
-          <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-white/60">
+          <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-ink-muted">
             Заявки, сетки, расписание, счёт и рейтинг — в одном кабинете.
             Игроку достаточно записаться и следить за матчами.
           </p>
-          <ul className="mt-8 grid gap-2.5 border-t border-white/15 pt-6 text-sm text-white/70">
+          <ul className="mt-8 grid gap-2.5 border-t border-line pt-6 text-sm text-ink-soft">
             {[
               "Заявки с подтверждением и лист ожидания",
               "Сетки и автоматическое продвижение по кругам",

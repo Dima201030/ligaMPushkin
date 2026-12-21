@@ -78,9 +78,8 @@ export default async function CabinetPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div className="pointer-events-none absolute inset-0 opacity-60 court-pattern" aria-hidden="true" />
-        <div className="page-shell relative py-10 md:py-14">
+      <section className="league-page-intro otla-enter">
+        <div className="league-page-intro-inner">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="eyebrow eyebrow-plain text-sky">Личный кабинет · сезон 2026</p>
             <div className="flex items-center gap-3 text-[0.7rem] text-white/55">

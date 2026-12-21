@@ -55,14 +55,14 @@ export function PageHeader({
   compact?: boolean;
 }) {
   return (
-    <section data-reveal className="relative overflow-hidden bg-navy text-white">
-      <div className={cn("page-shell relative", compact ? "py-10 md:py-14" : "py-14 md:py-20")}>
+    <section className={cn("league-page-intro otla-enter", compact && "is-compact")}>
+      <div className="league-page-intro-inner">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div className="max-w-[70ch]">
-            {eyebrow && <p className="eyebrow eyebrow-plain mb-4 text-sky">{eyebrow}</p>}
-            <h1 className="max-w-[20ch] text-white">{title}</h1>
+            {eyebrow && <p className="league-kicker mb-3">{eyebrow}</p>}
+            <h1>{title}</h1>
             {description && (
-              <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-white/60 md:text-base">
+              <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-ink-muted md:text-base">
                 {description}
               </p>
             )}
@@ -78,18 +78,18 @@ export function PageHeader({
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
     <nav
-      aria-label="Хлебные крошки"
-      className="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted"
+      aria-label="Навигационная цепочка"
+      className="flex flex-wrap items-center gap-2 text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted"
     >
       {items.map((item, index) => (
         <span key={`${item.label}-${index}`} className="inline-flex items-center gap-2">
-          {index > 0 && <span className="text-ink-faint">/</span>}
+          {index > 0 ? <span aria-hidden="true">/</span> : null}
           {item.href ? (
-            <Link href={item.href} className="transition-colors hover:text-accent">
+            <Link href={item.href} className="hover:text-ink">
               {item.label}
             </Link>
           ) : (
-            <span className="text-ink-soft">{item.label}</span>
+            <span className="text-ink">{item.label}</span>
           )}
         </span>
       ))}
@@ -107,11 +107,11 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="empty-state flex flex-col items-center justify-center border border-line px-6 py-16 text-center">
+    <div className="empty-state flex flex-col items-center justify-center rounded-[24px] border border-line bg-surface px-6 py-16 text-center">
       <span className="empty-state-orb" aria-hidden="true" />
       <p className="text-lg font-medium">{title}</p>
-      {description && <p className="mt-2 max-w-[42ch] text-sm text-ink-muted">{description}</p>}
-      {action && <div className="mt-6">{action}</div>}
+      {description ? <p className="mt-2 max-w-[42ch] text-sm text-ink-muted">{description}</p> : null}
+      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }
