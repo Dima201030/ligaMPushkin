@@ -73,9 +73,9 @@ export default async function OrganizerAuditPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow={`Владелец · ${clubLabel}`}
+        eyebrow={clubLabel}
         title="Журнал действий"
-        description="Действия организаторов турниров в этом клубе: сетки, матчи, игроки и заявки. Собственные действия владельца не показываются."
+        description="Записанные действия в этом клубе: турниры, сетки, счёт, игроки, клубы и права."
       />
 
       <div className="space-y-7 px-4 py-7 md:px-8 lg:px-10">

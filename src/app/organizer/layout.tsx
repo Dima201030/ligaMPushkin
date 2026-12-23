@@ -21,7 +21,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
   return (
     <ToastProvider>
       <TipProvider>
-        <div className="league-organizer otla-dark page-shell-transition min-h-dvh bg-canvas lg:grid lg:grid-cols-[264px_minmax(0,1fr)] print:block print:bg-white">
+        <div className="league-organizer otla-dark page-shell-transition min-h-dvh bg-canvas lg:grid lg:grid-cols-[300px_minmax(0,1fr)] print:block print:bg-white">
           <OrganizerNav
             organizerName={`${session.user.firstName} ${session.user.lastName}`}
             organizerEmail={session.user.email}

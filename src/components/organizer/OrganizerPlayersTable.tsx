@@ -22,7 +22,6 @@ import { deleteOrganizerPlayer } from "@/lib/api/organizer-players";
 import { validateBirthAge } from "@/lib/club-limits";
 import { searchPlayers, normalizePlayerSearch } from "@/lib/player-search";
 import { AddPlaceholderPlayerForm } from "./AddPlaceholderPlayerForm";
-import { PlayerCapabilitiesPanel } from "./PlayerCapabilitiesPanel";
 import { DemoNote } from "./OrganizerUI";
 
 type Tab = "all" | "pending" | "approved" | "rejected" | "placeholders";
@@ -67,11 +66,9 @@ function matchesTab(player: Player, tab: Tab) {
 
 export function OrganizerPlayersTable({
   players,
-  canEditCapabilities = false,
   canWipe = false,
 }: {
   players: Player[];
-  canEditCapabilities?: boolean;
   canWipe?: boolean;
 }) {
   const router = useRouter();
@@ -504,7 +501,6 @@ export function OrganizerPlayersTable({
         <PlayerDetailsModal
           key={openPlayer.id}
           player={openPlayer}
-          canEditCapabilities={canEditCapabilities}
           canWipe={canWipe}
           onClose={() => setOpenPlayerId(null)}
           onSaved={handleSaved}
@@ -517,14 +513,12 @@ export function OrganizerPlayersTable({
 
 function PlayerDetailsModal({
   player,
-  canEditCapabilities,
   canWipe,
   onClose,
   onSaved,
   onDeleted,
 }: {
   player: Player;
-  canEditCapabilities: boolean;
   canWipe: boolean;
   onClose: () => void;
   onSaved: (id: string, patch: Partial<Player>, message: string) => void;
@@ -834,10 +828,6 @@ function PlayerDetailsModal({
             </div>
           </div>
         )}
-
-        {canEditCapabilities && !player.isPlaceholder ? (
-          <PlayerCapabilitiesPanel playerId={player.id} />
-        ) : null}
 
         {error && (
           <p
