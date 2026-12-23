@@ -7,6 +7,7 @@ import { userMediaSrc } from "@/lib/media";
 import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
 import { toRankRows } from "@/components/otla/rank";
 import {
+  capacityLabel,
   categoryName,
   dayNum,
   feeLabel,
@@ -121,7 +122,7 @@ export default async function HomePage() {
                   <h3>{featured.title}</h3>
                   <div className="feat-meta">
                     <span>{featured.clubName || featured.venue.name}</span>
-                    <span>{typeLabel(featured)} · {featured.maxParticipants} {featured.type === "doubles" || featured.type === "mixed" ? "пар" : "игроков"}</span>
+                    <span>{typeLabel(featured)} · {capacityLabel(featured)}</span>
                     <span>{feeLabel(featured)}</span>
                   </div>
                   <div className="spots">

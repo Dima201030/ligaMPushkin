@@ -188,8 +188,8 @@ export function RegistrationPanel({
   }
 
   const capacityWord = isPairs
-    ? plural(tournament.maxParticipants, "пары", "пар", "пар")
-    : plural(tournament.maxParticipants, "игрока", "игроков", "игроков");
+    ? plural(tournament.maxParticipants, "пара", "пары", "пар")
+    : plural(tournament.maxParticipants, "игрок", "игрока", "игроков");
 
   return (
     <aside className={`otla-panel otla-reg ${shake ? "form-shake" : ""}`}>
