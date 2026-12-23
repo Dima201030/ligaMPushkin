@@ -4,6 +4,7 @@ import { getOrganizerPrintSheet, getOrganizerTournament } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { TournamentPrintSheet } from "@/components/organizer/TournamentPrintSheet";
 import "./print-sheet.css";
+import { requireAnyCapabilitySession } from "@/lib/organizer-access";
 
 export async function generateMetadata({
   params,
@@ -21,6 +22,7 @@ export default async function OrganizerTournamentPrintPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await requireAnyCapabilitySession(["brackets", "tournaments"]);
   const data = await getOrganizerPrintSheet(id);
   if (!data) notFound();
 

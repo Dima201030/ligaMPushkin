@@ -4,6 +4,7 @@ import { BookOpen, Plus } from "lucide-react";
 import { getBracketSources } from "@/lib/data";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { BracketStudio } from "@/components/organizer/BracketStudio";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = {
   title: "Генератор сеток",
@@ -14,6 +15,7 @@ export default async function OrganizerBracketPage({
 }: {
   searchParams: Promise<{ tournament?: string }>;
 }) {
+  await requireCapabilitySession("brackets");
   const [{ tournament }, sources] = await Promise.all([searchParams, getBracketSources()]);
 
   return (

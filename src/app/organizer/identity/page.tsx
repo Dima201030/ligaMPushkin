@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { IdentityMergePanel } from "@/components/organizer/IdentityMergePanel";
-import { requireOrganizerSession } from "@/lib/organizer-access";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = { title: "Слияние аккаунтов" };
 
 export default async function OrganizerIdentityPage() {
-  await requireOrganizerSession();
+  await requireCapabilitySession("identity");
   return (
     <>
       <OrganizerHeader

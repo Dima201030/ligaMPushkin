@@ -9,7 +9,7 @@ import {
 } from "@/lib/api/organizer-audit";
 import { ApiError } from "@/lib/api/client";
 import { CLUB } from "@/lib/domain";
-import { requireClubOrganizerSession } from "@/lib/organizer-access";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -54,7 +54,7 @@ function entityHint(item: OrganizerAuditItem): string {
 }
 
 export default async function OrganizerAuditPage() {
-  await requireClubOrganizerSession();
+  await requireCapabilitySession("audit");
 
   let logs: OrganizerAuditLogs | null = null;
   let loadError: string | null = null;

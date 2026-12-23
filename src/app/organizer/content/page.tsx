@@ -5,10 +5,10 @@ import { formatDateShort } from "@/lib/utils";
 import { OrganizerHeader, OrgStat, Panel } from "@/components/organizer/OrganizerUI";
 import { ContentManager } from "@/components/organizer/ContentManager";
 
-import { requireClubOrganizerSession } from "@/lib/organizer-access";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export default async function OrganizerContentPage() {
-  await requireClubOrganizerSession();
+  await requireCapabilitySession("club_content");
   const { news, events } = await getContentDesk();
   const nextEvent = [...events].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))[0];
   const totalReading = news.reduce((sum, post) => sum + post.readingTime, 0);

@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import { getOrganizerTournament } from "@/lib/data";
 import { formatTournamentCreatorLabel } from "@/lib/api/tournaments";
-import { fetchSession, hasSuperOrganizerAccess } from "@/lib/api/auth";
+import { fetchSession, hasWipeAccess } from "@/lib/api/auth";
+import { requireAnyCapabilitySession } from "@/lib/organizer-access";
 import { FORMAT_LABEL, SURFACE_LABEL, TYPE_BY_VALUE, entryFeeForUnit, entryFeeUnitLabel } from "@/lib/domain";
 import { formatDateTime, formatMoney, plural } from "@/lib/utils";
 import { CategoryBadge, StatusPill, SurfaceBadge, TypeBadge } from "@/components/ui/Badges";
@@ -48,10 +49,11 @@ export default async function OrganizerTournamentPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await requireAnyCapabilitySession(["tournaments", "scores", "brackets", "registrations", "teams"]);
   const data = await getOrganizerTournament(id);
   if (!data) notFound();
   const session = await fetchSession();
-  const canReset = Boolean(session && hasSuperOrganizerAccess(session));
+  const canReset = Boolean(session && hasWipeAccess(session));
 
   const { tournament, participants, matches, confirmed, pending, waitlist, revenue } = data;
   const isPairs = ["doubles", "mixed"].includes(tournament.type);

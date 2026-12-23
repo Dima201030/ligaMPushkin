@@ -3,8 +3,9 @@ import {
   canAccessOrganizer,
   fetchSession,
   hasClubOrganizerAccess,
+  hasAnalyticsAccess,
+  hasCapability,
   hasPeopleAdminAccess,
-  hasSuperOrganizerAccess,
   type MeSession,
   type OrganizerAccess,
 } from "@/lib/api/auth";
@@ -50,7 +51,23 @@ export async function requirePeopleAdminSession(): Promise<MeSession> {
 /** Superadmin-only pages (analytics). */
 export async function requireSuperOrganizerSession(): Promise<MeSession> {
   const session = await requireOrganizerSession();
-  if (!hasSuperOrganizerAccess(session)) {
+  if (!hasAnalyticsAccess(session)) {
+    redirect("/organizer");
+  }
+  return session;
+}
+
+export async function requireCapabilitySession(capability: string): Promise<MeSession> {
+  const session = await requireOrganizerSession();
+  if (!hasCapability(session, capability)) {
+    redirect("/organizer");
+  }
+  return session;
+}
+
+export async function requireAnyCapabilitySession(capabilities: string[]): Promise<MeSession> {
+  const session = await requireOrganizerSession();
+  if (!capabilities.some((item) => hasCapability(session, item))) {
     redirect("/organizer");
   }
   return session;
@@ -86,11 +103,9 @@ export async function resolveOrganizerAdminClubs(
   const memberships = await fetchMyClubs().catch(() => [] as ClubMembership[]);
   const requested = normalizeClubSlug(requestedRaw ?? "");
 
-  let clubs = memberships
-    .filter((item) => item.role === "owner" || item.role === "organizer")
-    .map((item) => ({ slug: item.slug, name: item.name, role: item.role }));
+  let clubs = memberships.map((item) => ({ slug: item.slug, name: item.name, role: item.role }));
 
-  if (clubs.length === 0 && hasPeopleAdminAccess(session)) {
+  if (clubs.length === 0 && (hasPeopleAdminAccess(session) || hasCapability(session, "any_club"))) {
     clubs = memberships.map((item) => ({ slug: item.slug, name: item.name, role: item.role }));
   }
   if (clubs.length === 0 && hasClubOrganizerAccess(session)) {
@@ -105,8 +120,8 @@ export async function resolveOrganizerAdminClubs(
 
   const selected = clubs.find((item) => item.slug === clubSlug);
   const isClubOwner =
-    hasSuperOrganizerAccess(session) ||
-    session.user.role === "owner" ||
+    hasPeopleAdminAccess(session) ||
+    hasCapability(session, "any_club") ||
     selected?.role === "owner" ||
     memberships.some((item) => item.slug === clubSlug && item.role === "owner");
 

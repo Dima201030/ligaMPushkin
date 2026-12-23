@@ -13,6 +13,7 @@ import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { MatchScoreDesk } from "@/components/organizer/MatchScoreDesk";
 import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
 import { formatDateShort } from "@/lib/utils";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export default async function OrganizerMatchesPage({
   searchParams: Promise<{ tournament?: string }>;
 }) {
   const { tournament: tournamentId } = await searchParams;
+  await requireCapabilitySession("scores");
   const { tournaments, matches, selected, counts } = await getMatchDeskSelection(tournamentId);
 
   if (!selected) {
