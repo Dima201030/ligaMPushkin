@@ -121,6 +121,8 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "bracket.generate": "Генерация сетки",
   "bracket.publish": "Публикация сетки",
   "bracket.swap": "Перестановка в сетке",
+  "bracket.playoff_pick": "Выбор игрока в плей-офф",
+  "bracket.reassign_groups": "Пересборка групп",
   "match.score": "Счёт матча",
   "match.walkover": "Техническая победа",
   "match.retire": "Сход с матча",
@@ -156,6 +158,12 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "court.create": "Создание корта",
   "court.update": "Изменение корта",
   "court.delete": "Удаление корта",
+  "user.capabilities_update": "Изменение прав",
+  "registration.remove": "Снятие с турнира",
+  "registration.pair": "Пара в заявке",
+  "tournament.reset.bracket": "Сброс сетки",
+  "tournament.reset.matches": "Сброс матчей",
+  "tournament.reset.play": "Сброс проведения",
 };
 
 export function auditActionLabel(action: string): string {

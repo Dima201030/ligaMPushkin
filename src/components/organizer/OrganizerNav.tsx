@@ -8,70 +8,83 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
-  Info,
   LayoutDashboard,
   LineChart,
   Menu,
+  MonitorPlay,
   Network,
   Newspaper,
   ScrollText,
-  Settings,
+  Shield,
   Trophy,
   UserCheck,
-  UserPlus,
   Users,
-  GitMerge,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/layout/Logo";
 import { Avatar } from "@/components/ui/Avatar";
+
 type NavItem = {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
   exact?: boolean;
   capability?: string | string[];
+  editorOnly?: boolean;
 };
 
 const GROUPS: { label: string; items: NavItem[] }[] = [
   {
-    label: "Управление",
+    label: "Кабинет",
+    items: [{ href: "/organizer", label: "Обзор", icon: LayoutDashboard, exact: true }],
+  },
+  {
+    label: "Турниры",
     items: [
-      { href: "/organizer", label: "Обзор", icon: LayoutDashboard, exact: true },
-      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, capability: "applications" },
-      { href: "/organizer/identity", label: "Слияние аккаунтов", icon: GitMerge, capability: "identity" },
       { href: "/organizer/tournaments", label: "Турниры", icon: Trophy, capability: "tournaments" },
       { href: "/organizer/matches", label: "Матчи и счёт", icon: CalendarDays, capability: "scores" },
       { href: "/organizer/bracket", label: "Генератор сеток", icon: Network, capability: "brackets" },
+      { href: "/organizer/panel", label: "Панель", icon: MonitorPlay, capability: ["scores", "tournaments"] },
     ],
   },
   {
-    label: "База",
+    label: "Игроки",
     items: [
-      { href: "/organizer/clubs", label: "Клубы", icon: Building2, capability: "create_club" },
-      { href: "/organizer/members", label: "Участники", icon: UserPlus, capability: "club_members" },
-      { href: "/organizer/settings", label: "Настройки", icon: Settings, capability: "club_settings" },
       { href: "/organizer/players", label: "Игроки", icon: Users, capability: "players" },
+      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, capability: "applications" },
       { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, capability: ["ratings", "club_content"] },
+    ],
+  },
+  {
+    label: "Клубы",
+    items: [
+      {
+        href: "/organizer/clubs",
+        label: "Клубы",
+        icon: Building2,
+        capability: ["club_settings", "club_members", "create_club"],
+      },
+    ],
+  },
+  {
+    label: "Контент",
+    items: [{ href: "/organizer/content", label: "Контент", icon: Newspaper, capability: "club_content" }],
+  },
+  {
+    label: "Администрирование",
+    items: [
       { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, capability: "analytics" },
-      { href: "/organizer/audit", label: "Журнал", icon: ScrollText, capability: "audit" },
-      { href: "/organizer/content", label: "Контент", icon: Newspaper, capability: "club_content" },
-      { href: "/organizer/about", label: "О проекте", icon: Info },
+      {
+        href: "/organizer/admins",
+        label: "Панель управления администраторами",
+        icon: Shield,
+        editorOnly: true,
+      },
+      { href: "/organizer/audit", label: "Журнал действий", icon: ScrollText, capability: "audit" },
     ],
   },
 ];
-
-const BADGES: Record<string, string> = {
-  "/organizer/applications": "new",
-  "/organizer/identity": "new",
-  "/organizer/clubs": "new",
-  "/organizer/members": "new",
-  "/organizer/settings": "new",
-  "/organizer/analytics": "new",
-  "/organizer/audit": "new",
-  "/organizer/bracket": "new",
-};
 
 function isActive(pathname: string, href: string, exact?: boolean) {
   if (exact) return pathname === href;
@@ -88,6 +101,7 @@ function filterGroups(capabilities: string[], canEditCapabilities: boolean) {
   return GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => {
+      if (item.editorOnly) return canEditCapabilities;
       if (item.href === "/organizer/players" && canEditCapabilities) return true;
       return capabilityAllowed(capabilities, item.capability);
     }),
@@ -150,12 +164,7 @@ function SidebarContent({
                       )}
                     >
                       <Icon className={cn("size-4 shrink-0", active ? "text-sky" : "text-white/35")} aria-hidden="true" />
-                      <span className="flex-1">{item.label}</span>
-                      {BADGES[item.href] && (
-                        <span className="text-[0.5rem] uppercase tracking-[0.14em] text-sky">
-                          {BADGES[item.href]}
-                        </span>
-                      )}
+                      <span className="flex-1 leading-snug">{item.label}</span>
                     </Link>
                   </li>
                 );
@@ -231,7 +240,7 @@ export function OrganizerNav({
             aria-label="Закрыть меню"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 w-[286px] bg-navy shadow-modal">
+          <div className="absolute inset-y-0 left-0 w-[300px] bg-navy shadow-modal">
             <button
               type="button"
               className="absolute right-3 top-3 z-10 rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
