@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/domain";
 import type { Tournament } from "@/lib/types";
 import { tournamentPath } from "@/lib/club/tenant";
 import {
+  capacityLabel,
   categoryName,
   dayNum,
   feeLabel,
@@ -14,11 +15,11 @@ import {
   isUpcomingStatus,
   monthShort,
   occupied,
-  spotsLabel,
   tournamentCover,
   typeLabel,
   yearNum,
 } from "./helpers";
+import { plural } from "@/lib/utils";
 import { ArrowIcon } from "./icons";
 import { OtlaImg } from "./OtlaImg";
 
@@ -85,7 +86,7 @@ export function OtlaTournamentsBoard({
                     <span className="tour-name">{tournament.title}</span>
                     <div className="tour-meta">
                       <span><b>{tournament.clubName || tournament.venue.name}</b>{tournament.venue.address ? ` · ${tournament.venue.address}` : ""}</span>
-                      <span>{typeLabel(tournament)} · {tournament.maxParticipants} {tournament.type === "doubles" || tournament.type === "mixed" ? "пар" : "игроков"}</span>
+                      <span>{typeLabel(tournament)} · {capacityLabel(tournament)}</span>
                       <span>{feeLabel(tournament)}</span>
                     </div>
                   </div>
@@ -94,7 +95,7 @@ export function OtlaTournamentsBoard({
                       <div className="tour-done-note"><b>Завершён</b>{categoryName(tournament.category)}</div>
                     ) : (
                       <>
-                        <div className="spots-head"><span><b>{occupied(tournament)}</b> из {tournament.maxParticipants}</span><span className="left">{free > 0 ? `${free} мест` : "лист ожидания"}</span></div>
+                        <div className="spots-head"><span><b>{occupied(tournament)}</b> из {tournament.maxParticipants}</span><span className="left">{free > 0 ? `${free} ${tournament.type === "doubles" || tournament.type === "mixed" ? plural(free, "пара", "пары", "пар") : plural(free, "место", "места", "мест")}` : "лист ожидания"}</span></div>
                         <div className="bar"><i style={{ width: `${fillPercent(tournament)}%` }} /></div>
                       </>
                     )}

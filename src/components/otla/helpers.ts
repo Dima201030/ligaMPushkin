@@ -1,7 +1,7 @@
 import { CATEGORY_BY_SLUG, TYPE_BY_VALUE } from "@/lib/domain";
 import { tournamentOccupiedCount } from "@/lib/api/tournaments";
 import type { CategorySlug, Tournament } from "@/lib/types";
-import { formatMoney, formatNumber, initials } from "@/lib/utils";
+import { formatMoney, formatNumber, initials, plural } from "@/lib/utils";
 import { userMediaSrc } from "@/lib/media";
 import { mockPhoto } from "./icons";
 
@@ -48,8 +48,17 @@ export function spotsLabel(tournament: Tournament) {
   const free = freeSpots(tournament);
   const pairs = tournament.type === "doubles" || tournament.type === "mixed";
   if (free <= 0) return "лист ожидания";
-  if (pairs) return `${free} ${free === 1 ? "пара" : free < 5 ? "пары" : "пар"} свободно`;
-  return `${free} ${free === 1 ? "место" : free < 5 ? "места" : "мест"} свободно`;
+  if (pairs) return `${free} ${plural(free, "пара", "пары", "пар")} свободно`;
+  return `${free} ${plural(free, "место", "места", "мест")} свободно`;
+}
+
+export function capacityLabel(tournament: Tournament) {
+  const pairs = tournament.type === "doubles" || tournament.type === "mixed";
+  return `${tournament.maxParticipants} ${
+    pairs
+      ? plural(tournament.maxParticipants, "пара", "пары", "пар")
+      : plural(tournament.maxParticipants, "игрок", "игрока", "игроков")
+  }`;
 }
 
 export function feeLabel(tournament: Tournament) {
