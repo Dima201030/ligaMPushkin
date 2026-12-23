@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import {
   cancelRegistration,
@@ -67,14 +67,7 @@ export function RegistrationPanel({
   const waitlist = tournamentWaitlistCount(tournament);
   const isOpen = tournament.status === "registration_open";
   const isCompleted = tournament.status === "completed";
-  const daysLeft = Math.ceil(
-    (new Date(tournament.registrationClosesAt).getTime() - Date.now()) / 86_400_000,
-  );
   const filledPercent = Math.min(100, Math.round((confirmed / Math.max(1, tournament.maxParticipants)) * 100));
-  const spotsTone = free <= 0 ? "text-negative" : free <= 4 ? "text-warning" : "text-positive";
-  const meterTone = free <= 0 ? "bg-negative" : free <= 4 ? "bg-warning" : "bg-positive";
-  const deadlineTone =
-    daysLeft < 0 ? "badge-neutral" : daysLeft <= 1 ? "badge-negative" : daysLeft <= 5 ? "badge-warning" : "badge-neutral";
 
   const canSubmitPair = !isPairs || pairMode === "looking" || Boolean(partnerId);
 
@@ -194,26 +187,30 @@ export function RegistrationPanel({
     });
   }
 
+  const capacityWord = isPairs
+    ? plural(tournament.maxParticipants, "пары", "пар", "пар")
+    : plural(tournament.maxParticipants, "игрока", "игроков", "игроков");
+
   return (
-    <aside className={`card p-5 md:p-6 ${shake ? "form-shake" : ""}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="eyebrow eyebrow-plain text-[0.65rem]">Участие</p>
-        <StatusPill status={tournament.status} className="text-[0.58rem]" />
+    <aside className={`otla-panel otla-reg ${shake ? "form-shake" : ""}`}>
+      <div className="otla-reg-head">
+        <p className="eyebrow eyebrow--plain">Участие</p>
+        <StatusPill status={tournament.status} />
       </div>
-      <div className="mt-4 flex items-end justify-between gap-4">
+      <div className="otla-reg-stats">
         <div>
-          <p className="text-2xl font-extrabold tracking-tight text-navy">
+          <p className="otla-reg-value">
             {tournament.entryFee ? `${tournament.entryFee.toLocaleString("ru-RU")} ₽` : "Бесплатно"}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="otla-reg-note">
             {isPairs
               ? `взнос ${entryFeeUnitLabel(tournament.type)}, пара — ${entryFeeForUnit(tournament.entryFee, tournament.type).toLocaleString("ru-RU")} ₽`
               : `взнос ${entryFeeUnitLabel(tournament.type)}`}
           </p>
         </div>
-        <div className="text-right">
-          <p className={cn("text-2xl font-extrabold tracking-tight", spotsTone)}>{free}</p>
-          <p className="mt-1 text-xs text-ink-muted">
+        <div>
+          <p className="otla-reg-value">{free}</p>
+          <p className="otla-reg-note">
             {isPairs
               ? plural(free, "свободная пара", "свободные пары", "свободных пар")
               : plural(free, "свободное место", "свободных места", "свободных мест")}
@@ -221,64 +218,51 @@ export function RegistrationPanel({
         </div>
       </div>
 
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-hover" aria-hidden="true">
-        <div className={cn("h-full rounded-full", meterTone)} style={{ width: `${filledPercent}%` }} />
+      <div className="otla-reg-meter" aria-hidden="true">
+        <i style={{ width: `${filledPercent}%` }} />
       </div>
       {isOpen && free === 0 ? (
-        <p className="mt-2 text-[0.68rem] font-medium text-warning">
+        <p className="otla-reg-note">
           Свободных мест нет — новые заявки пойдут в лист ожидания.
         </p>
       ) : null}
       {waitlist > 0 ? (
-        <p className="mt-2 text-[0.68rem] font-medium text-ink">
+        <p className="otla-reg-note">
           Лист ожидания: {waitlist}
         </p>
       ) : null}
       {tournament.status === "registration_soon" ? (
-        <p className="mt-2 text-[0.68rem] font-medium text-ink">
+        <p className="otla-reg-note">
           Открытие регистрации: {formatDateTime(tournament.registrationOpensAt)}
         </p>
       ) : null}
 
       {isOpen ? (
         <div
-          className="mt-5 border-l-2 pl-4"
-          style={{ borderColor: CATEGORY_BY_SLUG[tournament.category]?.color ?? "var(--color-sky)" }}
+          className="border-l-2 pl-4"
+          style={{ borderColor: CATEGORY_BY_SLUG[tournament.category]?.color ?? "var(--cyan)" }}
         >
           <Countdown targetIso={tournament.startsAt} />
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-3 border-t border-divider pt-5 text-xs text-ink-muted">
-        <p className="flex items-start gap-2">
-          <Clock className="mt-0.5 size-3.5 shrink-0 text-ink-faint icon-bounce" aria-hidden="true" />
-          <span>
-            Дедлайн регистрации:{" "}
-            <span className="font-semibold text-ink">{formatDateTime(tournament.registrationClosesAt)}</span>
-            {isOpen && (
-              <span className={cn("badge mt-1.5 text-[0.56rem]", deadlineTone)}>
-                {relativeDeadline(tournament.registrationClosesAt)}
-              </span>
-            )}
-          </span>
+      <div className="otla-reg-meta">
+        <p>
+          Дедлайн регистрации: <b>{formatDateTime(tournament.registrationClosesAt)}</b>
+          {isOpen ? <> · {relativeDeadline(tournament.registrationClosesAt)}</> : null}
         </p>
-        <p className="flex items-start gap-2">
-          <Users className="mt-0.5 size-3.5 shrink-0 text-ink-faint icon-bounce" aria-hidden="true" />
-          <span>
-            Уже заявлено:{" "}
-            <span className="font-semibold text-ink">
-              {confirmed} из {tournament.maxParticipants}
-            </span>{" "}
-            {isPairs ? "пар" : "игроков"}
-          </span>
+        <p>
+          Уже заявлено:{" "}
+          <b>
+            {confirmed} из {tournament.maxParticipants}
+          </b>{" "}
+          {capacityWord}
         </p>
       </div>
 
-      <div className="mt-5">
+      <div>
         {isCompleted ? (
-          <div className="border-y border-line px-4 py-3.5 text-center text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">
-            Турнир завершён. Результаты доступны ниже.
-          </div>
+          <p className="otla-reg-status">Турнир завершён. Результаты доступны ниже.</p>
         ) : registered ? (
           <div className="space-y-2">
             <div className="flex items-center gap-2 border border-positive/50 px-4 py-3 text-sm font-medium text-positive">

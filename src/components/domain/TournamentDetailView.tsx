@@ -17,9 +17,10 @@ import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
 import { PlayerMiniPair } from "@/components/domain/PlayerMini";
 import { userMediaSrc } from "@/lib/media";
-import { tournamentCover, categoryName, dayNum, monthGenitive } from "@/components/otla/helpers";
+import { categoryName, dayNum, monthGenitive } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
+import { OtlaFitText } from "@/components/otla/OtlaFitText";
 
 export async function TournamentDetailView({
   slug,
@@ -58,7 +59,7 @@ export async function TournamentDetailView({
         <div className="wrap page-hero-in">
           <div>
             <div className="eyebrow">{categoryName(tournament.category)} · {STATUS_BY_VALUE[tournament.status].label}</div>
-            <h1 className="display" data-reveal>{tournament.title}</h1>
+            <OtlaFitText as="h1" className="display otla-tour-title" data-reveal="">{tournament.title}</OtlaFitText>
             <p className="muted" style={{ marginTop: 16 }}>
               {dayNum(tournament.startsAt)} {monthGenitive(tournament.startsAt)} · {tournament.clubName || tournament.venue.name}
             </p>
@@ -70,7 +71,12 @@ export async function TournamentDetailView({
               {TYPE_BY_VALUE[tournament.type].label}
             </p>
             <div className="facts">
-              <span><b>{filled}</b> / {tournament.maxParticipants} {isPairs ? "пар" : "игроков"}</span>
+              <span>
+                <b>{filled}</b> / {tournament.maxParticipants}{" "}
+                {isPairs
+                  ? plural(tournament.maxParticipants, "пара", "пары", "пар")
+                  : plural(tournament.maxParticipants, "игрок", "игрока", "игроков")}
+              </span>
               <span>{TYPE_BY_VALUE[tournament.type].label}</span>
               <span>{FORMAT_LABEL[tournament.format]}</span>
             </div>
@@ -90,13 +96,22 @@ export async function TournamentDetailView({
       <section className="sec">
         <div className="wrap otla-split">
           <div className="otla-stack">
-            <figure className="season-photo">
-              <OtlaImg src={tournamentCover(tournament)} alt="" />
-              <figcaption>
-                <b>{tournament.venue.name}</b>
-                <span>{SURFACE_LABEL[tournament.surface]}</span>
-              </figcaption>
-            </figure>
+            {userMediaSrc(tournament.coverUrl) ? (
+              <figure className="otla-cover">
+                <OtlaImg src={userMediaSrc(tournament.coverUrl)} alt="" />
+                <figcaption>
+                  <b>{tournament.venue.name}</b>
+                  <span>{SURFACE_LABEL[tournament.surface]}</span>
+                </figcaption>
+              </figure>
+            ) : (
+              <figure className="otla-cover is-empty">
+                <figcaption>
+                  <b>{tournament.venue.name}</b>
+                  <span>{SURFACE_LABEL[tournament.surface]}</span>
+                </figcaption>
+              </figure>
+            )}
 
             <div className="otla-panel">
               <div className="pblock-num">01 / О турнире</div>
@@ -134,7 +149,7 @@ export async function TournamentDetailView({
             {tournament.images?.some((image) => userMediaSrc(image.url)) && (
               <div className="otla-panel">
                 <h2 className="pblock-title">Галерея</h2>
-                <div className="otla-kv">
+                <div className="otla-gallery">
                   {tournament.images
                     .filter((image) => userMediaSrc(image.url))
                     .map((image) => (
