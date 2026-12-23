@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
-import { PageHeader } from "@/components/ui/Section";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { fetchClubs } from "@/lib/api/clubs";
 import { CLUB } from "@/lib/domain";
+import { publicCity } from "@/lib/utils";
+import { mockPhoto } from "@/components/otla/icons";
+import { OtlaImg } from "@/components/otla/OtlaImg";
 
 export const metadata: Metadata = {
   title: "Клубы",
-  description: `Организаторы турниров на платформе ${CLUB.productName}: клубы, академии и сообщества.`,
+  description: `Организаторы турниров на платформе ${CLUB.productName}.`,
 };
 
 export default async function ClubsPage() {
@@ -16,48 +16,36 @@ export default async function ClubsPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={CLUB.productName}
-        title="Клубы"
-        description="Организаторы взрослых любительских турниров на платформе. Откройте клуб, чтобы увидеть корты и перейти к турнирам."
-      >
-        <div className="mt-6 text-xs text-ink-muted">
-          <span className="font-bold text-ink">{clubs.length}</span>{" "}
-          {clubs.length === 1 ? "клуб" : clubs.length > 1 && clubs.length < 5 ? "клуба" : "клубов"} в каталоге
+      <section className="page-hero">
+        <span className="ghost" aria-hidden="true">CLUB</span>
+        <div className="wrap page-hero-in">
+          <h1 className="display" data-reveal>Клубы <em>лиги</em></h1>
+          <div className="hero-aside" data-reveal data-delay="1">
+            <p>Организаторы взрослых любительских турниров. Имена клубов — из данных платформы.</p>
+            <div className="facts"><span><b>{String(clubs.length).padStart(2, "0")}</b> клубов</span></div>
+          </div>
         </div>
-      </PageHeader>
-
-      <div className="page-shell section">
-        {clubs.length === 0 ? (
-          <p className="rounded-[24px] border border-line bg-surface px-6 py-16 text-center text-sm text-ink-muted">
-            Клубов пока нет.
-          </p>
-        ) : (
-          <ul className="league-clubs league-clubs-page">
-            {clubs.map((club) => (
-              <li key={club.id}>
-                <Link href={`/clubs/${encodeURIComponent(club.slug)}`}>
-                  <PhotoPlaceholder label={`Место для фото клуба ${club.name}`} />
-                  <span className="league-club-name">{club.name}</span>
-                  {club.city ? (
-                    <span className="league-club-city">
-                      <MapPin className="size-3" aria-hidden="true" />
-                      {club.city}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
+      </section>
+      <section className="sec about-clubs">
+        <div className="wrap">
+          <div className="club-cards">
+            {clubs.map((club, index) => (
+              <Link
+                key={club.id}
+                className={`club-tile ${index % 3 === 0 ? "club-tile--wide" : "club-tile--q"} club-tile--tall`}
+                href={`/clubs/${club.slug}`}
+                data-reveal
+              >
+                <OtlaImg src={mockPhoto(index)} alt="" />
+                <span className="idx">{String(index + 1).padStart(2, "0")}</span>
+                <h3>{club.name}</h3>
+                <p>{publicCity(club.city) || "Площадка лиги"}</p>
+              </Link>
             ))}
-          </ul>
-        )}
-        <p className="mt-6 text-xs leading-relaxed text-ink-muted">
-          Хотите проводить турниры на {CLUB.productName}?{" "}
-          <Link href="/about" className="font-semibold text-accent hover:underline">
-            Организаторам
-          </Link>
-          .
-        </p>
-      </div>
+          </div>
+          {clubs.length === 0 ? <p className="otla-empty">Клубов пока нет.</p> : null}
+        </div>
+      </section>
     </>
   );
 }

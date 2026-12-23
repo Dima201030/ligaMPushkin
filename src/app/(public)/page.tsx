@@ -1,317 +1,291 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Building2,
-  MapPin,
-  Trophy,
-  Users,
-} from "lucide-react";
 import { getHomeData } from "@/lib/data";
-import { fetchSession } from "@/lib/api/auth";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CLUB, TYPE_BY_VALUE } from "@/lib/domain";
-import { formatDayMonth, formatNumber, formatRating, formatTime } from "@/lib/utils";
-import { CategoryText, StatusPill } from "@/components/ui/Badges";
-import { Avatar } from "@/components/ui/Avatar";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
-import { UserPhoto } from "@/components/ui/UserPhoto";
+import { CLUB } from "@/lib/domain";
+import { formatDate, publicCity } from "@/lib/utils";
+import { userMediaSrc } from "@/lib/media";
+import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
+import { toRankRows } from "@/components/otla/rank";
+import {
+  categoryName,
+  dayNum,
+  feeLabel,
+  fillPercent,
+  monthGenitive,
+  monthShort,
+  occupied,
+  spotsLabel,
+  tournamentCover,
+  typeLabel,
+} from "@/components/otla/helpers";
+import { ArrowIcon, HeroBall } from "@/components/otla/icons";
+import { OtlaImg } from "@/components/otla/OtlaImg";
 
 export default async function HomePage() {
-  const [data, session] = await Promise.all([
-    getHomeData(),
-    fetchSession().catch(() => null),
-  ]);
-  const featured = data.upcoming[0] ?? data.heroTournament;
+  const data = await getHomeData();
   const listing = data.upcoming.length > 0 ? data.upcoming : data.recent;
-  const listingTitle = data.upcoming.length > 0 ? "Ближайшие турниры" : "Недавние турниры";
-  const listingHref = data.upcoming.length > 0 ? "/tournaments" : "/tournaments?view=completed";
-  const cities = [...new Set(data.clubs.map((club) => club.city.trim()).filter(Boolean))];
-  const profile = session?.profile;
+  const featured = listing[0] ?? data.heroTournament;
+  const rest = listing.slice(1, 5);
+  const next = data.upcoming[0] ?? data.heroTournament;
+  const cities = [...new Set(data.clubs.map((club) => publicCity(club.city)).filter(Boolean))];
+  const tickerItems = [
+    ...listing.slice(0, 4).map((item) => ({
+      title: item.title,
+      meta: `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)} · ${categoryName(item.category)} · ${item.clubName || item.venue.name}`,
+    })),
+    {
+      title: `Сезон ${CLUB.season}`,
+      meta: `${data.stats.tournaments} турниров · ${data.stats.clubs} ${data.stats.clubs === 1 ? "клуб" : "клубов"}`,
+    },
+  ];
+  const rankRows = toRankRows(data.top);
+  const news = data.news;
 
   return (
-    <div className="league-home">
-      <div className="league-home-main">
-        <section className="league-hero otla-enter">
-          <PhotoPlaceholder label="Место для фото лиги" className="league-hero-photo" />
-          <div className="league-hero-shade" aria-hidden="true" />
-          <div className="league-hero-copy">
-            <p className="league-kicker">{CLUB.productName}</p>
-            <h1>Открытая теннисная лига</h1>
-            <p className="league-hero-lead">Соревнования. Рейтинг. Сообщество.</p>
-            {cities.length > 0 ? (
-              <p className="league-hero-cities">
-                <MapPin className="size-3.5" aria-hidden="true" />
-                {cities.join(" · ")}
-              </p>
-            ) : null}
+    <>
+      <section className="hero">
+        <div className="hero-media">
+          <OtlaImg src="/otla/img/hero-court.webp" alt="Синий теннисный корт с сеткой" fetchPriority="high" />
+          <div className="hero-media-cap">
+            <b>{featured?.venue.name || "Корт лиги"}</b>
+            <span>{cities[0] || featured?.clubName || "OTLA"}</span>
           </div>
-        </section>
-
-        <section className="league-stats otla-enter otla-enter-delay-1" aria-label="Сводка лиги">
-          <div>
-            <Trophy className="size-4 text-sky" aria-hidden="true" />
-            <p className="league-stat-value">{formatNumber(data.stats.activeTournaments)}</p>
-            <p className="league-stat-label">открытых турниров</p>
-          </div>
-          <div>
-            <Users className="size-4 text-sky" aria-hidden="true" />
-            <p className="league-stat-value">{formatNumber(data.stats.players)}</p>
-            <p className="league-stat-label">игроков в рейтинге</p>
-          </div>
-          <div>
-            <Building2 className="size-4 text-sky" aria-hidden="true" />
-            <p className="league-stat-value">{formatNumber(data.stats.clubs)}</p>
-            <p className="league-stat-label">клубов-партнёров</p>
-          </div>
-          <div>
-            <Trophy className="size-4 text-sky" aria-hidden="true" />
-            <p className="league-stat-value">{formatNumber(data.stats.completedTournaments)}</p>
-            <p className="league-stat-label">завершённых турниров</p>
-          </div>
-        </section>
-
-        <div className="league-split otla-enter otla-enter-delay-2">
-          <section className="league-panel">
-            <div className="league-panel-head">
-              <h2>{listingTitle}</h2>
-              <Link href={listingHref}>
-                Все турниры
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
+        </div>
+        <div className="wrap hero-in">
+          <div className="hero-copy">
+            <div className="hero-kicker">
+              <span className="ball-dot" />
+              <span>Open Tennis League Association</span>
+              <i />
+              <span>Сезон {CLUB.season}</span>
             </div>
+            <h1 className="display hero-title">
+              <span className="row">Сезон</span>
+              <span className="row indent">Открыт <HeroBall /></span>
+            </h1>
+            <p className="hero-sub">Открытая лига взрослого любительского тенниса. Турниры каждую неделю, честный рейтинг и сетки, где всё понятно без переписок.</p>
+            <div className="hero-actions">
+              <Link className="btn btn-primary" href="/tournaments">Выбрать турнир <ArrowIcon /></Link>
+              <Link className="link-line" href="/rating">Смотреть рейтинг <ArrowIcon /></Link>
+            </div>
+          </div>
+          <div className="hero-foot">
+            <div className="hero-next">
+              <span className="pill-live">{data.upcoming.length ? "Ближайший старт" : "Последний турнир"}</span>
+              <span>
+                {next ? (
+                  <Link href={tournamentPath(next.clubSlug, next.slug)}>
+                    {dayNum(next.startsAt)} {monthGenitive(next.startsAt)} — {next.title}
+                    {next.category ? ` · ${categoryName(next.category)}` : ""}
+                  </Link>
+                ) : (
+                  "Календарь сезона скоро обновится"
+                )}
+              </span>
+            </div>
+            <span className="hero-scroll">Листайте <span /></span>
+          </div>
+        </div>
+      </section>
 
-            {listing.length === 0 ? (
-              <p className="league-empty">
-                Открытых турниров пока нет. Расписание появится, когда организатор опубликует соревнование.
-              </p>
-            ) : (
-              <article className="league-feature">
-                <div className="league-feature-cover">
-                  <UserPhoto
-                    src={featured?.coverUrl}
-                    label={featured ? `Фото турнира ${featured.title}` : "Место для фото турнира"}
-                  />
-                </div>
-                <div className="league-feature-body">
-                  {featured ? (
-                    <>
-                      <p className="league-feature-date">
-                        {formatDayMonth(featured.startsAt)}
-                        {featured.endsAt ? ` – ${formatDayMonth(featured.endsAt)}` : ""}
-                      </p>
-                      <h3>{featured.title}</h3>
-                      <p className="league-feature-meta">
-                        <CategoryText category={featured.category} tone="dark" />
-                        {" · "}
-                        {TYPE_BY_VALUE[featured.type].label}
-                      </p>
-                      {featured.clubName ? (
-                        <p className="league-feature-club">
-                          <MapPin className="size-3.5" aria-hidden="true" />
-                          {featured.clubName}
-                        </p>
-                      ) : null}
-                      <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <StatusPill status={featured.status} tone="dark" />
-                        <Link
-                          href={tournamentPath(featured.clubSlug, featured.slug)}
-                          className="btn btn-primary btn-sm"
-                        >
-                          {featured.status === "registration_open" ? "Зарегистрироваться" : "Открыть турнир"}
-                          <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </>
-                  ) : null}
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[...tickerItems, ...tickerItems].map((item, index) => (
+            <span className="ticker-item" key={`${item.title}-${index}`}>
+              <i /><b>{item.title}</b> · {item.meta}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section className="sec calendar" id="calendar">
+        <div className="wrap">
+          <header className="sec-head" data-reveal>
+            <div className="sec-num">01 / Календарь</div>
+            <h2 className="sec-title display">{data.upcoming.length ? <>Ближайшие <em>турниры</em></> : <>Недавние <em>турниры</em></>}</h2>
+            <div className="sec-aside">
+              <p>Категория, клуб, формат и свободные места — в одном списке. Запись открывается на странице турнира.</p>
+              <Link className="link-line" href={data.upcoming.length ? "/tournaments" : "/tournaments?view=completed"}>Весь календарь сезона <ArrowIcon /></Link>
+            </div>
+          </header>
+
+          {featured ? (
+            <div className="cal-grid">
+              <article className="feat" data-reveal>
+                <Link className="feat-media" href={tournamentPath(featured.clubSlug, featured.slug)} aria-label={`${featured.title} — открыть турнир`}>
+                  <OtlaImg src={tournamentCover(featured, 0)} alt="" />
+                  <span className="tag tag-solid feat-tag">{categoryName(featured.category)}</span>
+                  <span className="feat-date"><b>{dayNum(featured.startsAt)}</b><span>{monthGenitive(featured.startsAt)}<br />{new Date(featured.startsAt).getFullYear()}</span></span>
+                </Link>
+                <div className="feat-body">
+                  <h3>{featured.title}</h3>
+                  <div className="feat-meta">
+                    <span>{featured.clubName || featured.venue.name}</span>
+                    <span>{typeLabel(featured)} · {featured.maxParticipants} {featured.type === "doubles" || featured.type === "mixed" ? "пар" : "игроков"}</span>
+                    <span>{feeLabel(featured)}</span>
+                  </div>
+                  <div className="spots">
+                    <div className="spots-head"><span><b>{occupied(featured)}</b> из {featured.maxParticipants} записано</span><span className="left">{spotsLabel(featured)}</span></div>
+                    <div className="bar"><i style={{ width: `${fillPercent(featured)}%` }} /></div>
+                  </div>
+                  <Link className="btn btn-primary" href={tournamentPath(featured.clubSlug, featured.slug)}>Открыть турнир <ArrowIcon /></Link>
                 </div>
               </article>
-            )}
 
-            {listing.length > 1 ? (
-              <ul className="league-mini-list">
-                {listing.slice(1).map((tournament) => (
-                  <li key={tournament.id}>
-                    <Link href={tournamentPath(tournament.clubSlug, tournament.slug)}>
-                      <span>
-                        {formatDayMonth(tournament.startsAt)} · {formatTime(tournament.startsAt)}
-                      </span>
-                      <strong>{tournament.title}</strong>
-                      <em>{tournament.clubName ?? "Турнир"}</em>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
-
-          <section className="league-panel">
-            <div className="league-panel-head">
-              <h2>Текущий рейтинг</h2>
-              <Link href="/rating">
-                Полный рейтинг
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-            {data.top.length === 0 ? (
-              <p className="league-empty">В рейтинге пока никого нет.</p>
-            ) : (
-              <ol className="league-rank">
-                {data.top.map(({ position, points, player }) => (
-                  <li key={player.id}>
-                    <Link href={`/players/${player.slug}`}>
-                      <span className="league-rank-pos">{position}</span>
-                      <Avatar firstName={player.firstName} lastName={player.lastName} size="sm" />
-                      <span className="league-rank-name">
-                        {player.firstName} {player.lastName}
-                      </span>
-                      <span className="league-rank-points">{formatNumber(points)}</span>
+              <ol className="cal-list" data-reveal data-delay="1">
+                {rest.map((item) => (
+                  <li key={item.id}>
+                    <Link className="cal-row" href={tournamentPath(item.clubSlug, item.slug)}>
+                      <div className="cal-date"><b>{dayNum(item.startsAt)}</b><span>{monthShort(item.startsAt)}</span></div>
+                      <div className="cal-info">
+                        <span className="tag">{categoryName(item.category)}</span>
+                        <span className="cal-name">{item.title}</span>
+                        <span className="cal-meta">{item.clubName || item.venue.name} · {typeLabel(item)} · {feeLabel(item)}</span>
+                      </div>
+                      <div className="cal-side">
+                        <span className={`cal-spots${spotsLabel(item).includes("лист") || occupied(item) / Math.max(item.maxParticipants, 1) > 0.7 ? " low" : ""}`}>{spotsLabel(item)}</span>
+                        <span className="cal-arr"><ArrowIcon /></span>
+                      </div>
                     </Link>
                   </li>
                 ))}
               </ol>
-            )}
-          </section>
-        </div>
-
-        <section className="league-panel">
-          <div className="league-panel-head">
-            <h2>Клубы лиги</h2>
-            <Link href="/clubs">
-              Все клубы
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-          {data.clubs.length === 0 ? (
-            <p className="league-empty">Клубы появятся, когда организатор добавит площадку.</p>
-          ) : (
-            <ul className="league-clubs">
-              {data.clubs.map((club) => (
-                <li key={club.id}>
-                  <Link href={`/clubs/${encodeURIComponent(club.slug)}`}>
-                    <PhotoPlaceholder label={`Место для фото клуба ${club.name}`} />
-                    <span className="league-club-name">{club.name}</span>
-                    {club.city ? (
-                      <span className="league-club-city">
-                        <MapPin className="size-3" aria-hidden="true" />
-                        {club.city}
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {data.news.length > 0 ? (
-          <section className="league-panel">
-            <div className="league-panel-head">
-              <h2>Журнал</h2>
-              <Link href="/news">
-                Все публикации
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
             </div>
-            <ul className="league-news">
-              {data.news.map((post) => (
-                <li key={post.id}>
-                  <Link href={`/news/${post.slug}`}>
-                    <UserPhoto src={post.coverUrl} label={`Обложка: ${post.title}`} />
-                    <span>{post.tag}</span>
-                    <strong>{post.title}</strong>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </div>
+          ) : (
+            <p className="otla-empty">Турниров пока нет. Календарь появится, когда организатор опубликует старт.</p>
+          )}
+        </div>
+      </section>
 
-      <aside className="league-rail otla-enter otla-enter-delay-2" aria-label="Кабинет и ближайшее событие">
-        <section className="league-rail-card">
-          {session ? (
-            <>
-              <div className="league-rail-user">
-                <Avatar
-                  firstName={session.user.firstName}
-                  lastName={session.user.lastName}
-                  src={profile?.avatarUrl}
-                  size="md"
-                />
-                <div>
-                  <p className="league-rail-name">
-                    {session.user.firstName} {session.user.lastName}
-                  </p>
-                  <p className="league-rail-role">Игрок лиги</p>
-                </div>
+      <section className="sec season" id="season">
+        <div className="wrap">
+          <div className="season-grid">
+            <div className="season-copy" data-reveal>
+              <div>
+                <div className="sec-num">02 / Сезон в цифрах</div>
+                <h2 className="display">Лига считается <em>по матчам</em></h2>
+                <p>Каждый результат попадает в рейтинг: очки за 52 недели и Elo для посева в сетке. Никаких ручных таблиц и договорных мест — только сыгранные матчи.</p>
               </div>
-              {profile ? (
-                <div className="league-rail-rating">
-                  <p>Ваш рейтинг</p>
-                  <strong>{formatRating(profile.rating)}</strong>
-                  <span>{formatNumber(profile.points)} очков</span>
-                </div>
-              ) : null}
-              <Link href="/cabinet" className="btn btn-secondary btn-sm mt-4 w-full">
-                Кабинет
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="league-kicker">Личный кабинет</p>
-              <h2>Следите за своими матчами</h2>
-              <p className="league-rail-copy">
-                Войдите, чтобы видеть заявки, расписание и позицию в рейтинге.
-              </p>
-              <Link href="/login" className="btn btn-primary btn-sm mt-4 w-full">
-                Войти
-              </Link>
-              <Link href="/register" className="btn btn-secondary btn-sm mt-2 w-full">
-                Создать аккаунт
-              </Link>
-            </>
-          )}
-        </section>
+              <div className="season-note">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="16" cy="16" r="12" stroke="#4fd9ff" /><path d="M8 9c5 3 5 11 0 14M24 9c-5 3-5 11 0 14" stroke="#4fd9ff" /></svg>
+                <span>Рейтинг обновляется после каждого завершённого турнира. Посев в сетке — по Elo.</span>
+              </div>
+            </div>
 
-        <section className="league-rail-card">
-          <p className="league-kicker">Ближайшее событие</p>
-          {data.upcoming[0] ? (
-            <>
-              <h2>{data.upcoming[0].title}</h2>
-              <p className="league-rail-copy">
-                {formatDayMonth(data.upcoming[0].startsAt)}, {formatTime(data.upcoming[0].startsAt)}
-                {data.upcoming[0].clubName ? ` · ${data.upcoming[0].clubName}` : ""}
-              </p>
-              <Link
-                href={tournamentPath(data.upcoming[0].clubSlug, data.upcoming[0].slug)}
-                className="btn btn-secondary btn-sm mt-4 w-full"
-              >
-                Подробнее
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2>Открытых турниров нет</h2>
-              <p className="league-rail-copy">
-                Когда организатор опубликует соревнование, оно появится в календаре.
-              </p>
-              <Link href="/tournaments?view=completed" className="btn btn-secondary btn-sm mt-4 w-full">
-                Завершённые турниры
-              </Link>
-            </>
-          )}
-        </section>
+            <figure className="season-photo" data-reveal data-delay="1">
+              <OtlaImg src="/otla/img/clay-aerial-duo.webp" alt="Корт сверху: игроки на двух площадках" />
+              <figcaption><b>Аэросъёмка · корты</b><span>OTLA · {CLUB.season}</span></figcaption>
+            </figure>
 
-        <section className="league-promo">
-          <PhotoPlaceholder label="Место для фото лиги" />
-          <div>
-            <h2>Ваша теннисная лига</h2>
-            <Link href="/tournaments" className="btn btn-primary btn-sm mt-4">
-              Узнать больше
-            </Link>
+            <div className="season-stats" data-reveal data-delay="2">
+              <div className="stat"><b>{data.stats.players}</b><span>игроков в рейтинге</span></div>
+              <div className="stat"><b>{data.stats.tournaments}</b><span>турниров в сезоне</span></div>
+              <div className="stat"><b>{String(data.stats.clubs).padStart(2, "0")}</b><span>клубов-партнёров</span></div>
+              <div className="stat"><b>{data.stats.completedTournaments}</b><span>завершённых турниров</span></div>
+            </div>
           </div>
-        </section>
-      </aside>
-    </div>
+        </div>
+      </section>
+
+      <section className="sec rating-sec" id="rating">
+        <div className="wrap">
+          <OtlaRatingBoard rows={rankRows} mode="home" />
+        </div>
+      </section>
+
+      <section className="statement">
+        <OtlaImg src="/otla/img/closeup-duo.webp" alt="Ракетка и мяч на синем корте крупным планом" />
+        <div className="wrap statement-in" data-reveal>
+          <h2 className="display"><span>Не для профи.</span><span>Для тех, <em>кто играет.</em></span></h2>
+          <div className="statement-note">
+            <b>Шесть категорий — от Newcomers до Masters.</b>
+            У каждого свой уровень сопротивления, очки и финалы. Первый турнир не обязательно проигрышный.
+          </div>
+        </div>
+      </section>
+
+      <section className="sec clubs" id="clubs">
+        <div className="wrap">
+          <header className="sec-head" data-reveal>
+            <div className="sec-num">04 / Клубы</div>
+            <h2 className="sec-title display">Корты, где идёт <em>игра</em></h2>
+            <div className="sec-aside">
+              <p>Турниры лиги проходят на площадках клубов-организаторов. Имена клубов берутся из данных платформы.</p>
+            </div>
+          </header>
+
+          <div className="clubs-grid">
+            <div className="clubs-list" data-reveal>
+              {data.clubs.map((club, index) => (
+                <Link className="club-row" href={`/clubs/${club.slug}`} key={club.id}>
+                  <span className="idx">{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{club.name}</h3>
+                  <span className="city">{publicCity(club.city) || "Площадка лиги"}</span>
+                  <span className="metric">Открыть клуб</span>
+                </Link>
+              ))}
+              {data.clubs.length === 0 ? <p className="otla-empty">Клубы появятся после публикации организаторов.</p> : null}
+            </div>
+            <figure className="clubs-media" data-reveal data-delay="1">
+              <OtlaImg src="/otla/img/balls.webp" alt="Теннисные мячи на синем корте" />
+              <figcaption><b>{data.clubs[0]?.name || "OTLA"}</b><span>{publicCity(data.clubs[0]?.city) || "сезон"}</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec journal" id="journal">
+        <div className="wrap">
+          <header className="sec-head" data-reveal>
+            <div className="sec-num">05 / Журнал</div>
+            <h2 className="sec-title display">Истории <em>сезона</em></h2>
+            <div className="sec-aside">
+              <p>Итоги турниров, разборы матчей и заметки организаторов.</p>
+            </div>
+          </header>
+
+          {news[0] ? (
+            <div className="journal-grid">
+              <Link className="journal-lead" href={`/news/${news[0].slug}`} data-reveal>
+                <div className="ph">
+                  <OtlaImg src={userMediaSrc(news[0].coverUrl)} alt="" />
+                  <span className="tag tag-solid">{news[0].tag || "Журнал"}</span>
+                </div>
+                <h3>{news[0].title}</h3>
+                <div className="meta"><span>{formatDate(news[0].publishedAt)}</span><span>{news[0].readingTime} минут чтения</span></div>
+              </Link>
+              <div className="journal-side" data-reveal data-delay="1">
+                {news.slice(1).map((post) => (
+                  <Link className="journal-item" href={`/news/${post.slug}`} key={post.id}>
+                    <div className="top"><b>{post.tag || "Лига"}</b><span>{formatDate(post.publishedAt)}</span></div>
+                    <h3>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                  </Link>
+                ))}
+                <Link className="link-line" href="/news">Весь журнал <ArrowIcon /></Link>
+              </div>
+            </div>
+          ) : (
+            <p className="otla-empty">Публикаций пока нет.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="cta">
+        <div className="wrap cta-in" data-reveal>
+          <div>
+            <div className="cta-kicker">Сезон {CLUB.season} · Набор открыт</div>
+            <h2 className="display">Выходите <br />на корт</h2>
+          </div>
+          <div className="cta-right">
+            <p>Создайте профиль, подтвердите уровень игры у организатора и запишитесь на ближайший турнир.</p>
+            <div className="cta-actions">
+              <Link className="btn btn-dark" href="/register">Создать профиль <ArrowIcon /></Link>
+              <Link className="btn btn-outline-dark" href="/about#join">Задать вопрос</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

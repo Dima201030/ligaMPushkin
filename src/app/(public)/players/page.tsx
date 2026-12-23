@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listPlayersWithRank } from "@/lib/data";
-import { PageHeader } from "@/components/ui/Section";
-import { PlayersExplorer } from "@/components/domain/PlayersExplorer";
-import { formatNumber } from "@/lib/utils";
+import { categoryName, playerInitials } from "@/components/otla/helpers";
+import { formatNumber, formatRating } from "@/lib/utils";
+import { ArrowIcon } from "@/components/otla/icons";
+import { CATEGORIES } from "@/lib/domain";
 
 export const metadata: Metadata = {
   title: "Игроки",
@@ -12,45 +13,44 @@ export const metadata: Metadata = {
 
 export default async function PlayersPage() {
   const rows = await listPlayersWithRank();
-  const averageRating = rows.length
-    ? Math.round(rows.reduce((sum, row) => sum + row.player.rating, 0) / rows.length)
-    : 0;
 
   return (
     <>
-      <PageHeader
-        eyebrow="Сообщество"
-        title="Игроки"
-        description="Все участники турниров: рейтинг, категория мастерства и соревновательная статистика. Найдите игрока или сравните свой прогресс."
-      >
-        <div className="mt-8 grid max-w-2xl grid-cols-2 gap-6 border-t border-white/15 pt-5 sm:grid-cols-4">
-          <div>
-            <p className="display text-[1.65rem] leading-none tabular-nums text-white">{rows.length}</p>
-            <p className="mt-2 text-[0.66rem] text-white/45">в каталоге</p>
-          </div>
-          <div>
-            <p className="display text-[1.65rem] leading-none tabular-nums text-white">{formatNumber(rows.length)}</p>
-            <p className="mt-2 text-[0.66rem] text-white/45">всего на платформе</p>
-          </div>
-          <div>
-            <p className="display text-[1.65rem] leading-none tabular-nums text-white">{formatNumber(averageRating)}</p>
-            <p className="mt-2 text-[0.66rem] text-white/45">средний рейтинг</p>
-          </div>
-          <div>
-            <p className="display text-[1.65rem] leading-none tabular-nums text-white">6</p>
-            <p className="mt-2 text-[0.66rem] text-white/45">категорий</p>
+      <section className="page-hero">
+        <span className="ghost" aria-hidden="true">PLAY</span>
+        <div className="wrap page-hero-in">
+          <h1 className="display" data-reveal>Игроки <em>лиги</em></h1>
+          <div className="hero-aside" data-reveal data-delay="1">
+            <p>Все участники турниров: рейтинг, категория и история матчей.</p>
+            <div className="facts">
+              <span><b>{rows.length}</b> в каталоге</span>
+              <span><b>{CATEGORIES.length}</b> категорий</span>
+            </div>
           </div>
         </div>
-      </PageHeader>
-
-      <div className="page-shell section">
-        <PlayersExplorer rows={rows} />
-        <p className="mt-6 text-xs leading-relaxed text-ink-muted">
-          Рейтинг пересчитывается после каждого турнира. Очки действуют 52 недели.{" "}
-          <Link href="/rating" className="font-semibold text-accent hover:underline">Как считается рейтинг →</Link>
-        </p>
-        <p className="sr-only">{formatNumber(rows.length)} игроков</p>
-      </div>
+      </section>
+      <section className="rating-board-sec">
+        <div className="wrap">
+          <div className="rt-head">
+            <span>#</span><span>Игрок</span><span>Категория</span><span>Турниры</span><span>Очки</span><span>Elo</span><span></span>
+          </div>
+          {rows.map((row, index) => (
+            <Link key={row.player.id} className={`rt-row${index < 3 ? " is-podium" : ""}`} href={`/players/${row.player.slug}`}>
+              <span className="pos">{row.rank || index + 1}</span>
+              <span className="rank-player">
+                <span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{playerInitials(row.player.firstName, row.player.lastName)}</span>
+                <span><b>{row.player.firstName} {row.player.lastName}</b><small>{row.player.city || "OTLA"}</small></span>
+              </span>
+              <span className="rank-cat">{categoryName(row.player.category)}</span>
+              <span className="tours">{row.player.tournamentsCount}</span>
+              <span className="num primary">{formatNumber(row.player.points)}</span>
+              <span className="num alt-col">{formatRating(row.player.rating)}</span>
+              <span className="tour-arr"><ArrowIcon /></span>
+            </Link>
+          ))}
+          {rows.length === 0 ? <p className="otla-empty">Игроков пока нет.</p> : null}
+        </div>
+      </section>
     </>
   );
 }

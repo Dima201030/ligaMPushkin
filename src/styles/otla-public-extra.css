@@ -1,0 +1,307 @@
+/* Pages that exist on the live site but are not separate mock HTML files.
+   Values come only from the mock token set in otla-public.css. */
+
+.otla-site {
+  min-height: 100vh;
+  background: var(--ink);
+  color: var(--ice);
+  font-family: var(--font-ui);
+}
+
+.otla-site a.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.otla-empty {
+  padding: 48px 0 24px;
+  color: var(--ice-3);
+  font-size: 15px;
+}
+
+.otla-prose {
+  max-width: 68ch;
+  color: var(--ice-2);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.otla-prose h2,
+.otla-prose h3 {
+  color: var(--ice);
+  font-family: var(--font-display);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  margin: 1.4em 0 0.5em;
+}
+
+.otla-prose p + p {
+  margin-top: 1em;
+}
+
+.otla-prose a {
+  color: var(--cyan);
+}
+
+.otla-prose ul,
+.otla-prose ol {
+  margin: 0.6em 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.otla-prose li + li {
+  margin-top: 0.35em;
+}
+
+.otla-site .cat-filters a {
+  color: inherit;
+}
+
+.otla-site .bg-ink {
+  background: var(--ice) !important;
+}
+
+.otla-stack {
+  display: grid;
+  gap: 28px;
+}
+
+.otla-split {
+  display: grid;
+  gap: clamp(24px, 3vw, 48px);
+}
+
+@media (min-width: 960px) {
+  .otla-split {
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.7fr);
+  }
+}
+
+.otla-panel {
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+  padding: clamp(20px, 2.4vw, 32px);
+}
+
+.otla-kv {
+  display: grid;
+  gap: 18px 28px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-kv b {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  font-weight: 700;
+}
+
+.otla-kv span {
+  display: block;
+  margin-top: 8px;
+  color: var(--ice);
+}
+
+.otla-note {
+  border: 1px solid var(--line-2);
+  padding: 16px 18px;
+  color: var(--ice-2);
+  font-size: 14px;
+}
+
+.otla-site .card,
+.otla-site .card-flat {
+  background: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ice);
+}
+
+.otla-site .btn-secondary,
+.otla-site .btn-accent,
+.otla-site .btn-light,
+.otla-site .btn-on-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 26px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--ice);
+  border-radius: 0;
+}
+
+.otla-site .btn-accent,
+.otla-site .btn-primary {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.otla-site .text-ink,
+.otla-site .text-navy,
+.otla-site .text-ink-soft {
+  color: var(--ice) !important;
+}
+
+.otla-site .text-ink-muted,
+.otla-site .text-ink-faint {
+  color: var(--ice-3) !important;
+}
+
+.otla-site .border-line,
+.otla-site .border-divider,
+.otla-site .border-y,
+.otla-site .border-t,
+.otla-site .border-b {
+  border-color: var(--line) !important;
+}
+
+.otla-site .bg-surface,
+.otla-site .bg-canvas,
+.otla-site .bg-navy {
+  background: var(--ink-2) !important;
+}
+
+.otla-site input:not([type="checkbox"]):not([type="radio"]),
+.otla-site select,
+.otla-site textarea,
+.otla-auth-page input:not([type="checkbox"]):not([type="radio"]),
+.otla-auth-page select,
+.otla-auth-page textarea {
+  width: 100%;
+  background: var(--ink-3);
+  color: var(--ice);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  font: inherit;
+}
+
+.otla-site input[type="checkbox"],
+.otla-site input[type="radio"],
+.otla-auth-page input[type="checkbox"],
+.otla-auth-page input[type="radio"] {
+  width: auto;
+  accent-color: var(--cyan);
+}
+
+.otla-auth-page h1,
+.otla-auth-page h2,
+.otla-site h1,
+.otla-site h2 {
+  overflow-wrap: break-word;
+}
+
+.otla-auth-page .text-navy,
+.otla-auth-page .text-ink,
+.otla-auth-page .text-ink-soft,
+.otla-auth-page .text-accent {
+  color: var(--ice) !important;
+}
+
+.otla-auth-page .text-ink-muted,
+.otla-auth-page .text-ink-faint {
+  color: var(--ice-3) !important;
+}
+
+.otla-auth-page a {
+  color: var(--cyan);
+}
+
+.otla-site .badge,
+.otla-site .badge-positive,
+.otla-site .badge-warning,
+.otla-site .badge-neutral {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-2);
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  background: transparent;
+  border-radius: 0;
+}
+
+.otla-site table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.otla-site th,
+.otla-site td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 8px;
+  text-align: left;
+  color: var(--ice-2);
+}
+
+.otla-auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+  background: var(--ink);
+}
+
+.otla-auth-page .auth-card {
+  position: relative;
+  width: min(520px, 100%);
+}
+
+.otla-site [data-testid="email-confirm-banner"] {
+  border-bottom: 1px solid var(--line);
+  background: var(--ink-3) !important;
+  color: var(--ice-2) !important;
+}
+
+.otla-email-banner {
+  border-bottom: 1px solid var(--line);
+  background: var(--ink-3);
+  padding: 14px var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ice-2);
+  font-size: 14px;
+}
+
+.otla-site .skip-link {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  z-index: 80;
+  background: var(--blue);
+  color: #fff;
+  padding: 8px 12px;
+}
+
+.otla-site .skip-link:focus {
+  top: 12px;
+}
+
+.auth[hidden] {
+  display: none !important;
+}
+
+.mmenu[aria-hidden="true"] {
+  visibility: hidden;
+}

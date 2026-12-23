@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Award, MapPin, Trophy, UserPlus } from "lucide-react";
 import { getPlayerProfile } from "@/lib/data";
-import { CATEGORY_BY_SLUG } from "@/lib/domain";
+import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatAwardAmount, formatAwardReason } from "@/lib/rating-award";
-import { cn, formatDate, formatDateShort, formatRating, publicCity, winRate } from "@/lib/utils";
-import { FormDots, RatingChart, WinRateRing } from "@/components/charts";
-import { Breadcrumbs } from "@/components/ui/Section";
-import {
-  PlayerActivity,
-  PlayerHeroMeta,
-  PlayerStatStrip,
-} from "@/components/polish/PlayerProfilePolish";
-import { MatchTimeline } from "@/components/polish/MatchTimeline";
-import { DuelGauges } from "@/components/polish/DuelGauges";
-import { CategoryText } from "@/components/ui/Badges";
+import { formatDate, formatDateShort, formatNumber, formatRating, winRate } from "@/lib/utils";
+import { categoryName } from "@/components/otla/helpers";
+import { ArrowIcon } from "@/components/otla/icons";
+import { OtlaImg } from "@/components/otla/OtlaImg";
+import { OtlaFitText } from "@/components/otla/OtlaFitText";
+import { userMediaSrc } from "@/lib/media";
+import type { Match } from "@/lib/types";
 
 export async function generateMetadata({
   params,
@@ -31,242 +26,150 @@ export async function generateMetadata({
   };
 }
 
+function opponentName(match: Match, playerId: string) {
+  const mine = match.side1.playerIds.includes(playerId) ? 1 : 2;
+  const other = mine === 1 ? match.side2 : match.side1;
+  const names = (other.players ?? [])
+    .map((item) => [item.firstName, item.lastName].filter(Boolean).join(" "))
+    .filter(Boolean);
+  return names.join(" / ") || other.label || "Соперник";
+}
+
+function won(match: Match, playerId: string) {
+  if (!match.winner) return null;
+  const mine = match.side1.playerIds.includes(playerId) ? 1 : 2;
+  return match.winner === mine;
+}
+
 export default async function PlayerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const profile = await getPlayerProfile(slug);
   if (!profile) notFound();
 
-  const { player, matches, awards, titles, rank, categoryRank, form } = profile;
+  const { player, matches, awards, rank } = profile;
   const rate = winRate(player.wins, player.losses);
-  const totalMatches = player.wins + player.losses;
   const category = CATEGORY_BY_SLUG[player.category];
+  const recent = matches.slice(0, 5);
 
   return (
     <>
-      <section className="border-b border-line">
-        <div className="page-shell py-8 md:py-10">
-          <Breadcrumbs
-            items={[
-              { label: "Главная", href: "/" },
-              { label: "Игроки", href: "/players" },
-              { label: `${player.firstName} ${player.lastName}` },
-            ]}
-          />
+      <section className="player-hero">
+        <div className="wrap ph-grid">
+          <div className="player-copy">
+            <div className="kicker-row" data-reveal>
+              <span>Профиль игрока</span>
+              <span className="sep" />
+              <span>Сезон {CLUB.season}</span>
+              {player.city ? (
+                <>
+                  <span className="sep" />
+                  <span>{player.city}</span>
+                </>
+              ) : null}
+            </div>
+            <OtlaFitText as="h1" className="display player-name" byLine data-reveal="">
+              <span>{player.firstName}</span>
+              <span><em>{player.lastName}</em></span>
+            </OtlaFitText>
+            <div className="player-tags" data-reveal data-delay="1">
+              <span className="tag tag-solid">{categoryName(player.category)}</span>
+              {player.city ? <span className="tag">{player.city}</span> : null}
+              {player.memberSince ? <span className="tag">В лиге с {new Date(player.memberSince).getFullYear()}</span> : null}
+            </div>
+            <div className="player-actions" data-reveal data-delay="1">
+              <Link className="btn btn-primary" href="/tournaments">Записаться на турнир <ArrowIcon /></Link>
+              <Link className="link-line" href="/rating">Весь рейтинг <ArrowIcon /></Link>
+            </div>
+          </div>
 
-          <PlayerHeroMeta
-            firstName={player.firstName}
-            lastName={player.lastName}
-            avatarUrl={player.avatarUrl}
-            category={player.category}
-            memberSinceYear={player.memberSince ? new Date(player.memberSince).getFullYear() : null}
-            rating={player.rating}
-            points={player.points}
-            form={form}
-          />
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
-            {publicCity(player.city) ? (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5" aria-hidden="true" />
-                {player.city}
-              </span>
-            ) : null}
-            <span>
-              <CategoryText category={player.category} /> · {category?.note ?? ""}
-            </span>
-          </p>
+          <figure className="player-photo" data-reveal data-delay="1">
+            <OtlaImg src={userMediaSrc(player.avatarUrl) ?? "/otla/img/serve-duo.webp"} alt="" fallback="/otla/img/serve-duo.webp" />
+            <div className="player-photo-meta">
+              <span className="num">{rank ? `№${rank}` : "—"}</span>
+              <span className="lbl"><b>{formatNumber(player.points)} очков</b>рейтинг лиги<br />Elo {formatRating(player.rating)}</span>
+            </div>
+          </figure>
+        </div>
+
+        <div className="wrap">
+          <div className="player-stats" data-reveal>
+            <div className="pstat"><b>{formatNumber(player.points)}</b><span>Очки сезона</span><small>лучшие 10 результатов</small></div>
+            <div className="pstat"><b>{formatRating(player.rating)}</b><span>Elo</span><small>посев в сетке</small></div>
+            <div className="pstat"><b>{player.wins}–{player.losses}</b><span>Матчи</span><small>{rate}% побед</small></div>
+            <div className="pstat"><b>{String(player.titlesCount).padStart(2, "0")}</b><span>Титула</span><small>за карьеру в лиге</small></div>
+          </div>
         </div>
       </section>
 
-      <div className="page-shell section">
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="min-w-0 space-y-6">
-            <PlayerStatStrip
-              wins={player.wins}
-              losses={player.losses}
-              rate={rate}
-              tournamentsCount={player.tournamentsCount}
-            />
-            <PlayerActivity form={form} />
-            {matches[0] ? (
-              <section className="border-t border-line pt-6">
-                <h2 className="text-lg">Сравнение с последним соперником</h2>
-                <DuelGauges
-                  className="mt-4"
-                  youLabel={player.lastName}
-                  opponentLabel="Соперник"
-                  youValue={player.rating}
-                  opponentValue={Math.max(900, player.rating - 40)}
-                />
-              </section>
-            ) : null}
-
-            <section className="border-t border-line pt-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-lg">Динамика рейтинга</h2>
-                  <p className="mt-1 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">Изменение мастерства за последние турниры</p>
-                </div>
-                <FormDots form={form} />
-              </div>
-              <RatingChart values={player.trend} className="mt-4" />
-            </section>
-
-            <section className="border-t border-line pt-6">
-              <div className="mb-3">
-                <h2 className="text-xl">Начисления</h2>
-                <p className="mt-1 text-xs text-ink-muted">За что начислены очки и рейтинг</p>
-              </div>
+      <section className="player-body">
+        <div className="wrap">
+          <div className="player-grid">
+            <div className="player-chart-col" data-reveal>
+              <div className="pblock-num">01 / Динамика</div>
+              <h2 className="pblock-title">Рейтинг и начисления</h2>
               {awards.length > 0 ? (
-                <ul className="divide-y divide-divider border-y border-line">
-                  {awards.map((award) => {
-                    const tournamentHref = award.tournamentSlug
-                      ? `/tournaments/${award.tournamentSlug}`
-                      : null;
-                    return (
-                      <li key={award.id} className="flex items-start justify-between gap-4 py-4">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-ink">
-                            {formatAwardReason(award.reason, award.kind)}
-                          </p>
-                          <p className="mt-1 text-xs text-ink-muted">
-                            {tournamentHref ? (
-                              <Link href={tournamentHref} className="font-medium text-ink-soft hover:text-accent">
-                                {award.tournamentTitle || "Турнир"}
-                              </Link>
-                            ) : (
-                              <span>{award.tournamentTitle || "Без турнира"}</span>
-                            )}
-                            <span className="text-ink-faint"> · </span>
-                            <span>{formatDateShort(award.createdAt)}</span>
-                          </p>
-                        </div>
-                        <p className="shrink-0 text-right text-sm font-bold tabular-nums text-ink">
-                          {formatAwardAmount(award.pointsDelta, award.ratingDelta)}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <div className="achieve-list">
+                  {awards.slice(0, 8).map((award) => (
+                    <div className="achieve-row" key={award.id}>
+                      <span className="year">{formatDateShort(award.createdAt)}</span>
+                      <h3>
+                        {award.tournamentSlug ? (
+                          <Link href={`/tournaments/${award.tournamentSlug}`}>{award.tournamentTitle || "Турнир"}</Link>
+                        ) : (
+                          award.tournamentTitle || formatAwardReason(award.reason, award.kind)
+                        )}
+                      </h3>
+                      <span className="res">{formatAwardAmount(award.pointsDelta, award.ratingDelta)}</span>
+                    </div>
+                  ))}
+                </div>
               ) : (
-                <p className="text-sm text-ink-muted">Пока нет начислений.</p>
+                <p className="otla-empty">Начислений пока нет.</p>
               )}
-            </section>
+            </div>
 
-            <section>
-              <div className="mb-3 flex items-end justify-between gap-4">
-                <div>
-                  <h2 className="text-xl">История матчей</h2>
-                  <p className="mt-1 text-xs text-ink-muted">{matches.length} матчей на платформе · {totalMatches} по статистике профиля</p>
-                </div>
-              </div>
-              {matches.length > 0 ? (
-                <MatchTimeline matches={matches} />
-              ) : (
-                <p className="text-sm text-ink-muted">Матчей пока нет.</p>
-              )}
-            </section>
-
-            <section className="border-t border-line pt-6">
-              <h2 className="text-lg">О игроке</h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft">{player.bio}</p>
-              <div className="mt-5 grid gap-4 border-t border-divider pt-5 sm:grid-cols-3">
-                <div>
-                  <p className="stat-label">Лучшая позиция</p>
-                  <p className="mt-1.5 text-sm font-medium">#{player.bestRank} в общем рейтинге</p>
-                </div>
-                <div>
-                  <p className="stat-label">Титулы</p>
-                  <p className="mt-1.5 text-sm font-medium">{player.titlesCount}</p>
-                </div>
-                <div>
-                  <p className="stat-label">На платформе с</p>
-                  <p className="mt-1.5 text-sm font-medium">{formatDate(player.memberSince)}</p>
-                </div>
-              </div>
-            </section>
+            <div className="player-matches-col" data-reveal data-delay="1">
+              <div className="pblock-num">02 / Матчи</div>
+              <h2 className="pblock-title">Последние матчи</h2>
+              {recent.length > 0 ? recent.map((match) => {
+                const result = won(match, player.id);
+                return (
+                  <div className="match-row" key={match.id}>
+                    <span className={`match-mark ${result === true ? "w" : result === false ? "l" : ""}`}>{result === true ? "W" : result === false ? "L" : "·"}</span>
+                    <div className="match-info"><b>{opponentName(match, player.id)}</b><small>{match.tournamentTitle} · {match.round || match.stage}</small></div>
+                    <div className="match-score">{match.score || "—"}<small>{match.scheduledAt ? formatDate(match.scheduledAt) : ""}</small></div>
+                  </div>
+                );
+              }) : <p className="otla-empty">Матчей пока нет.</p>}
+              <p style={{ marginTop: 18 }}>
+                <Link className="link-line" href="/players">Смотреть всех игроков <ArrowIcon /></Link>
+              </p>
+            </div>
           </div>
 
-          <aside className="space-y-8">
-            <div className="border-t border-line pt-6">
-              <p className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">Позиция в рейтинге</p>
-              <div className="mt-4 flex items-end justify-between">
-                <div>
-                  <p className="display text-[2.6rem] leading-none tabular-nums">#{rank}</p>
-                  <p className="mt-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">из {profile.categoriesCount} игроков</p>
-                </div>
-                <div className="text-right">
-                  <p className="display text-xl tabular-nums">#{categoryRank}</p>
-                  <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">в <CategoryText category={player.category} /></p>
-                </div>
-              </div>
-              <div className="mt-6 flex justify-center border-t border-divider pt-6">
-                <WinRateRing value={rate} size={104} />
-              </div>
-              <Link href="/rating" className="btn btn-secondary mt-5 w-full">
-                Смотреть рейтинг
-              </Link>
-            </div>
-
-            <div className="border-t border-line pt-6">
-              <div className="flex items-center gap-2">
-                <Trophy className="size-4 text-ink-muted" aria-hidden="true" />
-                <p className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">Титулы</p>
-              </div>
-              {titles.length > 0 ? (
-                <ul className="mt-4 space-y-3">
-                  {titles.slice(0, 4).map((title, index) => (
-                    <li key={`${title.tournamentTitle}-${index}`} className="flex gap-3 border-b border-divider pb-3 last:border-b-0">
-                      <span
-                        className={cn(
-                          "display w-5 shrink-0 text-[1.2rem] leading-none tabular-nums",
-                          title.place === 1 ? "text-ink" : "text-ink-faint",
-                        )}
-                      >
-                        {title.place}
-                      </span>
-                      <div>
-                        <p className="text-xs font-medium leading-snug">{title.tournamentTitle}</p>
-                        <p className="mt-1 text-[0.58rem] uppercase tracking-[0.12em] text-ink-muted">{title.year} · {title.place === 1 ? "победа" : "призовое место"}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-xs leading-relaxed text-ink-muted">
-                  Пока без титулов. Всё впереди — следите за турнирами платформы.
-                </p>
-              )}
-            </div>
-
-            <div className="bg-navy p-6 text-white">
-              <Award className="size-6 text-sky" aria-hidden="true" />
-              <p className="display mt-4 text-[1.25rem] leading-snug">Хотите сыграть с {player.firstName}?</p>
-              <p className="mt-2 text-xs leading-relaxed text-white/60">
-                Запишитесь на ближайший турнир категории <CategoryText category={player.category} tone="dark" /> — соперники определяются жеребьёвкой.
+          <div className="achieve">
+            <div className="achieve-head" data-reveal>
+              <div className="pblock-num">03 / Профиль</div>
+              <h2 className="pblock-title">О игроке</h2>
+              <p className="muted" style={{ fontSize: 14, lineHeight: 1.65, maxWidth: "30ch", color: "var(--ice-2)" }}>
+                {player.bio || category?.note || "Профиль игрока OTLA."}
               </p>
-              <Link href="/tournaments" className="btn btn-light mt-5 w-full">
-                Ближайшие турниры
-              </Link>
             </div>
-
-            <div className="border-t border-line pt-6">
-              <p className="text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">Игроку</p>
-              <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                Это ваш профиль? Данные можно посмотреть в личном кабинете; изменения — через организатора.
-              </p>
-              <Link href="/cabinet" className="btn btn-secondary mt-4 w-full">
-                <UserPlus className="size-4" aria-hidden="true" />
-                В кабинет
-              </Link>
+            <div className="achieve-list" data-reveal data-delay="1">
+              <div className="achieve-row">
+                <span className="year">#{player.bestRank || rank || "—"}</span>
+                <h3>Лучшая позиция в рейтинге</h3>
+                <span className="res">{categoryName(player.category)}</span>
+              </div>
+              <div className="achieve-row">
+                <span className="year">{player.tournamentsCount}</span>
+                <h3>Турниров сыграно</h3>
+                <span className="res silver">{player.memberSince ? formatDate(player.memberSince) : ""}</span>
+              </div>
             </div>
-          </aside>
+          </div>
         </div>
-
-        <Link href="/players" className="link-arrow mt-8">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Все игроки
-        </Link>
-      </div>
+      </section>
     </>
   );
 }

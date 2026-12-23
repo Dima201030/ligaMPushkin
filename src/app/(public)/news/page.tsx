@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { listNews } from "@/lib/data";
-import { PageHeader } from "@/components/ui/Section";
-import { NewsCard } from "@/components/domain/NewsCard";
+import { formatDate } from "@/lib/utils";
+import { userMediaSrc } from "@/lib/media";
+import { ArrowIcon } from "@/components/otla/icons";
+import { OtlaImg } from "@/components/otla/OtlaImg";
 
 export const metadata: Metadata = {
   title: "Журнал",
-  description: "Журнал OTLA: турниры, результаты, обновления платформы и заметки организаторов.",
+  description: "Журнал OTLA: турниры, результаты и заметки организаторов.",
 };
 
 export default async function NewsPage() {
@@ -14,30 +17,43 @@ export default async function NewsPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Журнал платформы"
-        title="Новости и публикации"
-        description="Результаты турниров, обновления продукта и заметки организаторов о том, как устроен турнирный процесс."
-      />
-
-      <div className="page-shell section">
-        {!featured ? (
-          <p className="border-y border-line py-16 text-center text-sm text-ink-muted">
-            Публикаций пока нет.
-          </p>
-        ) : (
-          <>
-            <NewsCard post={featured} featured />
-            {rest.length > 0 ? (
-              <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section className="page-hero">
+        <span className="ghost" aria-hidden="true">NOTE</span>
+        <div className="wrap page-hero-in">
+          <h1 className="display" data-reveal>Журнал <em>сезона</em></h1>
+          <div className="hero-aside" data-reveal data-delay="1">
+            <p>Итоги турниров, разборы и заметки организаторов.</p>
+          </div>
+        </div>
+      </section>
+      <section className="sec journal">
+        <div className="wrap">
+          {!featured ? (
+            <p className="otla-empty">Публикаций пока нет.</p>
+          ) : (
+            <div className="journal-grid">
+              <Link className="journal-lead" href={`/news/${featured.slug}`} data-reveal>
+                <div className="ph">
+                  <OtlaImg src={userMediaSrc(featured.coverUrl)} alt="" />
+                  <span className="tag tag-solid">{featured.tag || "Журнал"}</span>
+                </div>
+                <h3>{featured.title}</h3>
+                <div className="meta"><span>{formatDate(featured.publishedAt)}</span><span>{featured.readingTime} минут чтения</span></div>
+              </Link>
+              <div className="journal-side" data-reveal data-delay="1">
                 {rest.map((post) => (
-                  <NewsCard key={post.id} post={post} />
+                  <Link className="journal-item" href={`/news/${post.slug}`} key={post.id}>
+                    <div className="top"><b>{post.tag || "Лига"}</b><span>{formatDate(post.publishedAt)}</span></div>
+                    <h3>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                  </Link>
                 ))}
+                <Link className="link-line" href="/about#journal">О лиге <ArrowIcon /></Link>
               </div>
-            ) : null}
-          </>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
+      </section>
     </>
   );
 }

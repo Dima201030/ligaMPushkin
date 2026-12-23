@@ -97,7 +97,10 @@ export async function getHomeData() {
     heroTournament,
     live: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
     results: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
-    top: (rankings?.rows ?? []).slice(0, 5),
+    top: (rankings?.rows ?? []).slice(0, 8).map((row) => {
+      const player = players.find((item) => item.id === row.playerId);
+      return player ? { ...row, player: { ...row.player, city: publicCity(player.city) } } : row;
+    }),
     news: news.slice(0, 3),
     events: events.slice(0, 4),
     stats: {
@@ -331,13 +334,21 @@ export async function getPlayerProfile(slug: string) {
 export async function getRankingPage(category?: CategorySlug) {
   const cookie = await requestCookieHeader();
   try {
-    const page = await fetchRankings({ category }, { cookie });
+    const [page, players] = await Promise.all([
+      fetchRankings({ category }, { cookie }),
+      fetchAllPlayers({}, { cookie }).catch(() => []),
+    ]);
+    const cityById = new Map(players.map((player) => [player.id, publicCity(player.city)]));
+    const rows = page.rows.map((row) => ({
+      ...row,
+      player: { ...row.player, city: cityById.get(row.playerId) || row.player.city },
+    }));
     const total = category
       ? page.totalPlayers
       : (await fetchRankings({}, { cookie })).totalPlayers;
     return {
       ranking: page.ranking as RankingEntry[],
-      rows: page.rows,
+      rows,
       totalPlayers: total,
       season: page.season,
     };

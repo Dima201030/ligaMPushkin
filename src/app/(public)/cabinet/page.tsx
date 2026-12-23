@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  Award,
-  CalendarDays,
-  CheckCircle2,
-  MapPin,
-  Trophy,
-} from "lucide-react";
 import { getCabinetData } from "@/lib/data";
 import { canAccessOrganizer } from "@/lib/api/auth";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
-import { formatDate, formatNumber, formatRating, publicCity, publicPhone, winRate } from "@/lib/utils";
+import { formatDate, formatNumber, formatRating, publicCity, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { MatchRow } from "@/components/domain/MatchRow";
@@ -24,7 +17,8 @@ import {
 import { DeleteAccountPanel } from "@/components/domain/DeleteAccountPanel";
 import { ResetTipsButton, Tip } from "@/components/tips/TipKit";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/lib/api/auth";
-import { PageHeader } from "@/components/ui/Section";
+import { categoryName } from "@/components/otla/helpers";
+import { ArrowIcon } from "@/components/otla/icons";
 
 export const metadata: Metadata = {
   title: "Личный кабинет",
@@ -44,20 +38,20 @@ export default async function CabinetPage() {
   if (!data.session) {
     redirect("/login?next=/cabinet");
   }
-  if (canAccessOrganizer(data.session)) {
-    // Organizers can still open cabinet, but also get a shortcut.
-  }
 
   const { player, registrations, matches, upcoming, ranking, history, session } = data;
   if (!player) {
     return (
       <>
-        <PageHeader
-          eyebrow="Кабинет"
-          title={`${session.user.firstName} ${session.user.lastName}`}
-          description="Профиль игрока ещё не создан. Обратитесь к организатору."
-          compact
-        />
+        <section className="page-hero">
+          <div className="wrap page-hero-in">
+            <h1 className="display">{session.user.firstName} {session.user.lastName}</h1>
+            <div className="hero-aside">
+              <p>Профиль игрока ещё не создан. Обратитесь к организатору.</p>
+              <Link className="link-line" href="/contacts">Контакты <ArrowIcon /></Link>
+            </div>
+          </div>
+        </section>
       </>
     );
   }
@@ -78,208 +72,157 @@ export default async function CabinetPage() {
 
   return (
     <>
-      <section className="league-page-intro otla-enter">
-        <div className="league-page-intro-inner">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="eyebrow eyebrow-plain text-sky">Личный кабинет · сезон 2026</p>
-            <div className="flex items-center gap-3 text-[0.7rem] text-white/55">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-positive" aria-hidden="true" />
-                {session.user.status === "approved" ? "Профиль подтверждён" : session.user.status}
-              </span>
-              {canAccessOrganizer(session) ? (
-                <Link href="/organizer" className="text-sky hover:text-white">
-                  Кабинет организатора
-                </Link>
-              ) : (
-                <span className="hidden sm:inline">Игрок</span>
-              )}
+      <section className="page-hero">
+        <div className="wrap page-hero-in">
+          <div>
+            <div className="eyebrow">
+              Личный кабинет · сезон {CLUB.season}
+              {session.user.status === "approved" ? " · профиль подтверждён" : ` · ${session.user.status}`}
+            </div>
+            <h1 className="display">{player.firstName} <em>{player.lastName}</em></h1>
+            <div className="player-tags" style={{ marginTop: 18 }}>
+              <span className="tag tag-solid">{categoryName(player.category)}</span>
+              {publicCity(player.city) ? <span className="tag">{player.city}</span> : null}
             </div>
           </div>
-
-          <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
-            <Avatar
-              firstName={player.firstName}
-              lastName={player.lastName}
-              src={player.avatarUrl}
-              size="hero"
-              tone="navy"
-            />
-            <div className="min-w-0 flex-1">
-              <h1 className="text-[clamp(2.4rem,4.4vw,4.2rem)] leading-[1.04] text-white">
-                {player.firstName} {player.lastName}
-              </h1>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <CategoryBadge category={player.category} />
-                {publicCity(player.city) ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-white/55">
-                    <MapPin className="size-3.5" aria-hidden="true" />
-                    {player.city}
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-3 max-w-[48ch] text-sm text-white/60">
-                {player.bio || category?.note || `Профиль игрока на платформе ${CLUB.productName}.`}
-              </p>
+          <div className="hero-aside">
+            <p>{player.bio || category?.note || `Профиль игрока на платформе ${CLUB.productName}.`}</p>
+            <div className="facts">
+              <span><b>{formatRating(player.rating)}</b> рейтинг</span>
+              <span><b>{formatNumber(player.points)}</b> очков</span>
+              <span><b>{ranking?.position ? String(ranking.position).padStart(2, "0") : "—"}</b> место</span>
             </div>
-            <div className="flex gap-8 border-t border-white/15 pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0">
-              <div>
-                <p className="display text-[2rem] leading-none text-white">{formatRating(player.rating)}</p>
-                <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-white/45">рейтинг</p>
-              </div>
-              <div>
-                <p className="display text-[2rem] leading-none text-white">{formatNumber(player.points)}</p>
-                <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-white/45">очков</p>
-              </div>
-              <div>
-                <p className="display text-[2rem] leading-none text-white">
-                  {ranking?.position ? String(ranking.position).padStart(2, "0") : "—"}
-                </p>
-                <p className="mt-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-white/45">место</p>
-              </div>
-            </div>
+            {canAccessOrganizer(session) ? (
+              <Link className="link-line" href="/organizer">Кабинет организатора <ArrowIcon /></Link>
+            ) : null}
           </div>
-
-          <nav className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 pt-5" aria-label="Разделы кабинета">
-            {NAV.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-[0.62rem] uppercase tracking-[0.14em] text-white/55 transition-colors hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
         </div>
       </section>
 
-      <div className="page-shell section space-y-12">
-        <section id="overview" className="scroll-mt-24 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <h2 className="text-xl">Ближайшие матчи</h2>
-            {upcoming.length === 0 ? (
-              <p className="mt-4 border-y border-line py-8 text-sm text-ink-muted">Запланированных матчей нет.</p>
+      <section className="sec">
+        <div className="wrap otla-stack">
+          <nav className="cat-filters" aria-label="Разделы кабинета">
+            {NAV.map((item) => (
+              <a key={item.href} href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+
+          <section id="overview" className="otla-split">
+            <div>
+              <h2 className="pblock-title">Ближайшие матчи</h2>
+              {upcoming.length === 0 ? (
+                <p className="otla-empty">Запланированных матчей нет.</p>
+              ) : (
+                <div className="otla-panel">
+                  {upcoming.slice(0, 4).map((match) => (
+                    <MatchRow key={match.id} match={match} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="otla-kv">
+              <div><b>Побед</b><span>{player.wins}</span></div>
+              <div><b>Поражений</b><span>{player.losses}</span></div>
+              <div><b>Винрейт</b><span>{rate}%</span></div>
+              <div><b>Заявок</b><span>{cabinetRegs.length}</span></div>
+            </div>
+          </section>
+
+          <section id="registrations">
+            <div className="sec-head">
+              <h2 className="sec-title display">Мои <em>заявки</em></h2>
+              <Link className="link-line" href="/tournaments">К турнирам <ArrowIcon /></Link>
+            </div>
+            <Tip id="cabinet-registrations" title="Статусы заявок" className="mb-4">
+              «Ожидает» — организатор ещё проверяет заявку, «Подтверждена» — место
+              закреплено. Отменить запись можно до старта турнира, место вернётся в список.
+            </Tip>
+            {cabinetRegs.length === 0 ? (
+              <p className="otla-empty">Заявок пока нет.</p>
             ) : (
-              <div className="mt-4 divide-y divide-line border-y border-line">
-                {upcoming.slice(0, 4).map((match) => (
+              <div className="otla-panel">
+                <MyRegistrations items={cabinetRegs} />
+              </div>
+            )}
+          </section>
+
+          <section id="matches">
+            <h2 className="pblock-title">Недавние результаты</h2>
+            {results.length === 0 ? (
+              <p className="otla-empty">Сыгранных матчей пока нет.</p>
+            ) : (
+              <div className="otla-panel">
+                {results.map((match) => (
                   <MatchRow key={match.id} match={match} />
                 ))}
               </div>
             )}
-          </div>
-          <div className="grid grid-cols-2 gap-4 self-start">
-            <div className="border-t border-line pt-4">
-              <p className="display text-[1.8rem] leading-none">{player.wins}</p>
-              <p className="stat-label mt-2">побед</p>
-            </div>
-            <div className="border-t border-line pt-4">
-              <p className="display text-[1.8rem] leading-none">{player.losses}</p>
-              <p className="stat-label mt-2">поражений</p>
-            </div>
-            <div className="border-t border-line pt-4">
-              <p className="display text-[1.8rem] leading-none">{rate}%</p>
-              <p className="stat-label mt-2">винрейт</p>
-            </div>
-            <div className="border-t border-line pt-4">
-              <p className="display text-[1.8rem] leading-none">{cabinetRegs.length}</p>
-              <p className="stat-label mt-2">заявок</p>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section id="registrations" className="scroll-mt-24">
-          <div className="mb-4 flex items-end justify-between gap-4">
+          <section id="rating" className="otla-split">
             <div>
-              <h2 className="text-xl">Мои заявки</h2>
-              <p className="mt-1 text-sm text-ink-muted">Активные регистрации на турниры.</p>
+              <h2 className="pblock-title">История рейтинга</h2>
+              {history.length === 0 ? (
+                <p className="otla-empty">История начислений пуста.</p>
+              ) : (
+                <div className="otla-panel otla-table-wrap">
+                  <RatingHistoryTable rows={history} />
+                </div>
+              )}
             </div>
-            <Link href="/tournaments" className="link-arrow text-xs">К турнирам</Link>
-          </div>
-          <Tip id="cabinet-registrations" title="Статусы заявок" className="mb-4">
-            «Ожидает» — организатор ещё проверяет заявку, «Подтверждена» — место
-            закреплено. Отменить запись можно до старта турнира, место вернётся в список.
-          </Tip>
-          {cabinetRegs.length === 0 ? (
-            <p className="border-y border-line py-10 text-sm text-ink-muted">Заявок пока нет.</p>
-          ) : (
-            <div className="border-y border-line">
-              <MyRegistrations items={cabinetRegs} />
+            <div className="otla-panel">
+              <div className="eyebrow eyebrow--plain">Сезон {CLUB.season}</div>
+              <p className="display" style={{ marginTop: 16, fontSize: "1.4rem" }}>
+                {ranking?.position
+                  ? `Сейчас ${ranking.position}-е место в общем зачёте`
+                  : "Место в рейтинге появится после первого турнира"}
+              </p>
+              <p className="otla-prose" style={{ marginTop: 12 }}>
+                Обновлено {history[0] ? formatDate(history[0].date) : "после последнего матча"}.
+              </p>
+              <Link className="btn btn-primary" href="/rating" style={{ marginTop: 24 }}>
+                Открыть рейтинг <ArrowIcon />
+              </Link>
             </div>
-          )}
-        </section>
+          </section>
 
-        <section id="matches" className="scroll-mt-24">
-          <div className="mb-4 flex items-center gap-2">
-            <CalendarDays className="size-4 text-ink-muted" aria-hidden="true" />
-            <h2 className="text-xl">Недавние результаты</h2>
-          </div>
-          {results.length === 0 ? (
-            <p className="border-y border-line py-10 text-sm text-ink-muted">Сыгранных матчей пока нет.</p>
-          ) : (
-            <div className="divide-y divide-line border-y border-line">
-              {results.map((match) => (
-                <MatchRow key={match.id} match={match} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section id="rating" className="scroll-mt-24 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <div className="mb-4 flex items-center gap-2">
-              <Trophy className="size-4 text-ink-muted" aria-hidden="true" />
-              <h2 className="text-xl">История рейтинга</h2>
-            </div>
-            {history.length === 0 ? (
-              <p className="border-y border-line py-10 text-sm text-ink-muted">История начислений пуста.</p>
-            ) : (
-              <div className="border-y border-line">
-                <RatingHistoryTable rows={history} />
+          <section id="settings" className="otla-split">
+            <div className="otla-panel">
+              <div className="player-tags" style={{ marginBottom: 16 }}>
+                <Avatar
+                  firstName={player.firstName}
+                  lastName={player.lastName}
+                  src={player.avatarUrl}
+                  size="lg"
+                  tone="navy"
+                />
+                <CategoryBadge category={player.category} />
               </div>
-            )}
-          </div>
-          <div className="bg-navy p-6 text-white md:p-8">
-            <Award className="size-5 text-sky" aria-hidden="true" />
-            <p className="mt-4 text-[0.6rem] uppercase tracking-[0.16em] text-sky">Сезон 2026</p>
-            <p className="display mt-3 text-[1.5rem] leading-snug">
-              {ranking?.position
-                ? `Сейчас ${ranking.position}-е место в общем зачёте`
-                : "Место в рейтинге появится после первого турнира"}
-            </p>
-            <p className="mt-3 text-sm text-white/60">
-              Обновлено {history[0] ? formatDate(history[0].date) : "после последнего матча"}.
-            </p>
-            <Link href="/rating" className="btn btn-on-dark mt-6">
-              Открыть рейтинг
-            </Link>
-          </div>
-        </section>
+              <ProfileSettingsForm
+                email={session.user.email}
+                firstName={player.firstName}
+                lastName={player.lastName}
+                phone={session.user.phone || ""}
+                city={player.city}
+                bio={player.bio}
+                category={player.category}
+              />
+            </div>
+            <div className="otla-panel">
+              <NotificationSettings initial={session.notifications ?? DEFAULT_NOTIFICATION_PREFS} />
+            </div>
+          </section>
 
-        <section id="settings" className="scroll-mt-24 grid gap-8 border-t border-line pt-10 lg:grid-cols-2">
-          <ProfileSettingsForm
-            email={session.user.email}
-            firstName={player.firstName}
-            lastName={player.lastName}
-            phone={session.user.phone || ""}
-            city={player.city}
-            bio={player.bio}
-            category={player.category}
-          />
-          <NotificationSettings initial={session.notifications ?? DEFAULT_NOTIFICATION_PREFS} />
-        </section>
+          <div className="otla-note">
+            <p>Подсказки интерфейса сохраняются в этом браузере и больше не повторяются.</p>
+            <ResetTipsButton />
+          </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-          <p className="text-xs text-ink-muted">
-            Подсказки интерфейса сохраняются в этом браузере и больше не повторяются.
-          </p>
-          <ResetTipsButton />
+          <section>
+            <DeleteAccountPanel />
+          </section>
         </div>
-
-        <section className="mt-10 border-t border-line pt-10">
-          <DeleteAccountPanel />
-        </section>
-      </div>
+      </section>
     </>
   );
 }
