@@ -138,8 +138,49 @@ html:has(.otla-auth-page) body {
 }
 
 .otla-site .table-scroll,
-.otla-site .otla-stack {
+.otla-site .otla-stack,
+.otla-site .otla-split,
+.otla-site .otla-cover,
+.otla-site .otla-reg {
   min-width: 0;
+}
+
+/* Homepage season photo sits in a 12-column grid. The same class on inner
+   pages must not claim those columns, or the cover collapses into a strip. */
+.otla-site .season-photo,
+.otla-auth-page .season-photo {
+  grid-column: auto;
+  width: 100%;
+}
+
+.otla-site .season-grid .season-photo,
+.otla-auth-page .season-grid .season-photo {
+  grid-column: 7 / span 4;
+}
+
+@media (max-width: 1024px) {
+  .otla-site .season-grid .season-photo,
+  .otla-auth-page .season-grid .season-photo {
+    grid-column: 1 / span 8;
+  }
+}
+
+@media (max-width: 760px) {
+  .otla-site .season-grid .season-photo,
+  .otla-auth-page .season-grid .season-photo {
+    grid-column: 1 / span 12;
+  }
+}
+
+.otla-site .page-hero h1 {
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.otla-site .otla-tour-title {
+  word-spacing: 0.08em;
 }
 
 .otla-site .otla-table-wrap {
