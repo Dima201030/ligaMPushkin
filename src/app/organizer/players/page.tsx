@@ -3,8 +3,15 @@ import { listOrganizerPlayers } from "@/lib/data";
 import { formatNumber } from "@/lib/utils";
 import { OrganizerHeader, OrgStat } from "@/components/organizer/OrganizerUI";
 import { OrganizerPlayersTable } from "@/components/organizer/OrganizerPlayersTable";
+import { hasCapability } from "@/lib/api/auth";
+import { requireOrganizerSession } from "@/lib/organizer-access";
+import { redirect } from "next/navigation";
 
 export default async function OrganizerPlayersPage() {
+  const session = await requireOrganizerSession();
+  if (!hasCapability(session, "players") && !session.canEditCapabilities) {
+    redirect("/organizer");
+  }
   const players = await listOrganizerPlayers();
   const averageRating = players.length
     ? Math.round(players.reduce((sum, player) => sum + player.rating, 0) / players.length)
@@ -30,7 +37,11 @@ export default async function OrganizerPlayersPage() {
           <OrgStat label="Ждут проверки" value={pendingVerification} hint="профили без подтверждения" icon={<ShieldCheck className="size-4" />} tone={pendingVerification ? "warning" : "neutral"} />
         </div>
 
-        <OrganizerPlayersTable players={players} />
+        <OrganizerPlayersTable
+          players={players}
+          canEditCapabilities={Boolean(session?.canEditCapabilities)}
+          canWipe={Boolean(session && hasCapability(session, "wipe"))}
+        />
       </div>
     </>
   );

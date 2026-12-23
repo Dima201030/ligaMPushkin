@@ -25,7 +25,8 @@ export default async function OrganizerLayout({ children }: { children: React.Re
           <OrganizerNav
             organizerName={`${session.user.firstName} ${session.user.lastName}`}
             organizerEmail={session.user.email}
-            access={session.organizerAccess}
+            capabilities={session.capabilities}
+            canEditCapabilities={session.canEditCapabilities}
           />
           <div className="min-w-0">
             <div className="print:hidden">

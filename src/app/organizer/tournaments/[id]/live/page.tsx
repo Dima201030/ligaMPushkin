@@ -6,6 +6,7 @@ import { getOrganizerLiveDesk } from "@/lib/data";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { LiveTournamentDesk } from "@/components/organizer/LiveTournamentDesk";
 import { StatusPill } from "@/components/ui/Badges";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export async function generateMetadata({
   params,
@@ -23,6 +24,7 @@ export default async function OrganizerTournamentLivePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  await requireCapabilitySession("scores");
   const data = await getOrganizerLiveDesk(id);
   if (!data) notFound();
 

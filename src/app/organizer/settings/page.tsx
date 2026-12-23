@@ -6,7 +6,7 @@ import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
 import { fetchOrganizerCourts } from "@/lib/api/club-courts";
 import { fetchOrganizerClub } from "@/lib/api/clubs";
 import { CLUB } from "@/lib/domain";
-import { requireClubOrganizerSession, resolveOrganizerAdminClubs } from "@/lib/organizer-access";
+import { requireCapabilitySession, resolveOrganizerAdminClubs } from "@/lib/organizer-access";
 
 export const metadata: Metadata = {
   title: "Настройки клуба",
@@ -18,7 +18,7 @@ export default async function OrganizerSettingsPage({
 }: {
   searchParams: Promise<{ club?: string }>;
 }) {
-  const session = await requireClubOrganizerSession();
+  const session = await requireCapabilitySession("club_settings");
   const params = await searchParams;
   const { clubSlug, clubs } = await resolveOrganizerAdminClubs(session, params.club);
 

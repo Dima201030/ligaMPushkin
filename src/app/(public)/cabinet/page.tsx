@@ -9,7 +9,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { getCabinetData } from "@/lib/data";
-import { isOrganizerRole } from "@/lib/api/auth";
+import { canAccessOrganizer } from "@/lib/api/auth";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatDate, formatNumber, formatRating, publicCity, publicPhone, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
@@ -44,7 +44,7 @@ export default async function CabinetPage() {
   if (!data.session) {
     redirect("/login?next=/cabinet");
   }
-  if (isOrganizerRole(data.session.user.role)) {
+  if (canAccessOrganizer(data.session)) {
     // Organizers can still open cabinet, but also get a shortcut.
   }
 
@@ -87,7 +87,7 @@ export default async function CabinetPage() {
                 <CheckCircle2 className="size-3.5 text-positive" aria-hidden="true" />
                 {session.user.status === "approved" ? "Профиль подтверждён" : session.user.status}
               </span>
-              {isOrganizerRole(session.user.role) ? (
+              {canAccessOrganizer(session) ? (
                 <Link href="/organizer" className="text-sky hover:text-white">
                   Кабинет организатора
                 </Link>

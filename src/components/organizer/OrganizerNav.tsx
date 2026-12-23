@@ -26,16 +26,12 @@ import {
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/layout/Logo";
 import { Avatar } from "@/components/ui/Avatar";
-import type { OrganizerAccess } from "@/lib/api/auth";
-
-type NavScope = "club" | "admin" | "super";
-
 type NavItem = {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
   exact?: boolean;
-  scope?: NavScope;
+  capability?: string | string[];
 };
 
 const GROUPS: { label: string; items: NavItem[] }[] = [
@@ -43,24 +39,24 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Управление",
     items: [
       { href: "/organizer", label: "Обзор", icon: LayoutDashboard, exact: true },
-      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, scope: "admin" },
-      { href: "/organizer/identity", label: "Слияние аккаунтов", icon: GitMerge },
-      { href: "/organizer/tournaments", label: "Турниры", icon: Trophy },
-      { href: "/organizer/matches", label: "Матчи и счёт", icon: CalendarDays },
-      { href: "/organizer/bracket", label: "Генератор сеток", icon: Network },
+      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, capability: "applications" },
+      { href: "/organizer/identity", label: "Слияние аккаунтов", icon: GitMerge, capability: "identity" },
+      { href: "/organizer/tournaments", label: "Турниры", icon: Trophy, capability: "tournaments" },
+      { href: "/organizer/matches", label: "Матчи и счёт", icon: CalendarDays, capability: "scores" },
+      { href: "/organizer/bracket", label: "Генератор сеток", icon: Network, capability: "brackets" },
     ],
   },
   {
     label: "База",
     items: [
-      { href: "/organizer/clubs", label: "Клубы", icon: Building2, scope: "admin" },
-      { href: "/organizer/members", label: "Участники", icon: UserPlus, scope: "admin" },
-      { href: "/organizer/settings", label: "Настройки", icon: Settings, scope: "club" },
-      { href: "/organizer/players", label: "Игроки", icon: Users },
-      { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, scope: "club" },
-      { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, scope: "super" },
-      { href: "/organizer/audit", label: "Журнал", icon: ScrollText, scope: "club" },
-      { href: "/organizer/content", label: "Контент", icon: Newspaper, scope: "club" },
+      { href: "/organizer/clubs", label: "Клубы", icon: Building2, capability: "create_club" },
+      { href: "/organizer/members", label: "Участники", icon: UserPlus, capability: "club_members" },
+      { href: "/organizer/settings", label: "Настройки", icon: Settings, capability: "club_settings" },
+      { href: "/organizer/players", label: "Игроки", icon: Users, capability: "players" },
+      { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, capability: ["ratings", "club_content"] },
+      { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, capability: "analytics" },
+      { href: "/organizer/audit", label: "Журнал", icon: ScrollText, capability: "audit" },
+      { href: "/organizer/content", label: "Контент", icon: Newspaper, capability: "club_content" },
       { href: "/organizer/about", label: "О проекте", icon: Info },
     ],
   },
@@ -82,20 +78,19 @@ function isActive(pathname: string, href: string, exact?: boolean) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function scopeAllowed(access: OrganizerAccess, scope?: NavScope): boolean {
-  if (!scope) return true;
-  const rank =
-    access === "super" ? 4 : access === "admin" || access === "full" ? 3 : access === "club" ? 2 : access === "tournament" ? 1 : 0;
-  if (scope === "super") return rank >= 4;
-  if (scope === "admin") return rank >= 3;
-  if (scope === "club") return rank >= 2;
-  return true;
+function capabilityAllowed(capabilities: string[], capability?: string | string[]): boolean {
+  if (!capability) return true;
+  const needed = Array.isArray(capability) ? capability : [capability];
+  return needed.some((item) => capabilities.includes(item));
 }
 
-function filterGroups(access: OrganizerAccess) {
+function filterGroups(capabilities: string[], canEditCapabilities: boolean) {
   return GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => scopeAllowed(access, item.scope)),
+    items: group.items.filter((item) => {
+      if (item.href === "/organizer/players" && canEditCapabilities) return true;
+      return capabilityAllowed(capabilities, item.capability);
+    }),
   })).filter((group) => group.items.length > 0);
 }
 
@@ -103,24 +98,23 @@ function SidebarContent({
   onNavigate,
   organizerName,
   organizerEmail,
-  access,
+  capabilities,
+  canEditCapabilities,
 }: {
   onNavigate?: () => void;
   organizerName: string;
   organizerEmail: string;
-  access: OrganizerAccess;
+  capabilities: string[];
+  canEditCapabilities: boolean;
 }) {
   const pathname = usePathname();
   const [firstName = "Орг", lastName = ""] = organizerName.split(" ");
-  const groups = filterGroups(access);
-  const roleLabel =
-    access === "super"
-      ? "Супер-админ"
-      : access === "admin" || access === "full"
-        ? "Администратор"
-        : access === "club"
-          ? "Организатор клуба"
-          : "Организатор турниров";
+  const groups = filterGroups(capabilities, canEditCapabilities);
+  const roleLabel = canEditCapabilities
+    ? "Права платформы"
+    : capabilities.length
+      ? "Доступ по тумблерам"
+      : "Без доступа";
 
   return (
     <div className="flex h-full flex-col">
@@ -195,11 +189,13 @@ function SidebarContent({
 export function OrganizerNav({
   organizerName,
   organizerEmail,
-  access,
+  capabilities,
+  canEditCapabilities,
 }: {
   organizerName: string;
   organizerEmail: string;
-  access: OrganizerAccess;
+  capabilities: string[];
+  canEditCapabilities: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -222,7 +218,8 @@ export function OrganizerNav({
         <SidebarContent
           organizerName={organizerName}
           organizerEmail={organizerEmail}
-          access={access}
+          capabilities={capabilities}
+          canEditCapabilities={canEditCapabilities}
         />
       </aside>
 
@@ -247,7 +244,8 @@ export function OrganizerNav({
               onNavigate={() => setOpen(false)}
               organizerName={organizerName}
               organizerEmail={organizerEmail}
-              access={access}
+              capabilities={capabilities}
+              canEditCapabilities={canEditCapabilities}
             />
           </div>
         </div>

@@ -3,14 +3,14 @@ import { CLUB_VENUES } from "@/lib/data";
 import { fetchClubs, fetchMyClubs } from "@/lib/api/clubs";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { TournamentWizard } from "@/components/organizer/TournamentWizard";
-import { requireOrganizerSession } from "@/lib/organizer-access";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = {
   title: "Новый турнир",
 };
 
 export default async function NewTournamentPage() {
-  const session = await requireOrganizerSession();
+  const session = await requireCapabilitySession("tournaments");
   const [catalog, memberships] = await Promise.all([
     fetchClubs().catch(() => []),
     fetchMyClubs().catch(() => []),

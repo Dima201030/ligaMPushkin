@@ -59,6 +59,8 @@ export interface MeSession {
   notifications: NotificationPrefs | null;
   clubRole: ClubMemberRoleName | null;
   organizerAccess: OrganizerAccess;
+  capabilities: string[];
+  canEditCapabilities: boolean;
 }
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
@@ -468,6 +470,8 @@ type MePayload = {
   notifications?: ApiNotifications;
   club_role?: string;
   organizer_access?: string;
+  capabilities?: string[];
+  can_edit_capabilities?: boolean;
 };
 
 function mapOrganizerAccess(raw: string | undefined): OrganizerAccess {
@@ -512,6 +516,8 @@ function mapMeSession(data: MePayload): MeSession {
     notifications: data.profile ? mapNotifications(data.notifications) : null,
     clubRole: mapClubRole(data.club_role),
     organizerAccess: mapOrganizerAccess(data.organizer_access),
+    capabilities: Array.isArray(data.capabilities) ? data.capabilities : [],
+    canEditCapabilities: Boolean(data.can_edit_capabilities),
   };
 }
 
@@ -642,11 +648,17 @@ export function isOrganizerRole(role: string): boolean {
   return role === "organizer" || role === "owner" || role === "superadmin";
 }
 
+export function hasCapability(session: MeSession, capability: string): boolean {
+  return session.capabilities.includes(capability);
+}
+
 /** Club-scoped or global access to the organizer cabinet. */
 export function canAccessOrganizer(session: MeSession): boolean {
   if (session.user.status !== "approved") return false;
+  if (session.canEditCapabilities) return true;
+  if (session.capabilities.length > 0) return true;
   if (accessRank(session.organizerAccess) >= 1) return true;
-  return isOrganizerRole(session.user.role);
+  return false;
 }
 
 /** Club content/settings (and above). Legacy name kept for call sites. */
@@ -657,21 +669,50 @@ export function hasFullOrganizerAccess(session: MeSession): boolean {
 /** Club organizer+: content/settings of own club (not people, not super). */
 export function hasClubOrganizerAccess(session: MeSession): boolean {
   if (session.user.status !== "approved") return false;
+  if (session.capabilities.length > 0 || session.canEditCapabilities) {
+    return (
+      hasCapability(session, "club_settings") ||
+      hasCapability(session, "club_content") ||
+      hasCapability(session, "audit")
+    );
+  }
   return accessRank(session.organizerAccess) >= 2;
 }
 
-/** People admin: users.role=owner / superadmin, or club membership owner. */
+/** People admin: club members / applications / create club. */
 export function hasPeopleAdminAccess(session: MeSession): boolean {
   if (session.user.status !== "approved") return false;
-  if (accessRank(session.organizerAccess) >= 3) return true;
-  return session.user.role === "owner" || session.user.role === "superadmin";
+  if (session.capabilities.length > 0 || session.canEditCapabilities) {
+    return (
+      hasCapability(session, "club_members") ||
+      hasCapability(session, "applications") ||
+      hasCapability(session, "create_club")
+    );
+  }
+  return accessRank(session.organizerAccess) >= 3;
+}
+
+/** Analytics page. */
+export function hasAnalyticsAccess(session: MeSession): boolean {
+  if (session.user.status !== "approved") return false;
+  if (session.capabilities.length > 0 || session.canEditCapabilities) {
+    return hasCapability(session, "analytics");
+  }
+  return session.organizerAccess === "super";
+}
+
+/** Destructive wipe / reset. */
+export function hasWipeAccess(session: MeSession): boolean {
+  if (session.user.status !== "approved") return false;
+  if (session.capabilities.length > 0 || session.canEditCapabilities) {
+    return hasCapability(session, "wipe");
+  }
+  return session.organizerAccess === "super";
 }
 
 /** Superadmin-only: analytics, wipe, secrets. */
 export function hasSuperOrganizerAccess(session: MeSession): boolean {
-  if (session.user.status !== "approved") return false;
-  if (session.organizerAccess === "super") return true;
-  return session.user.role === "superadmin";
+  return hasAnalyticsAccess(session) || hasWipeAccess(session);
 }
 
 export async function listOrganizerApplications(): Promise<LeagueApplication[]> {

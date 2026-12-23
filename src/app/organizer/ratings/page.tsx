@@ -13,10 +13,10 @@ import {
   RecalculateRating,
 } from "@/components/organizer/RatingTools";
 
-import { requireClubOrganizerSession } from "@/lib/organizer-access";
+import { requireAnyCapabilitySession } from "@/lib/organizer-access";
 
 export default async function OrganizerRatingsPage() {
-  await requireClubOrganizerSession();
+  await requireAnyCapabilitySession(["ratings", "club_content"]);
   const { ranking, history, audit, players } = await getRatingDesk();
   const averageRating = ranking.length
     ? Math.round(ranking.reduce((sum, row) => sum + row.rating, 0) / ranking.length)

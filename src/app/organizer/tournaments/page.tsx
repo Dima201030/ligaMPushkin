@@ -5,8 +5,10 @@ import { tournamentsCollectedFeesForYear } from "@/lib/domain";
 import { formatMoney, plural } from "@/lib/utils";
 import { OrganizerHeader, OrgStat } from "@/components/organizer/OrganizerUI";
 import { OrganizerTournamentTable } from "@/components/organizer/OrganizerTournamentTable";
+import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export default async function OrganizerTournamentsPage() {
+  await requireCapabilitySession("tournaments");
   const tournaments = await listOrganizerTournaments();
   const live = tournaments.filter((item) => item.status === "live").length;
   const open = tournaments.filter((item) => item.status === "registration_open").length;

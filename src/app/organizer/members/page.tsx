@@ -3,7 +3,8 @@ import { InviteMemberForm, MembersTable } from "@/components/organizer/ClubMembe
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { fetchClubMembers } from "@/lib/api/club-members";
 import { CLUB } from "@/lib/domain";
-import { requirePeopleAdminSession, resolveOrganizerAdminClubs } from "@/lib/organizer-access";
+import { requireCapabilitySession, resolveOrganizerAdminClubs } from "@/lib/organizer-access";
+import { hasWipeAccess } from "@/lib/api/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -17,9 +18,9 @@ export default async function OrganizerMembersPage({
 }: {
   searchParams: Promise<{ club?: string }>;
 }) {
-  const session = await requirePeopleAdminSession();
+  const session = await requireCapabilitySession("club_members");
   const params = await searchParams;
-  const { clubSlug, clubs, isClubOwner } = await resolveOrganizerAdminClubs(session, params.club);
+  const { clubSlug, clubs } = await resolveOrganizerAdminClubs(session, params.club);
   const clubName = clubs.find((item) => item.slug === clubSlug)?.name;
   const members = clubSlug
     ? await fetchClubMembers({ clubSlug }).catch(() => [])
@@ -32,14 +33,14 @@ export default async function OrganizerMembersPage({
         title="Участники клуба"
         description={
           clubName
-            ? `Клуб «${clubName}». Удаление с обезличиванием — только супер-админ.`
-            : "Управление членством и ролями. Wipe аккаунта — только супер-админ."
+            ? `Клуб «${clubName}». Права человека задаются тумблерами в карточке игрока.`
+            : "Членство в клубе. Права задаются тумблерами, а не ролью."
         }
       />
 
       <div className="space-y-10 px-4 py-7 md:px-8 lg:px-10">
-        <InviteMemberForm clubSlug={clubSlug} canAssignOwner={isClubOwner} />
-        <MembersTable members={members} clubSlug={clubSlug} canEraseAccounts={session.user.role === "superadmin"} canAssignOwner={isClubOwner} />
+        <InviteMemberForm clubSlug={clubSlug} />
+        <MembersTable members={members} clubSlug={clubSlug} canEraseAccounts={hasWipeAccess(session)} />
       </div>
     </>
   );

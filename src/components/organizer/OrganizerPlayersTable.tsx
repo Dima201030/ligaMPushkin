@@ -22,6 +22,7 @@ import { deleteOrganizerPlayer } from "@/lib/api/organizer-players";
 import { validateBirthAge } from "@/lib/club-limits";
 import { searchPlayers, normalizePlayerSearch } from "@/lib/player-search";
 import { AddPlaceholderPlayerForm } from "./AddPlaceholderPlayerForm";
+import { PlayerCapabilitiesPanel } from "./PlayerCapabilitiesPanel";
 import { DemoNote } from "./OrganizerUI";
 
 type Tab = "all" | "pending" | "approved" | "rejected" | "placeholders";
@@ -64,7 +65,15 @@ function matchesTab(player: Player, tab: Tab) {
   return status === "rejected";
 }
 
-export function OrganizerPlayersTable({ players }: { players: Player[] }) {
+export function OrganizerPlayersTable({
+  players,
+  canEditCapabilities = false,
+  canWipe = false,
+}: {
+  players: Player[];
+  canEditCapabilities?: boolean;
+  canWipe?: boolean;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<Tab>("all");
@@ -495,6 +504,8 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
         <PlayerDetailsModal
           key={openPlayer.id}
           player={openPlayer}
+          canEditCapabilities={canEditCapabilities}
+          canWipe={canWipe}
           onClose={() => setOpenPlayerId(null)}
           onSaved={handleSaved}
           onDeleted={handleDeleted}
@@ -506,11 +517,15 @@ export function OrganizerPlayersTable({ players }: { players: Player[] }) {
 
 function PlayerDetailsModal({
   player,
+  canEditCapabilities,
+  canWipe,
   onClose,
   onSaved,
   onDeleted,
 }: {
   player: Player;
+  canEditCapabilities: boolean;
+  canWipe: boolean;
   onClose: () => void;
   onSaved: (id: string, patch: Partial<Player>, message: string) => void;
   onDeleted: (id: string, message: string) => void;
@@ -820,6 +835,10 @@ function PlayerDetailsModal({
           </div>
         )}
 
+        {canEditCapabilities && !player.isPlaceholder ? (
+          <PlayerCapabilitiesPanel playerId={player.id} />
+        ) : null}
+
         {error && (
           <p
             role="alert"
@@ -839,15 +858,19 @@ function PlayerDetailsModal({
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm text-negative hover:border-negative"
-            disabled={busy !== null}
-            onClick={() => void remove()}
-          >
-            <Trash2 className="size-3.5" aria-hidden="true" />
-            {busy === "delete" ? "Удаляем…" : "Удалить аккаунт"}
-          </button>
+          {canWipe ? (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm text-negative hover:border-negative"
+              disabled={busy !== null}
+              onClick={() => void remove()}
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              {busy === "delete" ? "Удаляем…" : "Удалить аккаунт"}
+            </button>
+          ) : (
+            <span />
+          )}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
