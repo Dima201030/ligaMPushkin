@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin } from "lucide-react";
-import { SurfaceBadge } from "@/components/ui/Badges";
-import { Breadcrumbs, PageHeader } from "@/components/ui/Section";
 import { fetchPublicClubCourts } from "@/lib/api/club-courts";
 import { fetchClubBySlug } from "@/lib/api/clubs";
 import { isPlatformClubSlug, normalizeClubSlug } from "@/lib/club/tenant";
 import { CLUB, SURFACE_LABEL } from "@/lib/domain";
 import { publicCity } from "@/lib/utils";
+import { ArrowIcon } from "@/components/otla/icons";
 
 export async function generateMetadata({
   params,
@@ -43,74 +41,41 @@ export default async function PublicClubPage({
 
   return (
     <>
-      <PageHeader
-        eyebrow="Клуб"
-        title={club.name}
-        description={
-          city
-            ? `Организатор турниров в городе ${city}. Корты и покрытия клуба на платформе ${CLUB.productName}.`
-            : `Организатор турниров на платформе ${CLUB.productName}.`
-        }
-        actions={
-          <Link href="/tournaments" className="btn btn-on-dark">
-            Турниры
-          </Link>
-        }
-      >
-        {city ? (
-          <p className="mt-6 inline-flex items-center gap-2 border-t border-white/15 pt-5 text-sm text-white/60">
-            <MapPin className="size-3.5" aria-hidden="true" />
-            {city}
-          </p>
-        ) : null}
-      </PageHeader>
-
-      <div className="page-shell section space-y-10">
-        <Breadcrumbs
-          items={[
-            { label: "Клубы", href: "/clubs" },
-            { label: club.name },
-          ]}
-        />
-
-        <section>
-          <h2 className="display text-[1.65rem] text-ink">Корты</h2>
-          <p className="mt-2 max-w-[54ch] text-sm text-ink-muted">
-            Покрытия могут отличаться у разных кортов одного клуба.
-          </p>
-
-          {courts.length === 0 ? (
-            <p className="mt-6 border-y border-line py-10 text-sm text-ink-muted">
-              Корты пока не указаны.
+      <section className="page-hero">
+        <span className="ghost" aria-hidden="true">CLUB</span>
+        <div className="wrap page-hero-in">
+          <h1 className="display" data-reveal>{club.name}</h1>
+          <div className="hero-aside" data-reveal data-delay="1">
+            <p>
+              {city
+                ? `Организатор турниров в городе ${city}.`
+                : `Организатор турниров на платформе ${CLUB.productName}.`}
             </p>
+            <Link className="link-line" href="/tournaments">Турниры <ArrowIcon /></Link>
+          </div>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap">
+          <div className="sec-num">Корты</div>
+          {courts.length === 0 ? (
+            <p className="otla-empty">Корты пока не указаны.</p>
           ) : (
-            <ul className="mt-6 divide-y divide-line border-y border-line">
+            <div className="achieve-list">
               {courts.map((court) => (
-                <li
-                  key={court.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-4"
-                >
-                  <p className="text-[0.95rem] font-medium text-ink">{court.name}</p>
-                  <div className="flex items-center gap-2">
-                    <SurfaceBadge surface={court.surface} />
-                    <span className="sr-only">{SURFACE_LABEL[court.surface]}</span>
-                  </div>
-                </li>
+                <div className="achieve-row" key={court.id}>
+                  <span className="year">{SURFACE_LABEL[court.surface]}</span>
+                  <h3>{court.name}</h3>
+                  <span className="res">{SURFACE_LABEL[court.surface]}</span>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
-        </section>
-
-        <p>
-          <Link
-            href="/clubs"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            Все клубы
-          </Link>
-        </p>
-      </div>
+          <p style={{ marginTop: 28 }}>
+            <Link className="link-line" href="/clubs">Все клубы <ArrowIcon /></Link>
+          </p>
+        </div>
+      </section>
     </>
   );
 }

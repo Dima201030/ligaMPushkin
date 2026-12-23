@@ -1,0 +1,253 @@
+/* Durability layer on top of the mock system.
+   Same tokens, no new visual language. Survives long names, empty data,
+   missing images, reduced motion, and later content changes. */
+
+html:has(.otla-site),
+html:has(.otla-auth-page),
+html:has(.otla-site) body,
+html:has(.otla-auth-page) body {
+  background: #050a17;
+  color: #f1f6ff;
+}
+
+.otla-site,
+.otla-auth-page {
+  color: var(--ice);
+  font-family: var(--font-ui);
+}
+
+.otla-site h1,
+.otla-site h2,
+.otla-site h3,
+.otla-site h4,
+.otla-auth-page h1,
+.otla-auth-page h2,
+.otla-auth-page h3 {
+  color: var(--ice);
+  text-wrap: wrap;
+}
+
+.otla-site .btn,
+.otla-auth-page .btn {
+  border-radius: 0;
+  min-height: 0;
+}
+
+.otla-site .btn-primary,
+.otla-auth-page .btn-primary {
+  background: var(--grad);
+  color: #fff;
+  border-color: transparent;
+}
+
+.otla-site img,
+.otla-auth-page img {
+  max-width: 100%;
+  height: auto;
+}
+
+.otla-site .hero-media img,
+.otla-site .feat-media img,
+.otla-site .tour-thumb img,
+.otla-site .season-photo img,
+.otla-site .clubs-media img,
+.otla-site .journal-lead .ph img,
+.otla-site .club-tile img,
+.otla-site .player-photo img,
+.otla-site .about-hero-photo img,
+.otla-site .statement img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.otla-site .player-copy,
+.otla-site .podium-id > div,
+.otla-site .leader-id > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.otla-site .player-name span {
+  white-space: nowrap;
+}
+
+.otla-site .player-name span,
+.otla-site .podium-name,
+.otla-site .leader-name {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.otla-site .display,
+.otla-site .tour-name,
+.otla-site .cal-name,
+.otla-site .feat-body h3,
+.otla-site .journal-lead h3,
+.otla-site .journal-item h3,
+.otla-site .club-row h3,
+.otla-site .club-tile h3,
+.otla-site .aj-row h3 {
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.otla-site .page-hero-in > h1,
+.otla-site .page-hero-in > .hero-lead,
+.otla-site .page-hero-in > div:first-child {
+  grid-column: 1 / span 8;
+  min-width: 0;
+}
+
+.otla-site .hero-title .row,
+.otla-site .page-hero h1,
+.otla-site .about-hero h1 {
+  max-width: 100%;
+}
+
+.otla-site .hero-aside,
+.otla-site .hero-aside p,
+.otla-site .otla-prose {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.otla-site .page-hero-in > div {
+  min-width: 0;
+}
+
+.otla-site .rank-player,
+.otla-site .tour-main,
+.otla-site .cal-info,
+.otla-site .match-info,
+.otla-site .journal-item,
+.otla-site .aj-row,
+.otla-site .feat-body,
+.otla-site .podium-id,
+.otla-site .leader-id,
+.otla-site .club-row h3 {
+  min-width: 0;
+}
+
+.otla-site .rank-player b,
+.otla-site .rank-player small,
+.otla-site .tour-meta span,
+.otla-site .cal-meta,
+.otla-site .match-info b {
+  overflow-wrap: break-word;
+}
+
+.otla-site .table-scroll,
+.otla-site .otla-stack {
+  min-width: 0;
+}
+
+.otla-site .otla-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.otla-site span[role="img"] {
+  display: block;
+  min-height: 8rem;
+  background: var(--ink-3);
+}
+
+.otla-site .podium-card--1 {
+  background-color: var(--ink-3);
+}
+
+.otla-site .tour-meta,
+.otla-site .cal-meta,
+.otla-site .hero-next,
+.otla-site .foot-bottom {
+  flex-wrap: wrap;
+}
+
+.otla-site .btn,
+.otla-site .link-line,
+.otla-site .link-btn {
+  max-width: 100%;
+}
+
+.otla-site .head-right .link-btn {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otla-site .auth-card,
+.otla-auth-page .auth-card {
+  max-height: min(92vh, 920px);
+  overflow: auto;
+}
+
+.otla-auth-page label,
+.otla-site .auth label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.otla-auth-page label.flex,
+.otla-site .auth label.flex {
+  display: flex;
+}
+
+.otla-auth-page .field-label,
+.otla-site .field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-auth-page .field,
+.otla-site .auth .field {
+  width: 100%;
+  background: rgba(5, 10, 23, 0.65);
+  border: 1px solid var(--line-2);
+  padding: 14px 15px;
+  color: var(--ice);
+  font: 500 14px var(--font-ui);
+}
+
+html:not(.otla-js) [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otla-site [data-reveal],
+  .otla-auth-page [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .otla-site .ticker-track,
+  .otla-site .hero-ball,
+  .otla-site .hero-media img {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .otla-site .page-hero-in > h1,
+  .otla-site .page-hero-in > .hero-lead,
+  .otla-site .page-hero-in > div:first-child {
+    grid-column: 1 / span 12;
+  }
+}
+
+@media (max-width: 720px) {
+  .otla-site .cta-actions,
+  .otla-site .hero-actions,
+  .otla-site .join-actions,
+  .otla-site .player-actions,
+  .otla-site .page-hero-in,
+  .otla-site .hero-aside {
+    flex-wrap: wrap;
+  }
+}

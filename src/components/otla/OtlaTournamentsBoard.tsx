@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { CATEGORIES } from "@/lib/domain";
+import type { Tournament } from "@/lib/types";
+import { tournamentPath } from "@/lib/club/tenant";
+import {
+  categoryName,
+  dayNum,
+  feeLabel,
+  fillPercent,
+  freeSpots,
+  isUpcomingStatus,
+  monthShort,
+  occupied,
+  spotsLabel,
+  tournamentCover,
+  typeLabel,
+  yearNum,
+} from "./helpers";
+import { ArrowIcon } from "./icons";
+import { OtlaImg } from "./OtlaImg";
+
+export function OtlaTournamentsBoard({
+  upcoming,
+  completed,
+  initialView,
+}: {
+  upcoming: Tournament[];
+  completed: Tournament[];
+  initialView?: "completed";
+}) {
+  const [status, setStatus] = useState<"upcoming" | "done">(initialView === "completed" ? "done" : "upcoming");
+  const [cat, setCat] = useState("all");
+
+  const rows = useMemo(() => {
+    const source = status === "done" ? completed : upcoming.filter((item) => isUpcomingStatus(item.status));
+    return source.filter((item) => cat === "all" || item.category === cat);
+  }, [status, cat, upcoming, completed]);
+
+  return (
+    <div data-tournaments>
+      <div className="tour-bar">
+        <div className="wrap tour-bar-in">
+          <div className="switch" role="tablist" aria-label="Статус турниров">
+            <button type="button" role="tab" className={status === "upcoming" ? "is-active" : undefined} aria-selected={status === "upcoming"} onClick={() => setStatus("upcoming")}>Предстоящие</button>
+            <button type="button" role="tab" className={status === "done" ? "is-active" : undefined} aria-selected={status === "done"} onClick={() => setStatus("done")}>Завершённые</button>
+          </div>
+          <div className="cat-filters" role="group" aria-label="Категория">
+            <button type="button" className={cat === "all" ? "is-active" : undefined} onClick={() => setCat("all")}>Все</button>
+            {CATEGORIES.map((item) => (
+              <button key={item.slug} type="button" className={cat === item.slug ? "is-active" : undefined} onClick={() => setCat(item.slug)}>
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <span className="tour-count"><b>{rows.length}</b> найдено</span>
+        </div>
+      </div>
+
+      <section className="tour-section">
+        <div className="wrap">
+          <div className="tour-list">
+            {rows.map((tournament, index) => {
+              const href = tournamentPath(tournament.clubSlug, tournament.slug);
+              const featured = index === 0 && status === "upcoming";
+              const free = freeSpots(tournament);
+              return (
+                <Link
+                  key={tournament.id}
+                  className={`tour-row${featured ? " tour-row--feat" : ""}`}
+                  href={href}
+                  data-reveal
+                >
+                  {featured ? (
+                    <span className="tour-thumb">
+                      <OtlaImg src={tournamentCover(tournament, index)} alt="" />
+                    </span>
+                  ) : (
+                    <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>
+                  )}
+                  <div className="tour-main">
+                    <span className="tag">{categoryName(tournament.category)}{tournament.status === "registration_open" ? " · Регистрация открыта" : ""}</span>
+                    <span className="tour-name">{tournament.title}</span>
+                    <div className="tour-meta">
+                      <span><b>{tournament.clubName || tournament.venue.name}</b>{tournament.venue.address ? ` · ${tournament.venue.address}` : ""}</span>
+                      <span>{typeLabel(tournament)} · {tournament.maxParticipants} {tournament.type === "doubles" || tournament.type === "mixed" ? "пар" : "игроков"}</span>
+                      <span>{feeLabel(tournament)}</span>
+                    </div>
+                  </div>
+                  <div className="tour-side">
+                    {status === "done" ? (
+                      <div className="tour-done-note"><b>Завершён</b>{categoryName(tournament.category)}</div>
+                    ) : (
+                      <>
+                        <div className="spots-head"><span><b>{occupied(tournament)}</b> из {tournament.maxParticipants}</span><span className="left">{free > 0 ? `${free} мест` : "лист ожидания"}</span></div>
+                        <div className="bar"><i style={{ width: `${fillPercent(tournament)}%` }} /></div>
+                      </>
+                    )}
+                  </div>
+                  <span className="tour-arr"><ArrowIcon /></span>
+                </Link>
+              );
+            })}
+          </div>
+          {rows.length === 0 ? (
+            <p className="tour-empty">В этой категории пока нет турниров. Выберите другую категорию или статус.</p>
+          ) : null}
+          <div className="tour-cta" data-reveal>
+            <div>
+              <h3>Не знаете, с какой категории начать?</h3>
+              <p>Организатор сверит ваш уровень при подтверждении профиля и подскажет первый подходящий турнир.</p>
+            </div>
+            <Link className="btn btn-primary" href="/register">Подать заявку <ArrowIcon /></Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

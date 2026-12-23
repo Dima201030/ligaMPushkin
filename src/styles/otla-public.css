@@ -1,0 +1,5702 @@
+/* ==========================================================================
+   OTLA — visual system "Траектория"
+   Night court navy, electric blue, ice white. Unbounded + Manrope.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/otla/fonts/manrope-cyr.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/otla/fonts/manrope-lat.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/otla/fonts/unbounded-cyr.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/otla/fonts/unbounded-lat.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.otla-site,
+.otla-auth-page {
+  --ink: #050a17;
+  --ink-2: #070f1f;
+  --ink-3: #0a162b;
+  --ink-4: #0f2039;
+  --ice: #f1f6ff;
+  --ice-2: #b6c5e1;
+  --ice-3: #7b8eaf;
+  --ice-4: #506483;
+  --blue: #2a6bff;
+  --blue-deep: #1846e8;
+  --cyan: #4bd8ff;
+  --grad: linear-gradient(105deg, #1a48ff 0%, #2e7bff 48%, #4fd9ff 100%);
+  --grad-soft: linear-gradient(105deg, rgba(26, 72, 255, 0.22), rgba(79, 217, 255, 0.14));
+  --line: rgba(163, 198, 255, 0.14);
+  --line-2: rgba(163, 198, 255, 0.28);
+  --loss: #ff7b8d;
+  --font-ui: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Manrope", sans-serif;
+  --gutter: clamp(20px, 4.2vw, 64px);
+  --head-h: 74px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otla-site,
+.otla-auth-page,
+.otla-site *,
+.otla-auth-page *,
+.otla-site::before,
+.otla-auth-page::before,
+.otla-site *::before,
+.otla-auth-page *::before,
+.otla-site::after,
+.otla-auth-page::after,
+.otla-site *::after,
+.otla-auth-page *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html:has(.otla-site),
+html:has(.otla-auth-page) {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+}
+
+.otla-site,
+.otla-auth-page {
+  background: var(--ink);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body.no-scroll:has(.otla-site),
+body.no-scroll:has(.otla-auth-page) {
+  overflow: hidden;
+}
+
+.otla-site [hidden],
+.otla-auth-page [hidden] {
+  display: none !important;
+}
+
+.otla-site img,
+.otla-auth-page img,
+.otla-site svg,
+.otla-auth-page svg {
+  display: block;
+}
+
+.otla-site img,
+.otla-auth-page img {
+  max-width: 100%;
+}
+
+.otla-site a,
+.otla-auth-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.otla-site button,
+.otla-auth-page button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.otla-site ul,
+.otla-auth-page ul,
+.otla-site ol,
+.otla-auth-page ol {
+  list-style: none;
+}
+
+.otla-site ::selection,
+.otla-auth-page ::selection,
+.otla-site::selection,
+.otla-auth-page::selection {
+  background: var(--blue);
+  color: #fff;
+}
+
+.otla-site:focus-visible,
+.otla-auth-page:focus-visible,
+.otla-site :focus-visible,
+.otla-auth-page :focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* ── Layout primitives ─────────────────────────────────────────────── */
+
+.otla-site .wrap,
+.otla-auth-page .wrap {
+  width: 100%;
+  max-width: 1640px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Mock used a bare `.grid` helper. Live product markup uses Tailwind's
+   `.grid`, so the 12-column mock rule is intentionally omitted. Named
+   mock grids (`ph-grid`, `rating-grid`, …) keep the visual system. */
+
+.otla-site .sec,
+.otla-auth-page .sec {
+  position: relative;
+  padding-block: clamp(72px, 9vw, 148px);
+}
+
+.otla-site .eyebrow,
+.otla-auth-page .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .eyebrow::before,
+.otla-auth-page .eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--cyan);
+}
+
+.otla-site .eyebrow--plain::before,
+.otla-auth-page .eyebrow--plain::before {
+  display: none;
+}
+
+.otla-site .display,
+.otla-auth-page .display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-synthesis: style;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.otla-site .display em,
+.otla-auth-page .display em {
+  font-style: inherit;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.otla-site .display .outline,
+.otla-auth-page .display .outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(226, 238, 255, 0.55);
+}
+
+.otla-site .ui-caps,
+.otla-auth-page .ui-caps {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.otla-site .muted,
+.otla-auth-page .muted {
+  color: var(--ice-2);
+}
+
+.otla-site .dim,
+.otla-auth-page .dim {
+  color: var(--ice-3);
+}
+
+/* ── Buttons & links ───────────────────────────────────────────────── */
+
+.otla-site .btn,
+.otla-auth-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 26px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice);
+  border: 1px solid var(--line-2);
+  background: transparent;
+  transition: background 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
+  white-space: nowrap;
+}
+
+.otla-site .btn svg,
+.otla-auth-page .btn svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.35s var(--ease);
+}
+
+.otla-site .btn:hover svg,
+.otla-auth-page .btn:hover svg {
+  transform: translateX(3px);
+}
+
+.otla-site .btn:hover,
+.otla-auth-page .btn:hover {
+  border-color: var(--ice);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.otla-site .btn-primary,
+.otla-auth-page .btn-primary {
+  position: relative;
+  color: #fff;
+  border: 0;
+  background: var(--grad);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+  padding: 18px 28px;
+  text-shadow: 0 1px 12px rgba(4, 12, 40, 0.35);
+}
+
+.otla-site .btn-primary:hover,
+.otla-auth-page .btn-primary:hover {
+  background: var(--grad);
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.otla-site .btn-dark,
+.otla-auth-page .btn-dark {
+  color: #fff;
+  border: 0;
+  background: #050a17;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%);
+  padding: 18px 28px;
+}
+
+.otla-site .btn-dark:hover,
+.otla-auth-page .btn-dark:hover {
+  background: #0b1730;
+}
+
+.otla-site .btn-sm,
+.otla-auth-page .btn-sm {
+  padding: 12px 18px;
+  font-size: 10px;
+}
+
+.otla-site .btn-sm.btn-primary,
+.otla-auth-page .btn-sm.btn-primary {
+  padding: 13px 20px;
+}
+
+.otla-site .btn-ghost,
+.otla-auth-page .btn-ghost {
+  border-color: transparent;
+  padding-inline: 0;
+}
+
+.otla-site .btn-ghost:hover,
+.otla-auth-page .btn-ghost:hover {
+  background: none;
+  border-color: transparent;
+  color: var(--cyan);
+}
+
+.otla-site .link-line,
+.otla-auth-page .link-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line-2);
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.otla-site .link-line svg,
+.otla-auth-page .link-line svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.35s var(--ease);
+}
+
+.otla-site .link-line:hover,
+.otla-auth-page .link-line:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.otla-site .link-line:hover svg,
+.otla-auth-page .link-line:hover svg {
+  transform: translateX(4px);
+}
+
+.otla-site .link-btn,
+.otla-auth-page .link-btn {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  transition: color 0.25s;
+}
+
+.otla-site .link-btn:hover,
+.otla-auth-page .link-btn:hover {
+  color: var(--ice);
+}
+
+/* ── Brand / header ────────────────────────────────────────────────── */
+
+.otla-site .site-head,
+.otla-auth-page .site-head {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: var(--head-h);
+  display: flex;
+  align-items: center;
+  background: rgba(5, 10, 23, 0.55);
+  border-bottom: 1px solid transparent;
+  backdrop-filter: blur(0px);
+  transition: background 0.35s, border-color 0.35s, backdrop-filter 0.35s;
+}
+
+.otla-site .site-head.is-scrolled,
+.otla-auth-page .site-head.is-scrolled {
+  background: rgba(5, 10, 23, 0.86);
+  border-bottom-color: var(--line);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.otla-site .head-in,
+.otla-auth-page .head-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.otla-site .brand,
+.otla-auth-page .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+.otla-site .brand svg.mark,
+.otla-auth-page .brand svg.mark {
+  width: 54px;
+  height: 33px;
+}
+
+.otla-site .brand-word,
+.otla-auth-page .brand-word {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ice);
+}
+
+.otla-site .nav-desktop,
+.otla-auth-page .nav-desktop {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.8vw, 44px);
+  margin-left: auto;
+  margin-right: clamp(12px, 3vw, 56px);
+}
+
+.otla-site .nav-desktop a,
+.otla-auth-page .nav-desktop a {
+  position: relative;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  padding: 6px 0;
+  transition: color 0.25s;
+}
+
+.otla-site .nav-desktop a::after,
+.otla-auth-page .nav-desktop a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+
+.otla-site .nav-desktop a:hover,
+.otla-auth-page .nav-desktop a:hover,
+.otla-site .nav-desktop a.is-active,
+.otla-auth-page .nav-desktop a.is-active {
+  color: var(--ice);
+}
+
+.otla-site .nav-desktop a:hover::after,
+.otla-auth-page .nav-desktop a:hover::after,
+.otla-site .nav-desktop a.is-active::after,
+.otla-auth-page .nav-desktop a.is-active::after {
+  transform: scaleX(1);
+}
+
+.otla-site .head-right,
+.otla-auth-page .head-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.otla-site .head-season,
+.otla-auth-page .head-season {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+}
+
+.otla-site .burger,
+.otla-auth-page .burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-2);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.otla-site .burger span,
+.otla-auth-page .burger span {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: var(--ice);
+  transition: transform 0.3s;
+}
+
+/* Mobile menu */
+
+.otla-site .mmenu,
+.otla-auth-page .mmenu {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #040915;
+  display: flex;
+  flex-direction: column;
+  padding: 22px var(--gutter) 36px;
+  transform: translateY(-102%);
+  visibility: hidden;
+  transition: transform 0.55s var(--ease), visibility 0s linear 0.55s;
+  overflow-y: auto;
+}
+
+.otla-site .mmenu.is-open,
+.otla-auth-page .mmenu.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.55s var(--ease), visibility 0s;
+}
+
+.otla-site .mmenu-top,
+.otla-auth-page .mmenu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+  margin-bottom: 7vh;
+}
+
+.otla-site .mmenu-close,
+.otla-auth-page .mmenu-close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  color: var(--ice);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.otla-site .mmenu-nav,
+.otla-auth-page .mmenu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.otla-site .mmenu-nav a,
+.otla-auth-page .mmenu-nav a {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(30px, 10vw, 46px);
+  line-height: 1.12;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  color: var(--ice);
+}
+
+.otla-site .mmenu-nav a small,
+.otla-auth-page .mmenu-nav a small {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.otla-site .mmenu-foot,
+.otla-auth-page .mmenu-foot {
+  margin-top: auto;
+  padding-top: 36px;
+  display: grid;
+  gap: 14px;
+}
+
+.otla-site .mmenu-foot .btn,
+.otla-auth-page .mmenu-foot .btn {
+  width: 100%;
+}
+
+.otla-site .mmenu-meta,
+.otla-auth-page .mmenu-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── Ticker ────────────────────────────────────────────────────────── */
+
+.otla-site .ticker,
+.otla-auth-page .ticker {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--ink-2);
+}
+
+.otla-site .ticker-track,
+.otla-auth-page .ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 38s linear infinite;
+}
+
+.otla-site .ticker-item,
+.otla-auth-page .ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 26px;
+  padding: 13px 26px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-site .ticker-item b,
+.otla-auth-page .ticker-item b {
+  color: var(--ice);
+  font-weight: 800;
+}
+
+.otla-site .ticker-item i,
+.otla-auth-page .ticker-item i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: 0 0 14px rgba(79, 217, 255, 0.6);
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+
+.otla-site .hero,
+.otla-auth-page .hero {
+  position: relative;
+  min-height: calc(100svh - var(--head-h) - 43px);
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.otla-site .hero-media,
+.otla-auth-page .hero-media {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 56%;
+  height: 100%;
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  background: var(--ink-3);
+}
+
+.otla-site .hero-media img,
+.otla-auth-page .hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%;
+  transform: scale(1.02);
+  animation: heroZoom 2.4s var(--ease) both;
+}
+
+.otla-site .hero-media::after,
+.otla-auth-page .hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--ink) 0%, rgba(5, 10, 23, 0.55) 16%, rgba(5, 10, 23, 0) 44%),
+    linear-gradient(0deg, rgba(5, 10, 23, 0.82) 0%, rgba(5, 10, 23, 0) 38%),
+    linear-gradient(180deg, rgba(5, 10, 23, 0.35) 0%, rgba(5, 10, 23, 0) 26%);
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1.09);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+
+.otla-site .hero::before,
+.otla-auth-page .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  left: -20%;
+  top: -30%;
+  width: 70vw;
+  height: 90vh;
+  background: radial-gradient(closest-side, rgba(34, 96, 255, 0.28), transparent 72%);
+  pointer-events: none;
+}
+
+.otla-site .hero-in,
+.otla-auth-page .hero-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: clamp(44px, 7vh, 90px);
+  padding-bottom: 34px;
+  width: 100%;
+}
+
+.otla-site .hero-copy,
+.otla-auth-page .hero-copy {
+  position: relative;
+  max-width: 880px;
+}
+
+.otla-site .hero-kicker,
+.otla-auth-page .hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  margin-bottom: clamp(26px, 4.5vh, 52px);
+}
+
+.otla-site .hero-kicker .ball-dot,
+.otla-auth-page .hero-kicker .ball-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: 0 0 0 4px rgba(47, 123, 255, 0.18), 0 0 22px rgba(79, 217, 255, 0.7);
+}
+
+.otla-site .hero-kicker i,
+.otla-auth-page .hero-kicker i {
+  width: 30px;
+  height: 1px;
+  background: var(--line-2);
+}
+
+.otla-site .hero-title,
+.otla-auth-page .hero-title {
+  font-size: clamp(52px, 8.6vw, 148px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.otla-site .hero-title .row,
+.otla-auth-page .hero-title .row {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 28px);
+  white-space: nowrap;
+}
+
+.otla-site .hero-title .row.indent,
+.otla-auth-page .hero-title .row.indent {
+  padding-left: clamp(0px, 4vw, 84px);
+}
+
+.otla-site .hero-ball,
+.otla-auth-page .hero-ball {
+  width: clamp(36px, 4.6vw, 78px);
+  height: clamp(36px, 4.6vw, 78px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 26px rgba(61, 160, 255, 0.55));
+  animation: ballSpin 9s linear infinite;
+}
+
+@keyframes ballSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.otla-site .hero-trail,
+.otla-auth-page .hero-trail {
+  position: absolute;
+  top: 18%;
+  left: 44%;
+  width: 44%;
+  height: 38%;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.otla-site .hero-sub,
+.otla-auth-page .hero-sub {
+  margin-top: clamp(24px, 3.6vh, 40px);
+  max-width: 46ch;
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.62;
+  color: var(--ice-2);
+}
+
+.otla-site .hero-actions,
+.otla-auth-page .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: clamp(26px, 4vh, 42px);
+}
+
+.otla-site .hero-foot,
+.otla-auth-page .hero-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: clamp(36px, 6vh, 72px);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .hero-next,
+.otla-auth-page .hero-next {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ice-2);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.otla-site .hero-next .pill-live,
+.otla-auth-page .hero-next .pill-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  background: rgba(79, 217, 255, 0.1);
+  border: 1px solid rgba(79, 217, 255, 0.28);
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.otla-site .hero-next .pill-live::before,
+.otla-auth-page .hero-next .pill-live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.otla-site .hero-next a,
+.otla-auth-page .hero-next a {
+  color: var(--ice);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line-2);
+  padding-bottom: 2px;
+  transition: border-color 0.25s, color 0.25s;
+}
+
+.otla-site .hero-next a:hover,
+.otla-auth-page .hero-next a:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.otla-site .hero-media-cap,
+.otla-auth-page .hero-media-cap {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 96px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(241, 246, 255, 0.78);
+  text-align: right;
+}
+
+.otla-site .hero-media-cap b,
+.otla-auth-page .hero-media-cap b {
+  color: var(--ice);
+  font-weight: 800;
+}
+
+.otla-site .hero-scroll,
+.otla-auth-page .hero-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .hero-scroll span,
+.otla-auth-page .hero-scroll span {
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(var(--cyan), transparent);
+  animation: scrollLine 2.2s ease-in-out infinite;
+}
+
+@keyframes scrollLine {
+  50% {
+    transform: translateY(5px);
+    opacity: 0.5;
+  }
+}
+
+/* ── Section headers ───────────────────────────────────────────────── */
+
+.otla-site .sec-head,
+.otla-auth-page .sec-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  align-items: end;
+  margin-bottom: clamp(36px, 4.6vw, 70px);
+}
+
+.otla-site .sec-head .sec-num,
+.otla-auth-page .sec-head .sec-num {
+  grid-column: 1 / span 12;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: clamp(14px, 2vw, 26px);
+}
+
+.otla-site .sec-head .sec-num::after,
+.otla-auth-page .sec-head .sec-num::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.otla-site .sec-title,
+.otla-auth-page .sec-title {
+  grid-column: 1 / span 7;
+  font-size: clamp(34px, 5.4vw, 88px);
+}
+
+.otla-site .sec-aside,
+.otla-auth-page .sec-aside {
+  grid-column: 9 / span 4;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--ice-2);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-bottom: 6px;
+}
+
+.otla-site .sec-aside .link-line,
+.otla-auth-page .sec-aside .link-line {
+  align-self: flex-start;
+}
+
+/* ── 01 Calendar ───────────────────────────────────────────────────── */
+
+.otla-site .calendar,
+.otla-auth-page .calendar {
+  background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+}
+
+.otla-site .cal-grid,
+.otla-auth-page .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 40px);
+}
+
+.otla-site .feat,
+.otla-auth-page .feat {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+}
+
+.otla-site .feat-media,
+.otla-auth-page .feat-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--ink-3);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
+}
+
+.otla-site .feat-media img,
+.otla-auth-page .feat-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease);
+}
+
+.otla-site .feat-media:hover img,
+.otla-auth-page .feat-media:hover img {
+  transform: scale(1.045);
+}
+
+.otla-site .feat-media::after,
+.otla-auth-page .feat-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 10, 23, 0.15), rgba(5, 10, 23, 0) 40%, rgba(5, 10, 23, 0.66));
+}
+
+.otla-site .feat-date,
+.otla-auth-page .feat-date {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 26px 20px;
+  background: rgba(5, 10, 23, 0.72);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+
+.otla-site .feat-date b,
+.otla-auth-page .feat-date b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(38px, 4vw, 58px);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+}
+
+.otla-site .feat-date span,
+.otla-auth-page .feat-date span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  line-height: 1.5;
+}
+
+.otla-site .feat-tag,
+.otla-auth-page .feat-tag {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 22px;
+}
+
+.otla-site .tag,
+.otla-auth-page .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-2);
+  color: var(--ice);
+  background: rgba(5, 10, 23, 0.4);
+  white-space: nowrap;
+}
+
+.otla-site .tag-solid,
+.otla-auth-page .tag-solid {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.otla-site .tag-soft,
+.otla-auth-page .tag-soft {
+  background: rgba(42, 107, 255, 0.16);
+  border-color: rgba(79, 180, 255, 0.34);
+  color: #a9ddff;
+}
+
+.otla-site .tag .dot,
+.otla-auth-page .tag .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.otla-site .feat-body,
+.otla-auth-page .feat-body {
+  padding-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.otla-site .feat-body h3,
+.otla-auth-page .feat-body h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(26px, 3vw, 44px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-site .feat-meta,
+.otla-auth-page .feat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  color: var(--ice-2);
+}
+
+.otla-site .feat-meta span,
+.otla-auth-page .feat-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.otla-site .feat-meta span + span::before,
+.otla-auth-page .feat-meta span + span::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ice-4);
+}
+
+.otla-site .spots,
+.otla-auth-page .spots {
+  width: 100%;
+  max-width: 460px;
+  margin-top: 6px;
+}
+
+.otla-site .spots-head,
+.otla-auth-page .spots-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  margin-bottom: 9px;
+}
+
+.otla-site .spots-head b,
+.otla-auth-page .spots-head b {
+  color: var(--ice);
+  font-weight: 800;
+}
+
+.otla-site .spots-head .left,
+.otla-auth-page .spots-head .left {
+  color: var(--cyan);
+}
+
+.otla-site .bar,
+.otla-auth-page .bar {
+  position: relative;
+  height: 4px;
+  background: rgba(163, 198, 255, 0.14);
+  overflow: hidden;
+}
+
+.otla-site .bar i,
+.otla-auth-page .bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--grad);
+  box-shadow: 0 0 18px rgba(79, 217, 255, 0.5);
+}
+
+.otla-site .feat-body .btn,
+.otla-auth-page .feat-body .btn {
+  margin-top: 10px;
+}
+
+.otla-site .cal-list,
+.otla-auth-page .cal-list {
+  grid-column: 8 / span 5;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .cal-list li,
+.otla-auth-page .cal-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .cal-row,
+.otla-auth-page .cal-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 4px 22px 0;
+  position: relative;
+  transition: padding-left 0.45s var(--ease), background 0.35s;
+}
+
+.otla-site .cal-row:hover,
+.otla-auth-page .cal-row:hover {
+  padding-left: 14px;
+}
+
+.otla-site .cal-row:hover .cal-name,
+.otla-auth-page .cal-row:hover .cal-name {
+  color: var(--cyan);
+}
+
+.otla-site .cal-row::before,
+.otla-auth-page .cal-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--grad);
+  transform: scaleY(0);
+  transition: transform 0.4s var(--ease);
+}
+
+.otla-site .cal-row:hover::before,
+.otla-auth-page .cal-row:hover::before {
+  transform: scaleY(1);
+}
+
+.otla-site .cal-date,
+.otla-auth-page .cal-date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.otla-site .cal-date b,
+.otla-auth-page .cal-date b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.otla-site .cal-date span,
+.otla-auth-page .cal-date span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .cal-info .tag,
+.otla-auth-page .cal-info .tag {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  margin-bottom: 7px;
+}
+
+.otla-site .cal-name,
+.otla-auth-page .cal-name {
+  display: block;
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ice);
+  transition: color 0.3s;
+  margin-bottom: 5px;
+}
+
+.otla-site .cal-meta,
+.otla-auth-page .cal-meta {
+  font-size: 12px;
+  color: var(--ice-3);
+  line-height: 1.45;
+}
+
+.otla-site .cal-side,
+.otla-auth-page .cal-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.otla-site .cal-spots,
+.otla-auth-page .cal-spots {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-site .cal-spots.low,
+.otla-auth-page .cal-spots.low {
+  color: var(--cyan);
+}
+
+.otla-site .cal-arr,
+.otla-auth-page .cal-arr {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ice-2);
+  transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.4s var(--ease);
+}
+
+.otla-site .cal-arr svg,
+.otla-auth-page .cal-arr svg {
+  width: 12px;
+  height: 12px;
+}
+
+.otla-site .cal-row:hover .cal-arr,
+.otla-auth-page .cal-row:hover .cal-arr {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+.otla-site .cal-more,
+.otla-auth-page .cal-more {
+  margin-top: 22px;
+}
+
+.otla-site .cal-foot,
+.otla-auth-page .cal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+/* ── 02 Season numbers ─────────────────────────────────────────────── */
+
+.otla-site .season,
+.otla-auth-page .season {
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .season-grid,
+.otla-auth-page .season-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 40px);
+  align-items: stretch;
+}
+
+.otla-site .season-copy,
+.otla-auth-page .season-copy {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding-right: clamp(0px, 2vw, 36px);
+}
+
+.otla-site .season-copy .sec-num,
+.otla-auth-page .season-copy .sec-num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-site .season-copy .sec-num::after,
+.otla-auth-page .season-copy .sec-num::after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: var(--line);
+}
+
+.otla-site .season-copy h2,
+.otla-auth-page .season-copy h2 {
+  font-size: clamp(34px, 4.9vw, 80px);
+  margin-top: 22px;
+}
+
+.otla-site .season-copy p,
+.otla-auth-page .season-copy p {
+  margin-top: 26px;
+  max-width: 44ch;
+  color: var(--ice-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.otla-site .season-note,
+.otla-auth-page .season-note {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ice-3);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 430px;
+}
+
+.otla-site .season-note svg,
+.otla-auth-page .season-note svg {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.otla-site .season-photo,
+.otla-auth-page .season-photo {
+  grid-column: 7 / span 4;
+  position: relative;
+  min-height: 480px;
+  overflow: hidden;
+  background: var(--ink-3);
+}
+
+.otla-site .season-photo img,
+.otla-auth-page .season-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transition: transform 1.2s var(--ease);
+}
+
+.otla-site .season-photo:hover img,
+.otla-auth-page .season-photo:hover img {
+  transform: scale(1.04);
+}
+
+.otla-site .season-photo::after,
+.otla-auth-page .season-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 10, 23, 0.1) 40%, rgba(5, 10, 23, 0.84));
+}
+
+.otla-site .season-photo figcaption,
+.otla-auth-page .season-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .season-photo figcaption b,
+.otla-auth-page .season-photo figcaption b {
+  color: var(--ice);
+}
+
+.otla-site .season-stats,
+.otla-auth-page .season-stats {
+  grid-column: 11 / span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.otla-site .stat,
+.otla-auth-page .stat {
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+
+.otla-site .stat:last-child,
+.otla-auth-page .stat:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.otla-site .stat b,
+.otla-auth-page .stat b {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(38px, 4.4vw, 68px);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #fff 10%, #93b5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.otla-site .stat span,
+.otla-auth-page .stat span {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  line-height: 1.5;
+}
+
+/* ── 03 Rating ─────────────────────────────────────────────────────── */
+
+.otla-site .rating-sec,
+.otla-auth-page .rating-sec {
+  background:
+    radial-gradient(1100px 600px at 82% 0%, rgba(32, 92, 255, 0.22), transparent 65%),
+    linear-gradient(180deg, var(--ink-2) 0%, #060d1c 100%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .rating-head,
+.otla-auth-page .rating-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(34px, 4vw, 58px);
+}
+
+.otla-site .rating-head .sec-num,
+.otla-auth-page .rating-head .sec-num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 22px;
+}
+
+.otla-site .rating-head .sec-num::after,
+.otla-auth-page .rating-head .sec-num::after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: var(--line);
+}
+
+.otla-site .rating-head h2,
+.otla-auth-page .rating-head h2 {
+  font-size: clamp(34px, 5.2vw, 86px);
+}
+
+.otla-site .switch,
+.otla-auth-page .switch {
+  display: inline-flex;
+  border: 1px solid var(--line-2);
+  padding: 4px;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.otla-site .switch button,
+.otla-auth-page .switch button {
+  padding: 11px 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  transition: background 0.3s, color 0.3s;
+}
+
+.otla-site .switch button:hover,
+.otla-auth-page .switch button:hover {
+  color: var(--ice);
+}
+
+.otla-site .switch button.is-active,
+.otla-auth-page .switch button.is-active {
+  background: var(--ice);
+  color: var(--ink);
+}
+
+.otla-site .rating-grid,
+.otla-auth-page .rating-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(22px, 2.6vw, 44px);
+  align-items: stretch;
+}
+
+.otla-site .leader,
+.otla-auth-page .leader {
+  grid-column: 1 / span 5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(24px, 2.6vw, 38px);
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, rgba(26, 72, 255, 0.4) 0%, rgba(14, 34, 82, 0.5) 45%, rgba(7, 15, 31, 0.9) 100%);
+  border: 1px solid rgba(126, 176, 255, 0.26);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
+}
+
+.otla-site .leader::before,
+.otla-auth-page .leader::before {
+  content: "01";
+  position: absolute;
+  right: -10px;
+  top: -34px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(150px, 15vw, 236px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(166, 204, 255, 0.22);
+  pointer-events: none;
+}
+
+.otla-site .leader::after,
+.otla-auth-page .leader::after {
+  content: "";
+  position: absolute;
+  right: -80px;
+  top: -90px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(79, 217, 255, 0.3), transparent);
+  pointer-events: none;
+}
+
+.otla-site .leader-top,
+.otla-auth-page .leader-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.otla-site .leader-id,
+.otla-auth-page .leader-id {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.otla-site .avatar,
+.otla-auth-page .avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: #fff;
+  background: linear-gradient(140deg, #1a48ff, #4fd9ff);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.otla-site .avatar--lg,
+.otla-auth-page .avatar--lg {
+  width: 72px;
+  height: 72px;
+  font-size: 22px;
+}
+
+.otla-site .avatar--dark,
+.otla-auth-page .avatar--dark {
+  background: #12264a;
+  color: var(--ice);
+  border-color: var(--line-2);
+}
+
+.otla-site .leader-name,
+.otla-auth-page .leader-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-site .leader-club,
+.otla-auth-page .leader-club {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .leader-score,
+.otla-auth-page .leader-score {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.otla-site .leader-score b,
+.otla-auth-page .leader-score b {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(64px, 7.4vw, 118px);
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+}
+
+.otla-site .leader-score span,
+.otla-auth-page .leader-score span {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-site .leader-elo,
+.otla-auth-page .leader-elo {
+  text-align: right;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  line-height: 1.7;
+}
+
+.otla-site .leader-elo b,
+.otla-auth-page .leader-elo b {
+  display: block;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: var(--ice);
+  line-height: 1.1;
+}
+
+.otla-site .leader-foot,
+.otla-auth-page .leader-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid rgba(163, 198, 255, 0.2);
+}
+
+.otla-site .leader-foot .meta,
+.otla-auth-page .leader-foot .meta {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .rank-panel,
+.otla-auth-page .rank-panel {
+  grid-column: 6 / span 7;
+  display: flex;
+  flex-direction: column;
+}
+
+.otla-site .rank-cols,
+.otla-auth-page .rank-cols,
+.otla-site .rank-row,
+.otla-auth-page .rank-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1.7fr) minmax(0, 1fr) 96px 84px 74px;
+  align-items: center;
+  gap: 14px;
+}
+
+.otla-site .rank-cols,
+.otla-auth-page .rank-cols {
+  padding: 0 10px 12px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .rank-cols span:nth-child(n + 4),
+.otla-auth-page .rank-cols span:nth-child(n + 4),
+.otla-site .rank-row .num,
+.otla-auth-page .rank-row .num {
+  text-align: right;
+}
+
+.otla-site .rank-row,
+.otla-auth-page .rank-row {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  transition: background 0.3s, padding-left 0.35s var(--ease);
+  cursor: pointer;
+}
+
+.otla-site .rank-row:hover,
+.otla-auth-page .rank-row:hover {
+  background: rgba(77, 144, 255, 0.07);
+  padding-left: 16px;
+}
+
+.otla-site .rank-row .pos,
+.otla-auth-page .rank-row .pos {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  color: var(--ice-3);
+}
+
+.otla-site .rank-row.is-top .pos,
+.otla-auth-page .rank-row.is-top .pos {
+  color: var(--cyan);
+}
+
+.otla-site .rank-player,
+.otla-auth-page .rank-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.otla-site .rank-player .avatar,
+.otla-auth-page .rank-player .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+
+.otla-site .rank-player b,
+.otla-auth-page .rank-player b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-site .rank-player small,
+.otla-auth-page .rank-player small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-site .rank-cat,
+.otla-auth-page .rank-cat {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .rank-row .num,
+.otla-auth-page .rank-row .num {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.otla-site .rank-row .num.primary,
+.otla-auth-page .rank-row .num.primary {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--ice);
+}
+
+.otla-site .rank-row .num small,
+.otla-auth-page .rank-row .num small {
+  display: block;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ice-3);
+  margin-top: 2px;
+}
+
+.otla-site .trend,
+.otla-auth-page .trend {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  justify-content: flex-end;
+}
+
+.otla-site .trend svg,
+.otla-auth-page .trend svg {
+  width: 10px;
+  height: 10px;
+}
+
+.otla-site .trend.up,
+.otla-auth-page .trend.up {
+  color: var(--cyan);
+}
+
+.otla-site .trend.down,
+.otla-auth-page .trend.down {
+  color: var(--loss);
+}
+
+.otla-site .trend.flat,
+.otla-auth-page .trend.flat {
+  color: var(--ice-4);
+}
+
+.otla-site .rank-foot,
+.otla-auth-page .rank-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.otla-site .rank-foot p,
+.otla-auth-page .rank-foot p {
+  font-size: 12px;
+  color: var(--ice-3);
+  max-width: 40ch;
+  line-height: 1.55;
+}
+
+/* ── Statement interlude ───────────────────────────────────────────── */
+
+.otla-site .statement,
+.otla-auth-page .statement {
+  position: relative;
+  min-height: clamp(460px, 70vh, 760px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--ink-3);
+}
+
+.otla-site .statement img,
+.otla-auth-page .statement img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.otla-site .statement::after,
+.otla-auth-page .statement::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(4, 9, 22, 0.95) 0%, rgba(4, 9, 22, 0.4) 42%, rgba(4, 9, 22, 0.05) 70%),
+    linear-gradient(90deg, rgba(4, 9, 22, 0.92) 0%, rgba(4, 9, 22, 0.62) 38%, rgba(4, 9, 22, 0.08) 76%);
+}
+
+.otla-site .statement-in,
+.otla-auth-page .statement-in {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+  padding-bottom: clamp(34px, 5vw, 68px);
+  padding-top: 80px;
+}
+
+.otla-site .statement h2,
+.otla-auth-page .statement h2 {
+  font-size: clamp(34px, 6.4vw, 104px);
+  max-width: 14ch;
+}
+
+.otla-site .statement h2 span,
+.otla-auth-page .statement h2 span {
+  display: block;
+}
+
+.otla-site .statement-note,
+.otla-auth-page .statement-note {
+  max-width: 280px;
+  padding-left: 20px;
+  border-left: 2px solid var(--cyan);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ice-2);
+  margin-bottom: 10px;
+}
+
+.otla-site .statement-note b,
+.otla-auth-page .statement-note b {
+  display: block;
+  color: var(--ice);
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+/* ── 04 Clubs ──────────────────────────────────────────────────────── */
+
+.otla-site .clubs,
+.otla-auth-page .clubs {
+  background: var(--ink);
+}
+
+.otla-site .clubs-grid,
+.otla-auth-page .clubs-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 52px);
+  align-items: start;
+}
+
+.otla-site .clubs-list,
+.otla-auth-page .clubs-list {
+  grid-column: 1 / span 7;
+}
+
+.otla-site .club-row,
+.otla-auth-page .club-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 6px 22px 0;
+  border-top: 1px solid var(--line);
+  transition: padding-left 0.4s var(--ease), background 0.3s;
+}
+
+.otla-site .club-row:last-child,
+.otla-auth-page .club-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .club-row:hover,
+.otla-auth-page .club-row:hover {
+  padding-left: 14px;
+  background: linear-gradient(90deg, rgba(42, 107, 255, 0.1), transparent 70%);
+}
+
+.otla-site .club-row .idx,
+.otla-auth-page .club-row .idx {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ice-4);
+  letter-spacing: 0.02em;
+}
+
+.otla-site .club-row h3,
+.otla-auth-page .club-row h3 {
+  font-size: clamp(17px, 1.6vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.otla-site .club-row .city,
+.otla-auth-page .club-row .city {
+  font-size: 12px;
+  color: var(--ice-3);
+  letter-spacing: 0.04em;
+}
+
+.otla-site .club-row .metric,
+.otla-auth-page .club-row .metric {
+  text-align: right;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-site .club-row .metric b,
+.otla-auth-page .club-row .metric b {
+  color: var(--ice);
+}
+
+.otla-site .clubs-media,
+.otla-auth-page .clubs-media {
+  grid-column: 9 / span 4;
+  position: relative;
+  align-self: stretch;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--ink-3);
+}
+
+.otla-site .clubs-media img,
+.otla-auth-page .clubs-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+
+.otla-site .clubs-media:hover img,
+.otla-auth-page .clubs-media:hover img {
+  transform: scale(1.04);
+}
+
+.otla-site .clubs-media figcaption,
+.otla-auth-page .clubs-media figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  padding: 18px 20px;
+  background: linear-gradient(0deg, rgba(5, 10, 23, 0.9), transparent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otla-site .clubs-media figcaption b,
+.otla-auth-page .clubs-media figcaption b {
+  color: var(--ice);
+}
+
+/* ── 05 Journal ────────────────────────────────────────────────────── */
+
+.otla-site .journal,
+.otla-auth-page .journal {
+  background: var(--ink-2);
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .journal-grid,
+.otla-auth-page .journal-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 52px);
+  align-items: start;
+}
+
+.otla-site .journal-lead,
+.otla-auth-page .journal-lead {
+  grid-column: 1 / span 7;
+  display: block;
+  position: relative;
+}
+
+.otla-site .journal-lead .ph,
+.otla-auth-page .journal-lead .ph {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--ink-3);
+}
+
+.otla-site .journal-lead .ph img,
+.otla-auth-page .journal-lead .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease);
+}
+
+.otla-site .journal-lead:hover .ph img,
+.otla-auth-page .journal-lead:hover .ph img {
+  transform: scale(1.045);
+}
+
+.otla-site .journal-lead .ph::after,
+.otla-auth-page .journal-lead .ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(5, 10, 23, 0.7));
+}
+
+.otla-site .journal-lead .tag,
+.otla-auth-page .journal-lead .tag {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+}
+
+.otla-site .journal-lead h3,
+.otla-auth-page .journal-lead h3 {
+  margin-top: 24px;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(22px, 2.3vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  max-width: 26ch;
+  transition: color 0.3s;
+}
+
+.otla-site .journal-lead:hover h3,
+.otla-auth-page .journal-lead:hover h3 {
+  color: var(--cyan);
+}
+
+.otla-site .journal-lead .meta,
+.otla-auth-page .journal-lead .meta {
+  margin-top: 12px;
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .journal-side,
+.otla-auth-page .journal-side {
+  grid-column: 9 / span 4;
+  display: flex;
+  flex-direction: column;
+}
+
+.otla-site .journal-item,
+.otla-auth-page .journal-item {
+  display: block;
+  padding: 4px 0 26px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.otla-site .journal-item .top,
+.otla-auth-page .journal-item .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  margin-bottom: 14px;
+}
+
+.otla-site .journal-item .top b,
+.otla-auth-page .journal-item .top b {
+  color: var(--cyan);
+}
+
+.otla-site .journal-item h3,
+.otla-auth-page .journal-item h3 {
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  max-width: 22ch;
+  transition: color 0.3s;
+}
+
+.otla-site .journal-item:hover h3,
+.otla-auth-page .journal-item:hover h3 {
+  color: var(--cyan);
+}
+
+.otla-site .journal-item p,
+.otla-auth-page .journal-item p {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ice-3);
+  max-width: 36ch;
+}
+
+.otla-site .journal-side .link-line,
+.otla-auth-page .journal-side .link-line {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* ── CTA band ──────────────────────────────────────────────────────── */
+
+.otla-site .cta,
+.otla-auth-page .cta {
+  position: relative;
+  overflow: hidden;
+  background: var(--grad);
+  color: #03102e;
+  isolation: isolate;
+}
+
+.otla-site .cta::before,
+.otla-auth-page .cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 120px 120px;
+  transform: perspective(700px) rotateX(52deg) scale(1.5) translateY(-8%);
+  transform-origin: center bottom;
+  opacity: 0.55;
+}
+
+.otla-site .cta::after,
+.otla-auth-page .cta::after {
+  content: "";
+  position: absolute;
+  right: -6vw;
+  top: 50%;
+  width: min(46vw, 620px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 58%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.otla-site .cta-in,
+.otla-auth-page .cta-in {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  flex-wrap: wrap;
+  padding-block: clamp(64px, 8vw, 128px);
+}
+
+.otla-site .cta-kicker,
+.otla-auth-page .cta-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  color: rgba(3, 16, 46, 0.78);
+}
+
+.otla-site .cta-kicker::before,
+.otla-auth-page .cta-kicker::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: #03102e;
+}
+
+.otla-site .cta h2,
+.otla-auth-page .cta h2 {
+  font-size: clamp(38px, 6vw, 100px);
+  color: #03102e;
+  max-width: 12ch;
+}
+
+.otla-site .cta-right,
+.otla-auth-page .cta-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 340px;
+  padding-bottom: 8px;
+}
+
+.otla-site .cta-right p,
+.otla-auth-page .cta-right p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(3, 16, 46, 0.92);
+  font-weight: 600;
+}
+
+.otla-site .cta-actions,
+.otla-auth-page .cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.otla-site .cta .btn-outline-dark,
+.otla-auth-page .cta .btn-outline-dark {
+  border-color: rgba(3, 16, 46, 0.45);
+  color: #03102e;
+}
+
+.otla-site .cta .btn-outline-dark:hover,
+.otla-auth-page .cta .btn-outline-dark:hover {
+  background: rgba(3, 16, 46, 0.08);
+  border-color: #03102e;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────── */
+
+.otla-site .site-foot,
+.otla-auth-page .site-foot {
+  position: relative;
+  background: #040915;
+  border-top: 1px solid var(--line);
+  padding-top: clamp(52px, 6vw, 88px);
+  overflow: hidden;
+}
+
+.otla-site .foot-top,
+.otla-auth-page .foot-top {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 48px);
+  padding-bottom: clamp(44px, 5vw, 72px);
+}
+
+.otla-site .foot-lead,
+.otla-auth-page .foot-lead {
+  grid-column: 1 / span 5;
+}
+
+.otla-site .foot-lead .brand,
+.otla-auth-page .foot-lead .brand {
+  margin-bottom: 22px;
+}
+
+.otla-site .foot-lead p,
+.otla-auth-page .foot-lead p {
+  max-width: 34ch;
+  color: var(--ice-3);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.otla-site .foot-col,
+.otla-auth-page .foot-col {
+  grid-column: span 2;
+}
+
+.otla-site .foot-col:nth-of-type(2),
+.otla-auth-page .foot-col:nth-of-type(2) {
+  grid-column: 7 / span 2;
+}
+
+.otla-site .foot-col h4,
+.otla-auth-page .foot-col h4 {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+  margin-bottom: 18px;
+}
+
+.otla-site .foot-col ul,
+.otla-auth-page .foot-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.otla-site .foot-col a,
+.otla-auth-page .foot-col a {
+  font-size: 13px;
+  color: var(--ice-2);
+  transition: color 0.25s;
+}
+
+.otla-site .foot-col a:hover,
+.otla-auth-page .foot-col a:hover {
+  color: var(--cyan);
+}
+
+.otla-site .foot-word,
+.otla-auth-page .foot-word {
+  position: relative;
+  margin-top: 10px;
+  line-height: 0.72;
+  user-select: none;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.otla-site .foot-word span,
+.otla-auth-page .foot-word span {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(110px, 25vw, 420px);
+  letter-spacing: -0.06em;
+  line-height: 0.78;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(150, 190, 255, 0.22);
+  transform: translateY(8%);
+  white-space: nowrap;
+}
+
+.otla-site .foot-bottom,
+.otla-auth-page .foot-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 28px;
+  flex-wrap: wrap;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+  background: #040915;
+}
+
+.otla-site .foot-bottom a:hover,
+.otla-auth-page .foot-bottom a:hover {
+  color: var(--ice);
+}
+
+/* ── Auth modal ────────────────────────────────────────────────────── */
+
+.otla-site .auth,
+.otla-auth-page .auth {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.otla-site .auth[hidden],
+.otla-auth-page .auth[hidden] {
+  display: none;
+}
+
+.otla-site .auth-backdrop,
+.otla-auth-page .auth-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 16, 0.78);
+  backdrop-filter: blur(10px);
+}
+
+.otla-site .auth-card,
+.otla-auth-page .auth-card {
+  position: relative;
+  width: min(100%, 480px);
+  background: linear-gradient(170deg, #0b1a34, #060e1e 70%);
+  border: 1px solid var(--line-2);
+  padding: clamp(26px, 4vw, 44px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+  max-height: calc(100svh - 40px);
+  overflow-y: auto;
+}
+
+.otla-site .auth-close,
+.otla-auth-page .auth-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--ice-2);
+}
+
+.otla-site .auth-card h3,
+.otla-auth-page .auth-card h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 20px 0 8px;
+}
+
+.otla-site .auth-card > p,
+.otla-auth-page .auth-card > p {
+  color: var(--ice-3);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.otla-site .auth-tabs,
+.otla-auth-page .auth-tabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .auth-tabs button,
+.otla-auth-page .auth-tabs button {
+  padding: 0 0 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.otla-site .auth-tabs button.is-active,
+.otla-auth-page .auth-tabs button.is-active {
+  color: var(--ice);
+  border-bottom-color: var(--cyan);
+}
+
+.otla-site .auth-form,
+.otla-auth-page .auth-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.otla-site .field,
+.otla-auth-page .field {
+  display: grid;
+  gap: 7px;
+}
+
+.otla-site .field label,
+.otla-auth-page .field label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .field input,
+.otla-auth-page .field input,
+.otla-site .field select,
+.otla-auth-page .field select {
+  width: 100%;
+  background: rgba(5, 10, 23, 0.65);
+  border: 1px solid var(--line-2);
+  padding: 14px 15px;
+  color: var(--ice);
+  font: 500 14px var(--font-ui);
+  outline: none;
+  transition: border-color 0.25s, background 0.25s;
+  appearance: none;
+}
+
+.otla-site .field input::placeholder,
+.otla-auth-page .field input::placeholder {
+  color: var(--ice-4);
+}
+
+.otla-site .field input:focus,
+.otla-auth-page .field input:focus,
+.otla-site .field select:focus,
+.otla-auth-page .field select:focus {
+  border-color: var(--cyan);
+  background: rgba(5, 10, 23, 0.9);
+}
+
+.otla-site .auth-form .btn,
+.otla-auth-page .auth-form .btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.otla-site .auth-note,
+.otla-auth-page .auth-note {
+  margin-top: 16px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ice-4);
+}
+
+/* ── Reveal & motion ───────────────────────────────────────────────── */
+
+.otla-site [data-reveal],
+.otla-auth-page [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+
+.otla-site [data-reveal].is-in,
+.otla-auth-page [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.otla-site [data-reveal][data-delay="1"],
+.otla-auth-page [data-reveal][data-delay="1"] {
+  transition-delay: 0.1s;
+}
+.otla-site [data-reveal][data-delay="2"],
+.otla-auth-page [data-reveal][data-delay="2"] {
+  transition-delay: 0.2s;
+}
+.otla-site [data-reveal][data-delay="3"],
+.otla-auth-page [data-reveal][data-delay="3"] {
+  transition-delay: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otla-site,
+.otla-auth-page,
+.otla-site *,
+.otla-auth-page *,
+.otla-site::before,
+.otla-auth-page::before,
+.otla-site *::before,
+.otla-auth-page *::before,
+.otla-site::after,
+.otla-auth-page::after,
+.otla-site *::after,
+.otla-auth-page *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .otla-site [data-reveal],
+.otla-auth-page [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Responsive: home ──────────────────────────────────────────────── */
+
+@media (max-width: 1180px) {
+  .otla-site .head-season,
+.otla-auth-page .head-season {
+    display: none;
+  }
+  .otla-site .hero-media,
+.otla-auth-page .hero-media {
+    width: 60%;
+  }
+  .otla-site .rank-cols,
+.otla-auth-page .rank-cols,
+.otla-site .rank-row,
+.otla-auth-page .rank-row {
+    grid-template-columns: 34px minmax(0, 1.6fr) minmax(0, 0.9fr) 84px 76px 64px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .otla-site,
+.otla-auth-page {
+    --head-h: 66px;
+  }
+  .otla-site .nav-desktop,
+.otla-auth-page .nav-desktop,
+.otla-site .head-right .link-btn,
+.otla-auth-page .head-right .link-btn,
+.otla-site .head-right .btn,
+.otla-auth-page .head-right .btn {
+    display: none;
+  }
+  .otla-site .burger,
+.otla-auth-page .burger {
+    display: inline-flex;
+  }
+  .otla-site .hero-media,
+.otla-auth-page .hero-media {
+    width: 64%;
+    clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .otla-site .feat,
+.otla-auth-page .feat {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .cal-list,
+.otla-auth-page .cal-list {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .season-copy,
+.otla-auth-page .season-copy {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .season-photo,
+.otla-auth-page .season-photo {
+    grid-column: 1 / span 8;
+    min-height: 380px;
+  }
+  .otla-site .season-stats,
+.otla-auth-page .season-stats {
+    grid-column: 9 / span 4;
+    justify-content: center;
+  }
+  .otla-site .leader,
+.otla-auth-page .leader {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .rank-panel,
+.otla-auth-page .rank-panel {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .clubs-list,
+.otla-auth-page .clubs-list {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .clubs-media,
+.otla-auth-page .clubs-media {
+    grid-column: 1 / span 12;
+    min-height: 320px;
+    max-height: 420px;
+  }
+  .otla-site .journal-lead,
+.otla-auth-page .journal-lead {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .journal-side,
+.otla-auth-page .journal-side {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .foot-lead,
+.otla-auth-page .foot-lead {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .foot-col:nth-of-type(1),
+.otla-auth-page .foot-col:nth-of-type(1) {
+    grid-column: 1 / span 4;
+  }
+  .otla-site .foot-col:nth-of-type(2),
+.otla-auth-page .foot-col:nth-of-type(2) {
+    grid-column: 5 / span 4;
+  }
+  .otla-site .foot-col:nth-of-type(3),
+.otla-auth-page .foot-col:nth-of-type(3) {
+    grid-column: 9 / span 4;
+  }
+}
+
+@media (max-width: 760px) {
+  .otla-site .sec-head .sec-num,
+.otla-auth-page .sec-head .sec-num,
+.otla-site .rating-head .sec-num,
+.otla-auth-page .rating-head .sec-num,
+.otla-site .season-copy .sec-num,
+.otla-auth-page .season-copy .sec-num {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+  .otla-site .sec-title,
+.otla-auth-page .sec-title {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .sec-aside,
+.otla-auth-page .sec-aside {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .hero,
+.otla-auth-page .hero {
+    min-height: 0;
+  }
+  .otla-site .hero-media,
+.otla-auth-page .hero-media {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    height: 46svh;
+    min-height: 300px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    order: 2;
+  }
+  .otla-site .hero-media::after,
+.otla-auth-page .hero-media::after {
+    background: linear-gradient(180deg, rgba(5, 10, 23, 0.55) 0%, rgba(5, 10, 23, 0) 30%, rgba(5, 10, 23, 0.7) 100%);
+  }
+  .otla-site .hero-media-cap,
+.otla-auth-page .hero-media-cap {
+    display: none;
+  }
+  .otla-site .hero-in,
+.otla-auth-page .hero-in {
+    position: static;
+    display: contents;
+  }
+  .otla-site .hero,
+.otla-auth-page .hero {
+    display: flex;
+    flex-direction: column;
+  }
+  .otla-site .hero-copy,
+.otla-auth-page .hero-copy {
+    order: 1;
+    width: 100%;
+    padding: 34px var(--gutter) 28px;
+    max-width: none;
+  }
+  .otla-site .hero-foot,
+.otla-auth-page .hero-foot {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    padding: 18px var(--gutter) 22px;
+    background: var(--ink);
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+  }
+  .otla-site .hero-scroll,
+.otla-auth-page .hero-scroll {
+    display: none;
+  }
+  .otla-site .hero-trail,
+.otla-auth-page .hero-trail {
+    display: none;
+  }
+  .otla-site .hero-title,
+.otla-auth-page .hero-title {
+    font-size: clamp(44px, 14.2vw, 76px);
+  }
+  .otla-site .hero-title .row.indent,
+.otla-auth-page .hero-title .row.indent {
+    padding-left: 0;
+  }
+  .otla-site .hero-sub,
+.otla-auth-page .hero-sub {
+    font-size: 14px;
+  }
+  .otla-site .hero-actions,
+.otla-auth-page .hero-actions {
+    gap: 12px;
+  }
+  .otla-site .hero-actions .btn,
+.otla-auth-page .hero-actions .btn {
+    flex: 1 1 auto;
+  }
+  .otla-site .feat-media,
+.otla-auth-page .feat-media {
+    aspect-ratio: 4 / 3;
+  }
+  .otla-site .feat-date,
+.otla-auth-page .feat-date {
+    padding: 14px 16px 13px;
+  }
+  .otla-site .feat-tag,
+.otla-auth-page .feat-tag {
+    top: 14px;
+    left: 14px;
+  }
+  .otla-site .feat-meta,
+.otla-auth-page .feat-meta {
+    gap: 4px 12px;
+    font-size: 12px;
+  }
+  .otla-site .feat-meta span + span::before,
+.otla-auth-page .feat-meta span + span::before {
+    display: none;
+  }
+  .otla-site .cal-row,
+.otla-auth-page .cal-row {
+    grid-template-columns: 58px minmax(0, 1fr) 30px;
+    gap: 12px;
+    padding: 18px 0;
+  }
+  .otla-site .cal-side,
+.otla-auth-page .cal-side {
+    display: contents;
+  }
+  .otla-site .cal-spots,
+.otla-auth-page .cal-spots {
+    grid-column: 2;
+    justify-self: start;
+    order: 3;
+  }
+  .otla-site .cal-arr,
+.otla-auth-page .cal-arr {
+    grid-column: 3;
+    grid-row: 1;
+    width: 28px;
+    height: 28px;
+  }
+  .otla-site .cal-date b,
+.otla-auth-page .cal-date b {
+    font-size: 24px;
+  }
+  .otla-site .season-photo,
+.otla-auth-page .season-photo {
+    grid-column: 1 / span 12;
+    min-height: 320px;
+  }
+  .otla-site .season-stats,
+.otla-auth-page .season-stats {
+    grid-column: 1 / span 12;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 20px;
+  }
+  .otla-site .stat,
+.otla-auth-page .stat {
+    padding-bottom: 18px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .otla-site .stat:last-child,
+.otla-auth-page .stat:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .otla-site .leader,
+.otla-auth-page .leader {
+    padding: 22px 20px;
+    gap: 40px;
+  }
+  .otla-site .leader::before,
+.otla-auth-page .leader::before {
+    font-size: 150px;
+    top: -12px;
+    right: 0;
+  }
+  .otla-site .rank-cols,
+.otla-auth-page .rank-cols {
+    display: none;
+  }
+  .otla-site .rank-row,
+.otla-auth-page .rank-row {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 13px 2px;
+  }
+  .otla-site .rank-row:hover,
+.otla-auth-page .rank-row:hover {
+    padding-left: 6px;
+  }
+  .otla-site .rank-cat,
+.otla-auth-page .rank-cat {
+    display: none;
+  }
+  .otla-site .rank-row .num.elo-col,
+.otla-auth-page .rank-row .num.elo-col {
+    display: none;
+  }
+  .otla-site .rank-row .num.primary small,
+.otla-auth-page .rank-row .num.primary small {
+    display: none;
+  }
+  .otla-site .statement,
+.otla-auth-page .statement {
+    min-height: 64svh;
+  }
+  .otla-site .statement-in,
+.otla-auth-page .statement-in {
+    padding-top: 120px;
+  }
+  .otla-site .statement-note,
+.otla-auth-page .statement-note {
+    max-width: 100%;
+  }
+  .otla-site .club-row,
+.otla-auth-page .club-row {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 17px 0;
+  }
+  .otla-site .club-row .city,
+.otla-auth-page .club-row .city {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: -6px;
+  }
+  .otla-site .club-row .metric,
+.otla-auth-page .club-row .metric {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .otla-site .clubs-media,
+.otla-auth-page .clubs-media {
+    min-height: 300px;
+  }
+  .otla-site .cta::after,
+.otla-auth-page .cta::after {
+    width: 70vw;
+    right: -30vw;
+    opacity: 0.4;
+  }
+  .otla-site .cta-in,
+.otla-auth-page .cta-in {
+    align-items: flex-start;
+  }
+  .otla-site .foot-col:nth-of-type(1),
+.otla-auth-page .foot-col:nth-of-type(1),
+.otla-site .foot-col:nth-of-type(2),
+.otla-auth-page .foot-col:nth-of-type(2),
+.otla-site .foot-col:nth-of-type(3),
+.otla-auth-page .foot-col:nth-of-type(3) {
+    grid-column: span 4;
+  }
+  .otla-site .foot-top,
+.otla-auth-page .foot-top {
+    gap: 28px 16px;
+  }
+  .otla-site .foot-lead,
+.otla-auth-page .foot-lead {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .foot-word span,
+.otla-auth-page .foot-word span {
+    font-size: 27vw;
+  }
+}
+
+@media (max-width: 420px) {
+  .otla-site .foot-col:nth-of-type(1),
+.otla-auth-page .foot-col:nth-of-type(1),
+.otla-site .foot-col:nth-of-type(2),
+.otla-auth-page .foot-col:nth-of-type(2) {
+    grid-column: span 6;
+  }
+  .otla-site .foot-col:nth-of-type(3),
+.otla-auth-page .foot-col:nth-of-type(3) {
+    grid-column: span 6;
+  }
+  .otla-site .hero-title,
+.otla-auth-page .hero-title {
+    font-size: 42px;
+  }
+}
+
+/* ==========================================================================
+   Inner pages
+   ========================================================================== */
+
+.otla-site .page-hero,
+.otla-auth-page .page-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(46px, 6.4vw, 104px) clamp(34px, 4vw, 64px);
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(900px 520px at 88% -10%, rgba(42, 107, 255, 0.3), transparent 65%),
+    linear-gradient(180deg, var(--ink-2), var(--ink));
+}
+
+.otla-site .page-hero-in,
+.otla-auth-page .page-hero-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 36px);
+  align-items: end;
+}
+
+.otla-site .page-hero .ghost,
+.otla-auth-page .page-hero .ghost {
+  position: absolute;
+  right: calc(var(--gutter) * -0.3);
+  bottom: -0.13em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(150px, 28vw, 460px);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(150, 190, 255, 0.16);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.otla-site .page-hero .hero-lead,
+.otla-auth-page .page-hero .hero-lead {
+  grid-column: 1 / span 8;
+}
+
+.otla-site .page-hero h1,
+.otla-auth-page .page-hero h1 {
+  font-size: clamp(42px, 7.4vw, 124px);
+  margin-top: 22px;
+}
+
+.otla-site .page-hero .hero-aside,
+.otla-auth-page .page-hero .hero-aside {
+  grid-column: 9 / span 4;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 8px;
+  color: var(--ice-2);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.otla-site .page-hero .hero-aside .facts,
+.otla-auth-page .page-hero .hero-aside .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .page-hero .hero-aside .facts b,
+.otla-auth-page .page-hero .hero-aside .facts b {
+  color: var(--ice);
+}
+
+/* ── Tournaments page ──────────────────────────────────────────────── */
+
+.otla-site .tour-bar,
+.otla-auth-page .tour-bar {
+  position: sticky;
+  top: var(--head-h);
+  z-index: 70;
+  background: rgba(5, 10, 23, 0.86);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .tour-bar-in,
+.otla-auth-page .tour-bar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  flex-wrap: wrap;
+  padding-block: 13px;
+}
+
+.otla-site .tour-bar .switch,
+.otla-auth-page .tour-bar .switch {
+  margin: 0;
+}
+
+.otla-site .cat-filters,
+.otla-auth-page .cat-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.otla-site .cat-filters button,
+.otla-auth-page .cat-filters button {
+  padding: 6px 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.otla-site .cat-filters button:hover,
+.otla-auth-page .cat-filters button:hover {
+  color: var(--ice);
+}
+
+.otla-site .cat-filters button.is-active,
+.otla-auth-page .cat-filters button.is-active {
+  color: var(--ice);
+  border-bottom-color: var(--cyan);
+}
+
+.otla-site .tour-count,
+.otla-auth-page .tour-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .tour-count b,
+.otla-auth-page .tour-count b {
+  color: var(--ice);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-size: 16px;
+}
+
+.otla-site .tour-section,
+.otla-auth-page .tour-section {
+  padding-block: clamp(38px, 4.6vw, 72px) clamp(64px, 8vw, 120px);
+}
+
+.otla-site .tour-row,
+.otla-auth-page .tour-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 210px 44px;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 36px);
+  padding: 26px 8px 26px 0;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  transition: padding-left 0.45s var(--ease), background 0.35s;
+}
+
+.otla-site .tour-row:first-child,
+.otla-auth-page .tour-row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .tour-row:hover,
+.otla-auth-page .tour-row:hover {
+  padding-left: 16px;
+  background: linear-gradient(90deg, rgba(42, 107, 255, 0.1), transparent 70%);
+}
+
+.otla-site .tour-row::before,
+.otla-auth-page .tour-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--grad);
+  transform: scaleY(0);
+  transition: transform 0.4s var(--ease);
+}
+
+.otla-site .tour-row:hover::before,
+.otla-auth-page .tour-row:hover::before {
+  transform: scaleY(1);
+}
+
+.otla-site .tour-row[hidden],
+.otla-auth-page .tour-row[hidden] {
+  display: none;
+}
+
+.otla-site .tour-row--feat,
+.otla-auth-page .tour-row--feat {
+  grid-template-columns: 250px minmax(0, 1fr) 210px 44px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+
+.otla-site .tour-thumb,
+.otla-auth-page .tour-thumb {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--ink-3);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+}
+
+.otla-site .tour-thumb img,
+.otla-auth-page .tour-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease);
+}
+
+.otla-site .tour-row--feat:hover .tour-thumb img,
+.otla-auth-page .tour-row--feat:hover .tour-thumb img {
+  transform: scale(1.05);
+}
+
+.otla-site .tour-date,
+.otla-auth-page .tour-date {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.otla-site .tour-date b,
+.otla-auth-page .tour-date b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(38px, 3.6vw, 54px);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+}
+
+.otla-site .tour-date span,
+.otla-auth-page .tour-date span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  line-height: 1.5;
+  padding-top: 2px;
+}
+
+.otla-site .tour-main .tag,
+.otla-auth-page .tour-main .tag {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.otla-site .tour-name,
+.otla-auth-page .tour-name {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: clamp(19px, 2vw, 28px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ice);
+  transition: color 0.3s;
+}
+
+.otla-site .tour-row:hover .tour-name,
+.otla-auth-page .tour-row:hover .tour-name {
+  color: var(--cyan);
+}
+
+.otla-site .tour-meta,
+.otla-auth-page .tour-meta {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 12px;
+  color: var(--ice-3);
+  line-height: 1.5;
+}
+
+.otla-site .tour-meta b,
+.otla-auth-page .tour-meta b {
+  color: var(--ice-2);
+  font-weight: 600;
+}
+
+.otla-site .tour-side,
+.otla-auth-page .tour-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.otla-site .tour-side .spots-head,
+.otla-auth-page .tour-side .spots-head {
+  margin-bottom: 0;
+}
+
+.otla-site .tour-done-note,
+.otla-auth-page .tour-done-note {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ice-3);
+}
+
+.otla-site .tour-done-note b,
+.otla-auth-page .tour-done-note b {
+  display: block;
+  color: var(--ice);
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.otla-site .tour-arr,
+.otla-auth-page .tour-arr {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  color: var(--ice-2);
+  transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.4s var(--ease);
+  justify-self: end;
+}
+
+.otla-site .tour-arr svg,
+.otla-auth-page .tour-arr svg {
+  width: 14px;
+  height: 14px;
+}
+
+.otla-site .tour-row:hover .tour-arr,
+.otla-auth-page .tour-row:hover .tour-arr {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+.otla-site .tour-empty,
+.otla-auth-page .tour-empty {
+  padding: 54px 0;
+  color: var(--ice-3);
+  font-size: 14px;
+}
+
+.otla-site .tour-empty[hidden],
+.otla-auth-page .tour-empty[hidden] {
+  display: none;
+}
+
+.otla-site .tour-cta,
+.otla-auth-page .tour-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  flex-wrap: wrap;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--line);
+  background: linear-gradient(110deg, rgba(26, 72, 255, 0.18), rgba(7, 15, 31, 0.6) 60%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+
+.otla-site .tour-cta h3,
+.otla-auth-page .tour-cta h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(20px, 2.4vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  max-width: 20ch;
+}
+
+.otla-site .tour-cta p,
+.otla-auth-page .tour-cta p {
+  margin-top: 10px;
+  color: var(--ice-3);
+  font-size: 13px;
+  max-width: 46ch;
+  line-height: 1.6;
+}
+
+/* ── Rating page ───────────────────────────────────────────────────── */
+
+.otla-site .rating-hero-switch,
+.otla-auth-page .rating-hero-switch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.otla-site .rating-hero-switch .label,
+.otla-auth-page .rating-hero-switch .label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .rating-hero-switch .switch,
+.otla-auth-page .rating-hero-switch .switch {
+  margin: 0;
+}
+
+.otla-site .podium-wrap,
+.otla-auth-page .podium-wrap {
+  padding-block: clamp(40px, 5vw, 72px) clamp(30px, 3vw, 48px);
+}
+
+.otla-site .podium,
+.otla-auth-page .podium {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 26px);
+}
+
+.otla-site .podium-card,
+.otla-auth-page .podium-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  padding: clamp(20px, 2.2vw, 32px);
+  border: 1px solid var(--line-2);
+  background: linear-gradient(165deg, rgba(20, 48, 108, 0.5), rgba(7, 15, 31, 0.9));
+  min-height: 320px;
+  isolation: isolate;
+}
+
+.otla-site .podium-card::before,
+.otla-auth-page .podium-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px 260px at 82% 0%, rgba(79, 217, 255, 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.otla-site .podium-card--1,
+.otla-auth-page .podium-card--1 {
+  grid-column: 1 / span 6;
+  min-height: 440px;
+  background-image:
+    linear-gradient(180deg, rgba(5, 10, 23, 0.25) 0%, rgba(5, 10, 23, 0.55) 48%, rgba(5, 10, 23, 0.94) 100%),
+    linear-gradient(100deg, rgba(15, 44, 140, 0.82) 0%, rgba(15, 44, 140, 0.2) 60%),
+    url("/otla/img/serve-duo.webp");
+  background-size: cover;
+  background-position: 50% 22%;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%);
+}
+
+.otla-site .podium-card--2,
+.otla-auth-page .podium-card--2,
+.otla-site .podium-card--3,
+.otla-auth-page .podium-card--3 {
+  grid-column: span 3;
+}
+
+.otla-site .podium-card--3,
+.otla-auth-page .podium-card--3 {
+  background: linear-gradient(165deg, rgba(14, 30, 64, 0.6), rgba(7, 15, 31, 0.92));
+}
+
+.otla-site .podium-top,
+.otla-auth-page .podium-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otla-site .podium-rank,
+.otla-auth-page .podium-rank {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(64px, 7vw, 118px);
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(170, 208, 255, 0.5);
+}
+
+.otla-site .podium-card--1 .podium-rank,
+.otla-auth-page .podium-card--1 .podium-rank {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.7);
+}
+
+.otla-site .podium-id,
+.otla-auth-page .podium-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.otla-site .podium-name,
+.otla-auth-page .podium-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(21px, 2.2vw, 34px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-site .podium-card--1 .podium-name,
+.otla-auth-page .podium-card--1 .podium-name {
+  font-size: clamp(26px, 3vw, 46px);
+}
+
+.otla-site .podium-club,
+.otla-auth-page .podium-club {
+  margin-top: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .podium-foot,
+.otla-auth-page .podium-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid rgba(163, 198, 255, 0.22);
+}
+
+.otla-site .podium-value b,
+.otla-auth-page .podium-value b {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(40px, 4.4vw, 76px);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+}
+
+.otla-site .podium-card--1 .podium-value b,
+.otla-auth-page .podium-card--1 .podium-value b {
+  font-size: clamp(54px, 6.4vw, 108px);
+}
+
+.otla-site .podium-value span,
+.otla-auth-page .podium-value span {
+  display: block;
+  margin-top: 9px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-site .podium-alt,
+.otla-auth-page .podium-alt {
+  text-align: right;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  line-height: 1.6;
+}
+
+.otla-site .podium-alt b,
+.otla-auth-page .podium-alt b {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--ice);
+  line-height: 1.2;
+}
+
+.otla-site .rating-board-sec,
+.otla-auth-page .rating-board-sec {
+  padding-bottom: clamp(64px, 8vw, 120px);
+}
+
+.otla-site .rating-tabs,
+.otla-auth-page .rating-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .rating-list-head,
+.otla-auth-page .rating-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.otla-site .rating-list-head h2,
+.otla-auth-page .rating-list-head h2 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(22px, 2.6vw, 36px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-site .rt-head,
+.otla-auth-page .rt-head,
+.otla-site .rt-row,
+.otla-auth-page .rt-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1.8fr) 128px 92px 108px 96px 88px;
+  align-items: center;
+  gap: 14px;
+}
+
+.otla-site .rt-head,
+.otla-auth-page .rt-head {
+  padding: 0 16px 14px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .rt-head span:nth-child(n + 4),
+.otla-auth-page .rt-head span:nth-child(n + 4),
+.otla-site .rt-row .num,
+.otla-auth-page .rt-row .num {
+  text-align: right;
+}
+
+.otla-site .rt-head .ta-l,
+.otla-auth-page .rt-head .ta-l {
+  text-align: left;
+}
+
+.otla-site .rt-row,
+.otla-auth-page .rt-row {
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.3s, padding-left 0.35s var(--ease);
+}
+
+.otla-site .rt-row:hover,
+.otla-auth-page .rt-row:hover {
+  background: rgba(77, 144, 255, 0.07);
+  padding-left: 22px;
+}
+
+.otla-site .rt-row.is-podium,
+.otla-auth-page .rt-row.is-podium {
+  background: linear-gradient(90deg, rgba(42, 107, 255, 0.14), transparent 62%);
+}
+
+.otla-site .rt-row[hidden],
+.otla-auth-page .rt-row[hidden] {
+  display: none;
+}
+
+.otla-site .rt-row .pos,
+.otla-auth-page .rt-row .pos {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  color: var(--ice-3);
+}
+
+.otla-site .rt-row.is-podium .pos,
+.otla-auth-page .rt-row.is-podium .pos {
+  color: var(--cyan);
+}
+
+.otla-site .rt-row .num,
+.otla-auth-page .rt-row .num {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.otla-site .rt-row .num.primary,
+.otla-auth-page .rt-row .num.primary {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.otla-site .rt-row .tours,
+.otla-auth-page .rt-row .tours {
+  font-size: 12px;
+  color: var(--ice-3);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.otla-site .rt-row .rank-cat,
+.otla-auth-page .rt-row .rank-cat {
+  color: var(--ice-2);
+}
+
+.otla-site .rt-foot,
+.otla-auth-page .rt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 22px;
+  font-size: 12px;
+  color: var(--ice-3);
+}
+
+.otla-site .how,
+.otla-auth-page .how {
+  padding-block: clamp(56px, 7vw, 110px);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--ink), var(--ink-2));
+}
+
+.otla-site .how-head,
+.otla-auth-page .how-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  align-items: end;
+  margin-bottom: clamp(30px, 4vw, 56px);
+}
+
+.otla-site .how-head .sec-num,
+.otla-auth-page .how-head .sec-num {
+  grid-column: 1 / span 12;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+
+.otla-site .how-head .sec-num::after,
+.otla-auth-page .how-head .sec-num::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.otla-site .how-head h2,
+.otla-auth-page .how-head h2 {
+  grid-column: 1 / span 7;
+  font-size: clamp(32px, 4.6vw, 74px);
+}
+
+.otla-site .how-head p,
+.otla-auth-page .how-head p {
+  grid-column: 9 / span 4;
+  color: var(--ice-2);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.otla-site .how-grid,
+.otla-auth-page .how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .how-item,
+.otla-auth-page .how-item {
+  padding: 26px 26px 8px 0;
+  border-right: 1px solid var(--line);
+}
+
+.otla-site .how-item + .how-item,
+.otla-auth-page .how-item + .how-item {
+  padding-left: clamp(18px, 2.4vw, 36px);
+}
+
+.otla-site .how-item:last-child,
+.otla-auth-page .how-item:last-child {
+  border-right: 0;
+}
+
+.otla-site .how-item b,
+.otla-auth-page .how-item b {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(38px, 4.4vw, 68px);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(163, 198, 255, 0.4);
+  margin-bottom: 22px;
+}
+
+.otla-site .how-item h3,
+.otla-auth-page .how-item h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 9px;
+}
+
+.otla-site .how-item p,
+.otla-auth-page .how-item p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ice-3);
+  max-width: 34ch;
+}
+
+/* ── Player page ───────────────────────────────────────────────────── */
+
+.otla-site .player-hero,
+.otla-auth-page .player-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(820px 560px at 12% 0%, rgba(34, 96, 255, 0.26), transparent 65%),
+    var(--ink);
+}
+
+.otla-site .player-hero::before,
+.otla-auth-page .player-hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.otla-site .ph-grid,
+.otla-auth-page .ph-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(0px, 2vw, 32px);
+  align-items: stretch;
+  min-height: 620px;
+}
+
+.otla-site .player-copy,
+.otla-auth-page .player-copy {
+  grid-column: 1 / span 8;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(40px, 5vw, 72px);
+  padding-right: clamp(0px, 3vw, 48px);
+}
+
+.otla-site .player-copy .kicker-row,
+.otla-auth-page .player-copy .kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .player-copy .kicker-row .sep,
+.otla-auth-page .player-copy .kicker-row .sep {
+  width: 24px;
+  height: 1px;
+  background: var(--cyan);
+}
+
+.otla-site .player-name,
+.otla-auth-page .player-name {
+  margin-top: clamp(22px, 3vw, 40px);
+  font-size: clamp(50px, 8.8vw, 148px);
+  line-height: 0.86;
+}
+
+.otla-site .player-name span,
+.otla-auth-page .player-name span {
+  display: block;
+}
+
+.otla-site .player-name span + span,
+.otla-auth-page .player-name span + span {
+  padding-left: clamp(0px, 3.4vw, 64px);
+}
+
+.otla-site .player-tags,
+.otla-auth-page .player-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+.otla-site .player-tags .tag,
+.otla-auth-page .player-tags .tag {
+  background: rgba(5, 10, 23, 0.55);
+}
+
+.otla-site .player-actions,
+.otla-auth-page .player-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  margin-top: 30px;
+}
+
+.otla-site .player-photo,
+.otla-auth-page .player-photo {
+  grid-column: 9 / span 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--ink-3);
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  min-height: 560px;
+}
+
+.otla-site .player-photo img,
+.otla-auth-page .player-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.otla-site .player-photo::after,
+.otla-auth-page .player-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(5, 10, 23, 0.92) 0%, rgba(5, 10, 23, 0.1) 46%),
+    linear-gradient(90deg, rgba(5, 10, 23, 0.55) 0%, rgba(5, 10, 23, 0) 36%);
+}
+
+.otla-site .player-photo-meta,
+.otla-auth-page .player-photo-meta {
+  position: absolute;
+  z-index: 1;
+  left: 30px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.otla-site .player-photo-meta .num,
+.otla-auth-page .player-photo-meta .num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(66px, 7.4vw, 120px);
+  line-height: 0.76;
+  letter-spacing: -0.06em;
+}
+
+.otla-site .player-photo-meta .lbl,
+.otla-auth-page .player-photo-meta .lbl {
+  text-align: right;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  line-height: 1.6;
+}
+
+.otla-site .player-photo-meta .lbl b,
+.otla-auth-page .player-photo-meta .lbl b {
+  display: block;
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.otla-site .player-stats,
+.otla-auth-page .player-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .pstat,
+.otla-auth-page .pstat {
+  padding: clamp(22px, 2.6vw, 38px) clamp(18px, 2.4vw, 36px);
+  border-left: 1px solid var(--line);
+}
+
+.otla-site .pstat:first-child,
+.otla-auth-page .pstat:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.otla-site .pstat b,
+.otla-auth-page .pstat b {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(36px, 4.6vw, 74px);
+  line-height: 0.84;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #fff 10%, #93b5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.otla-site .pstat span,
+.otla-auth-page .pstat span {
+  display: block;
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .pstat small,
+.otla-auth-page .pstat small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ice-4);
+  letter-spacing: 0.02em;
+}
+
+.otla-site .player-body,
+.otla-auth-page .player-body {
+  padding-block: clamp(56px, 7vw, 112px);
+}
+
+.otla-site .player-grid,
+.otla-auth-page .player-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 56px);
+  align-items: start;
+}
+
+.otla-site .player-chart-col,
+.otla-auth-page .player-chart-col {
+  grid-column: 1 / span 7;
+}
+
+.otla-site .player-matches-col,
+.otla-auth-page .player-matches-col {
+  grid-column: 8 / span 5;
+}
+
+.otla-site .pblock-num,
+.otla-auth-page .pblock-num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+
+.otla-site .pblock-num::after,
+.otla-auth-page .pblock-num::after {
+  content: "";
+  width: 40px;
+  height: 1px;
+  background: var(--line);
+}
+
+.otla-site .pblock-title,
+.otla-auth-page .pblock-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(24px, 2.6vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.otla-site .chart-wrap,
+.otla-auth-page .chart-wrap {
+  position: relative;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(15, 39, 92, 0.34), rgba(7, 15, 31, 0.5));
+  padding: 22px 20px 14px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+}
+
+.otla-site .chart-wrap svg,
+.otla-auth-page .chart-wrap svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.otla-site .chart-top,
+.otla-auth-page .chart-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.otla-site .chart-top b,
+.otla-auth-page .chart-top b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.otla-site .chart-top span,
+.otla-auth-page .chart-top span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .chart-legend,
+.otla-auth-page .chart-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .chart-legend b,
+.otla-auth-page .chart-legend b {
+  color: var(--cyan);
+}
+
+.otla-site .match-row,
+.otla-auth-page .match-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .match-row:last-of-type,
+.otla-auth-page .match-row:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .match-mark,
+.otla-auth-page .match-mark {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ice-2);
+}
+
+.otla-site .match-mark.w,
+.otla-auth-page .match-mark.w {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.otla-site .match-mark.l,
+.otla-auth-page .match-mark.l {
+  background: rgba(255, 123, 141, 0.12);
+  border-color: rgba(255, 123, 141, 0.4);
+  color: var(--loss);
+}
+
+.otla-site .match-info b,
+.otla-auth-page .match-info b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.otla-site .match-info small,
+.otla-auth-page .match-info small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--ice-3);
+  letter-spacing: 0.02em;
+}
+
+.otla-site .match-score,
+.otla-auth-page .match-score {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.otla-site .match-score small,
+.otla-auth-page .match-score small {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-site .achieve,
+.otla-auth-page .achieve {
+  margin-top: clamp(52px, 6vw, 96px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 52px);
+  align-items: start;
+}
+
+.otla-site .achieve-head,
+.otla-auth-page .achieve-head {
+  grid-column: 1 / span 4;
+}
+
+.otla-site .achieve-list,
+.otla-auth-page .achieve-list {
+  grid-column: 6 / span 7;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .achieve-row,
+.otla-auth-page .achieve-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .achieve-row .year,
+.otla-auth-page .achieve-row .year {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--ice-3);
+}
+
+.otla-site .achieve-row h3,
+.otla-auth-page .achieve-row h3 {
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.otla-site .achieve-row span.res,
+.otla-auth-page .achieve-row span.res {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.otla-site .achieve-row span.res.silver,
+.otla-auth-page .achieve-row span.res.silver {
+  color: var(--ice-2);
+}
+
+/* ── About page ────────────────────────────────────────────────────── */
+
+.otla-site .about-hero,
+.otla-auth-page .about-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.otla-site .about-hero-grid,
+.otla-auth-page .about-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 44px);
+  align-items: stretch;
+  min-height: 600px;
+}
+
+.otla-site .about-hero-copy,
+.otla-auth-page .about-hero-copy {
+  grid-column: 1 / span 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: clamp(44px, 5.6vw, 84px) clamp(30px, 3.4vw, 52px);
+  position: relative;
+  z-index: 2;
+}
+
+.otla-site .about-hero-copy h1,
+.otla-auth-page .about-hero-copy h1 {
+  font-size: clamp(42px, 6.6vw, 108px);
+  max-width: 11ch;
+  margin-top: 26px;
+}
+
+.otla-site .about-hero-copy .lead,
+.otla-auth-page .about-hero-copy .lead {
+  max-width: 46ch;
+  color: var(--ice-2);
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.62;
+  margin-top: 28px;
+}
+
+.otla-site .about-hero-foot,
+.otla-auth-page .about-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .about-facts,
+.otla-auth-page .about-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .about-facts b,
+.otla-auth-page .about-facts b {
+  color: var(--ice);
+}
+
+.otla-site .about-hero-photo,
+.otla-auth-page .about-hero-photo {
+  grid-column: 8 / span 5;
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  background: var(--ink-3);
+  min-height: 520px;
+}
+
+.otla-site .about-hero-photo img,
+.otla-auth-page .about-hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.otla-site .about-hero-photo::after,
+.otla-auth-page .about-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 10, 23, 0.55) 0%, rgba(5, 10, 23, 0) 40%), linear-gradient(0deg, rgba(5, 10, 23, 0.85), transparent 40%);
+}
+
+.otla-site .about-hero-photo figcaption,
+.otla-auth-page .about-hero-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  left: 34px;
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .about-hero-photo figcaption b,
+.otla-auth-page .about-hero-photo figcaption b {
+  color: var(--ice);
+}
+
+.otla-site .about-steps,
+.otla-auth-page .about-steps {
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-site .steps-grid,
+.otla-auth-page .steps-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 44px);
+  align-items: start;
+}
+
+.otla-site .steps-intro,
+.otla-auth-page .steps-intro {
+  grid-column: 1 / span 4;
+  position: sticky;
+  top: calc(var(--head-h) + 30px);
+}
+
+.otla-site .steps-intro .sec-num,
+.otla-auth-page .steps-intro .sec-num,
+.otla-site .about-clubs .sec-num,
+.otla-auth-page .about-clubs .sec-num,
+.otla-site .about-journal .sec-num,
+.otla-auth-page .about-journal .sec-num,
+.otla-site .about-join .sec-num,
+.otla-auth-page .about-join .sec-num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 20px;
+}
+
+.otla-site .steps-intro .sec-num::after,
+.otla-auth-page .steps-intro .sec-num::after,
+.otla-site .about-clubs .sec-num::after,
+.otla-auth-page .about-clubs .sec-num::after,
+.otla-site .about-journal .sec-num::after,
+.otla-auth-page .about-journal .sec-num::after,
+.otla-site .about-join .sec-num::after,
+.otla-auth-page .about-join .sec-num::after {
+  content: "";
+  width: 40px;
+  height: 1px;
+  background: var(--line);
+}
+
+.otla-site .steps-intro h2,
+.otla-auth-page .steps-intro h2 {
+  font-size: clamp(32px, 4vw, 62px);
+}
+
+.otla-site .steps-intro p,
+.otla-auth-page .steps-intro p {
+  margin-top: 22px;
+  color: var(--ice-2);
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 36ch;
+}
+
+.otla-site .steps-list,
+.otla-auth-page .steps-list {
+  grid-column: 6 / span 7;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .step-row,
+.otla-auth-page .step-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 22px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+
+.otla-site .step-row b,
+.otla-auth-page .step-row b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(30px, 3.4vw, 50px);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(163, 198, 255, 0.45);
+}
+
+.otla-site .step-row h3,
+.otla-auth-page .step-row h3 {
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+.otla-site .step-row p,
+.otla-auth-page .step-row p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ice-3);
+  max-width: 48ch;
+}
+
+.otla-site .about-clubs,
+.otla-auth-page .about-clubs {
+  background: var(--ink);
+}
+
+.otla-site .about-clubs-head,
+.otla-auth-page .about-clubs-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  align-items: end;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.otla-site .about-clubs-head .sec-num,
+.otla-auth-page .about-clubs-head .sec-num {
+  grid-column: 1 / span 12;
+}
+
+.otla-site .about-clubs-head h2,
+.otla-auth-page .about-clubs-head h2 {
+  grid-column: 1 / span 7;
+  font-size: clamp(32px, 4.6vw, 74px);
+}
+
+.otla-site .about-clubs-head p,
+.otla-auth-page .about-clubs-head p {
+  grid-column: 9 / span 4;
+  color: var(--ice-2);
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.otla-site .club-cards,
+.otla-auth-page .club-cards {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 26px);
+}
+
+.otla-site .club-tile,
+.otla-auth-page .club-tile {
+  position: relative;
+  grid-column: span 4;
+  min-height: 300px;
+  overflow: hidden;
+  background: var(--ink-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+  isolation: isolate;
+}
+
+.otla-site .club-tile img,
+.otla-auth-page .club-tile img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease);
+}
+
+.otla-site .club-tile::after,
+.otla-auth-page .club-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(4, 9, 22, 0.94) 0%, rgba(4, 9, 22, 0.3) 55%, rgba(4, 9, 22, 0.05) 100%);
+}
+
+.otla-site .club-tile:hover img,
+.otla-auth-page .club-tile:hover img {
+  transform: scale(1.05);
+}
+
+.otla-site .club-tile .idx,
+.otla-auth-page .club-tile .idx {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12px;
+  color: rgba(241, 246, 255, 0.85);
+  letter-spacing: 0.04em;
+}
+
+.otla-site .club-tile h3,
+.otla-auth-page .club-tile h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-site .club-tile p,
+.otla-auth-page .club-tile p {
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .club-tile--wide,
+.otla-auth-page .club-tile--wide {
+  grid-column: span 6;
+}
+
+.otla-site .club-tile--tall,
+.otla-auth-page .club-tile--tall {
+  min-height: 360px;
+}
+
+.otla-site .about-journal,
+.otla-auth-page .about-journal {
+  background: var(--ink-2);
+  border-block: 1px solid var(--line);
+}
+
+.otla-site .about-journal-list,
+.otla-auth-page .about-journal-list {
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .aj-row,
+.otla-auth-page .aj-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  transition: padding-left 0.4s var(--ease);
+}
+
+.otla-site .aj-row:hover,
+.otla-auth-page .aj-row:hover {
+  padding-left: 12px;
+}
+
+.otla-site .aj-row .date,
+.otla-auth-page .aj-row .date {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .aj-row h3,
+.otla-auth-page .aj-row h3 {
+  font-size: clamp(17px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  transition: color 0.3s;
+}
+
+.otla-site .aj-row:hover h3,
+.otla-auth-page .aj-row:hover h3 {
+  color: var(--cyan);
+}
+
+.otla-site .aj-row p,
+.otla-auth-page .aj-row p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ice-3);
+}
+
+.otla-site .aj-row .cat,
+.otla-auth-page .aj-row .cat {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  justify-self: end;
+}
+
+.otla-site .about-join,
+.otla-auth-page .about-join {
+  padding-block: clamp(60px, 8vw, 120px);
+}
+
+.otla-site .join-grid,
+.otla-auth-page .join-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 48px);
+  align-items: stretch;
+}
+
+.otla-site .join-main,
+.otla-auth-page .join-main {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.otla-site .join-main h2,
+.otla-auth-page .join-main h2 {
+  font-size: clamp(34px, 4.8vw, 76px);
+  margin-top: 18px;
+}
+
+.otla-site .join-main p,
+.otla-auth-page .join-main p {
+  color: var(--ice-2);
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 42ch;
+}
+
+.otla-site .join-actions,
+.otla-auth-page .join-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.otla-site .join-org,
+.otla-auth-page .join-org {
+  grid-column: 8 / span 5;
+  padding: clamp(24px, 2.6vw, 38px);
+  border: 1px solid var(--line-2);
+  background: linear-gradient(160deg, rgba(26, 72, 255, 0.24), rgba(7, 15, 31, 0.7) 70%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.otla-site .join-org .tag,
+.otla-auth-page .join-org .tag {
+  align-self: flex-start;
+}
+
+.otla-site .join-org h3,
+.otla-auth-page .join-org h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 32px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-site .join-org p,
+.otla-auth-page .join-org p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ice-2);
+}
+
+.otla-site .join-org ul,
+.otla-auth-page .join-org ul {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-site .join-org li,
+.otla-auth-page .join-org li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ice-2);
+}
+
+.otla-site .join-org li::before,
+.otla-auth-page .join-org li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+.otla-site .org-link,
+.otla-auth-page .org-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(79, 217, 255, 0.4);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice);
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.otla-site .org-link svg,
+.otla-auth-page .org-link svg {
+  width: 14px;
+  height: 14px;
+  color: var(--cyan);
+  transition: transform 0.3s var(--ease);
+}
+
+.otla-site .org-link:hover,
+.otla-auth-page .org-link:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.otla-site .org-link:hover svg,
+.otla-auth-page .org-link:hover svg {
+  transform: translateX(4px);
+}
+
+.otla-site .chart-wrap text.m-hide,
+.otla-auth-page .chart-wrap text.m-hide {
+  display: inline;
+}
+
+/* ── Inner responsive ──────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .otla-site .page-hero .hero-lead,
+.otla-auth-page .page-hero .hero-lead {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .page-hero .hero-aside,
+.otla-auth-page .page-hero .hero-aside {
+    grid-column: 1 / span 12;
+    max-width: 52ch;
+  }
+  .otla-site .tour-row,
+.otla-auth-page .tour-row,
+.otla-site .tour-row--feat,
+.otla-auth-page .tour-row--feat {
+    grid-template-columns: 86px minmax(0, 1fr) 180px 40px;
+    gap: 18px;
+  }
+  .otla-site .tour-thumb,
+.otla-auth-page .tour-thumb {
+    display: none;
+  }
+  .otla-site .podium-card--1,
+.otla-auth-page .podium-card--1 {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .podium-card--2,
+.otla-auth-page .podium-card--2,
+.otla-site .podium-card--3,
+.otla-auth-page .podium-card--3 {
+    grid-column: span 6;
+  }
+  .otla-site .rt-head,
+.otla-auth-page .rt-head,
+.otla-site .rt-row,
+.otla-auth-page .rt-row {
+    grid-template-columns: 42px minmax(0, 1.8fr) 110px 70px 88px 74px 68px;
+    gap: 10px;
+  }
+  .otla-site .player-copy,
+.otla-auth-page .player-copy {
+    grid-column: 1 / span 12;
+    padding-bottom: 20px;
+  }
+  .otla-site .player-photo,
+.otla-auth-page .player-photo {
+    grid-column: 1 / span 12;
+    min-height: 420px;
+    clip-path: none;
+    margin-inline: calc(var(--gutter) * -1);
+    width: calc(100% + var(--gutter) * 2);
+  }
+  .otla-site .player-name,
+.otla-auth-page .player-name {
+    font-size: clamp(48px, 11vw, 110px);
+  }
+  .otla-site .player-chart-col,
+.otla-auth-page .player-chart-col,
+.otla-site .player-matches-col,
+.otla-auth-page .player-matches-col {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .achieve-head,
+.otla-auth-page .achieve-head {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .achieve-list,
+.otla-auth-page .achieve-list {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .about-hero-copy,
+.otla-auth-page .about-hero-copy {
+    grid-column: 1 / span 12;
+    gap: 28px;
+  }
+  .otla-site .about-hero-photo,
+.otla-auth-page .about-hero-photo {
+    grid-column: 1 / span 12;
+    min-height: 380px;
+    clip-path: none;
+    margin-inline: calc(var(--gutter) * -1);
+    width: calc(100% + var(--gutter) * 2);
+  }
+  .otla-site .steps-intro,
+.otla-auth-page .steps-intro {
+    grid-column: 1 / span 12;
+    position: static;
+  }
+  .otla-site .steps-list,
+.otla-auth-page .steps-list {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .about-clubs-head h2,
+.otla-auth-page .about-clubs-head h2,
+.otla-site .about-clubs-head p,
+.otla-auth-page .about-clubs-head p {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .join-main,
+.otla-auth-page .join-main {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .join-org,
+.otla-auth-page .join-org {
+    grid-column: 1 / span 12;
+  }
+}
+
+@media (max-width: 760px) {
+  .otla-site .hero-kicker span:nth-of-type(2),
+.otla-auth-page .hero-kicker span:nth-of-type(2),
+.otla-site .hero-kicker i,
+.otla-auth-page .hero-kicker i {
+    display: none;
+  }
+  .otla-site .rating-sec .rank-row .trend,
+.otla-auth-page .rating-sec .rank-row .trend {
+    display: none;
+  }
+  .otla-site .page-hero .eyebrow,
+.otla-auth-page .page-hero .eyebrow {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .otla-site .page-hero .eyebrow::before,
+.otla-auth-page .page-hero .eyebrow::before {
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .otla-site .page-hero h1,
+.otla-auth-page .page-hero h1 {
+    margin-top: 16px;
+  }
+  .otla-site .page-hero .ghost,
+.otla-auth-page .page-hero .ghost {
+    font-size: 46vw;
+    opacity: 0.7;
+  }
+  .otla-site .tour-bar,
+.otla-auth-page .tour-bar {
+    position: static;
+  }
+  .otla-site .tour-bar-in,
+.otla-auth-page .tour-bar-in {
+    align-items: flex-start;
+  }
+  .otla-site .cat-filters,
+.otla-auth-page .cat-filters {
+    gap: 2px 16px;
+  }
+  .otla-site .tour-row,
+.otla-auth-page .tour-row,
+.otla-site .tour-row--feat,
+.otla-auth-page .tour-row--feat {
+    grid-template-columns: 62px minmax(0, 1fr) 34px;
+    gap: 10px 14px;
+    padding: 20px 0;
+    align-items: start;
+  }
+  .otla-site .tour-row:hover,
+.otla-auth-page .tour-row:hover {
+    padding-left: 8px;
+  }
+  .otla-site .tour-thumb,
+.otla-auth-page .tour-thumb {
+    display: none;
+  }
+  .otla-site .tour-date,
+.otla-auth-page .tour-date {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .otla-site .tour-date b,
+.otla-auth-page .tour-date b {
+    font-size: 30px;
+  }
+  .otla-site .tour-meta,
+.otla-auth-page .tour-meta {
+    gap: 2px 12px;
+    font-size: 11px;
+  }
+  .otla-site .tour-row--feat .tour-main,
+.otla-auth-page .tour-row--feat .tour-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .otla-site .tour-side,
+.otla-auth-page .tour-side {
+    grid-column: 2 / span 1;
+    gap: 7px;
+  }
+  .otla-site .tour-row .tour-arr,
+.otla-auth-page .tour-row .tour-arr {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .otla-site .tour-side .spots-head,
+.otla-auth-page .tour-side .spots-head {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .otla-site .tour-arr,
+.otla-auth-page .tour-arr {
+    grid-column: 3;
+    grid-row: 1;
+    width: 32px;
+    height: 32px;
+  }
+  .otla-site .podium-card--1,
+.otla-auth-page .podium-card--1 {
+    min-height: 400px;
+  }
+  .otla-site .podium-card--2,
+.otla-auth-page .podium-card--2,
+.otla-site .podium-card--3,
+.otla-auth-page .podium-card--3 {
+    grid-column: 1 / span 12;
+    min-height: 0;
+    gap: 22px;
+  }
+  .otla-site .rt-head,
+.otla-auth-page .rt-head {
+    display: none;
+  }
+  .otla-site .rt-row,
+.otla-auth-page .rt-row {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 14px 4px;
+  }
+  .otla-site .rt-row:hover,
+.otla-auth-page .rt-row:hover {
+    padding-left: 8px;
+  }
+  .otla-site .rt-row .rank-cat,
+.otla-auth-page .rt-row .rank-cat,
+.otla-site .rt-row .tours,
+.otla-auth-page .rt-row .tours,
+.otla-site .rt-row .num.alt-col,
+.otla-auth-page .rt-row .num.alt-col,
+.otla-site .rt-row .trend,
+.otla-auth-page .rt-row .trend {
+    display: none;
+  }
+  .otla-site .how-head h2,
+.otla-auth-page .how-head h2,
+.otla-site .how-head p,
+.otla-auth-page .how-head p {
+    grid-column: 1 / span 12;
+  }
+  .otla-site .how-grid,
+.otla-auth-page .how-grid {
+    grid-template-columns: 1fr;
+  }
+  .otla-site .how-item,
+.otla-auth-page .how-item {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 24px 0;
+  }
+  .otla-site .how-item + .how-item,
+.otla-auth-page .how-item + .how-item {
+    padding-left: 0;
+  }
+  .otla-site .how-item:last-child,
+.otla-auth-page .how-item:last-child {
+    border-bottom: 0;
+  }
+  .otla-site .ph-grid,
+.otla-auth-page .ph-grid {
+    min-height: 0;
+  }
+  .otla-site .player-copy,
+.otla-auth-page .player-copy {
+    padding-block: 34px 26px;
+  }
+  .otla-site .player-name,
+.otla-auth-page .player-name {
+    font-size: clamp(46px, 14vw, 72px);
+  }
+  .otla-site .player-photo,
+.otla-auth-page .player-photo {
+    min-height: 380px;
+  }
+  .otla-site .player-stats,
+.otla-auth-page .player-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .otla-site .chart-wrap text.m-hide,
+.otla-auth-page .chart-wrap text.m-hide {
+    display: none;
+  }
+  .otla-site .chart-top span,
+.otla-auth-page .chart-top span {
+    max-width: 18ch;
+    text-align: right;
+  }
+  .otla-site .pstat,
+.otla-auth-page .pstat {
+    padding: 20px 16px;
+    border-left: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .otla-site .pstat:nth-child(odd),
+.otla-auth-page .pstat:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .otla-site .pstat:nth-last-child(-n + 2),
+.otla-auth-page .pstat:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .otla-site .achieve-row,
+.otla-auth-page .achieve-row {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .otla-site .achieve-row span.res,
+.otla-auth-page .achieve-row span.res {
+    grid-column: 2;
+    text-align: left;
+  }
+  .otla-site .match-row,
+.otla-auth-page .match-row {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .otla-site .about-hero-copy,
+.otla-auth-page .about-hero-copy {
+    padding-top: 36px;
+  }
+  .otla-site .about-hero-photo,
+.otla-auth-page .about-hero-photo {
+    min-height: 300px;
+  }
+  .otla-site .step-row,
+.otla-auth-page .step-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 0;
+  }
+  .otla-site .club-tile,
+.otla-auth-page .club-tile,
+.otla-site .club-tile--wide,
+.otla-auth-page .club-tile--wide {
+    grid-column: span 12;
+    min-height: 240px;
+  }
+  .otla-site .club-tile--tall,
+.otla-auth-page .club-tile--tall {
+    min-height: 280px;
+  }
+  .otla-site .aj-row,
+.otla-auth-page .aj-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 14px;
+    padding: 18px 0;
+  }
+  .otla-site .aj-row .date,
+.otla-auth-page .aj-row .date {
+    grid-column: 1;
+  }
+  .otla-site .aj-row .cat,
+.otla-auth-page .aj-row .cat {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .otla-site .aj-row h3,
+.otla-auth-page .aj-row h3 {
+    grid-column: 1 / span 2;
+  }
+  .otla-site .aj-row p,
+.otla-auth-page .aj-row p {
+    grid-column: 1 / span 2;
+  }
+  .otla-site .tour-cta,
+.otla-auth-page .tour-cta {
+    padding: 22px 18px;
+  }
+}
+
+.otla-site .club-tile--q,
+.otla-auth-page .club-tile--q {
+  grid-column: span 3;
+}
+
+@media (max-width: 1024px) {
+  .otla-site .club-tile,
+.otla-auth-page .club-tile,
+.otla-site .club-tile--wide,
+.otla-auth-page .club-tile--wide,
+.otla-site .club-tile--q,
+.otla-auth-page .club-tile--q {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 760px) {
+  .otla-site .club-tile,
+.otla-auth-page .club-tile,
+.otla-site .club-tile--wide,
+.otla-auth-page .club-tile--wide,
+.otla-site .club-tile--q,
+.otla-auth-page .club-tile--q {
+    grid-column: span 12;
+  }
+}

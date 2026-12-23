@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Info } from "lucide-react";
 import { getCmsPage } from "@/lib/data";
 import { FORMAT_GUIDES, HANDBOOK_SECTIONS, HANDBOOK_TOC } from "@/lib/handbook";
-import { PageHeader } from "@/components/ui/Section";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { CmsBody } from "@/components/domain/CmsBody";
 import { HandbookSectionView } from "@/components/domain/HandbookBody";
@@ -48,19 +47,17 @@ export default async function RulesPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Документы"
-        title={page?.title || "Справочник турниров"}
-        description="Простым языком: как устроены сетки, уровни, запись на турнир и рейтинг. Со схемами форматов."
-        actions={
-          <Link href="/contacts" className="btn btn-on-dark">
-            Контакты
-          </Link>
-        }
-        compact
-      />
+      <section className="page-hero">
+        <div className="wrap page-hero-in">
+          <h1 className="display">{page?.title || "Справочник турниров"}</h1>
+          <div className="hero-aside">
+            <p>Как устроены сетки, уровни, запись на турнир и рейтинг.</p>
+            <Link className="link-line" href="/contacts">Контакты</Link>
+          </div>
+        </div>
+      </section>
 
-      <div className="page-shell section">
+      <div className="wrap sec">
         <div className="grid gap-10 lg:grid-cols-[230px_1fr] lg:gap-14">
           <aside className="lg:sticky lg:top-6 lg:self-start">
             <div className="border-y border-line py-4">
