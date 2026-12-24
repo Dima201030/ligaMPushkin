@@ -7,7 +7,7 @@ import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatDate, formatNumber, formatRating, publicCity, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
-import { MatchRow } from "@/components/domain/MatchRow";
+import { OtlaMatchList } from "@/components/otla/OtlaMatchList";
 import {
   MyRegistrations,
   NotificationSettings,
@@ -114,9 +114,7 @@ export default async function CabinetPage() {
                 <p className="otla-empty">Запланированных матчей нет.</p>
               ) : (
                 <div className="otla-panel">
-                  {upcoming.slice(0, 4).map((match) => (
-                    <MatchRow key={match.id} match={match} />
-                  ))}
+                  <OtlaMatchList matches={upcoming.slice(0, 4)} />
                 </div>
               )}
             </div>
@@ -152,9 +150,7 @@ export default async function CabinetPage() {
               <p className="otla-empty">Сыгранных матчей пока нет.</p>
             ) : (
               <div className="otla-panel">
-                {results.map((match) => (
-                  <MatchRow key={match.id} match={match} />
-                ))}
+                <OtlaMatchList matches={results} />
               </div>
             )}
           </section>

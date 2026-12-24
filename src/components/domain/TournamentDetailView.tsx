@@ -15,7 +15,7 @@ import { TournamentMatchBoard } from "@/components/domain/TournamentMatchBoard";
 import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
-import { PlayerMiniPair } from "@/components/domain/PlayerMini";
+import { OtlaPerson } from "@/components/otla/OtlaPerson";
 import { userMediaSrc } from "@/lib/media";
 import { categoryName, dayNum, monthGenitive } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
@@ -32,7 +32,7 @@ export async function TournamentDetailView({
   const page = await getTournamentPage(slug, { clubSlug });
   if (!page) notFound();
 
-  const { tournament, matches, participants, similar } = page;
+  const { tournament, matches, draw, participants, similar } = page;
   const isPairs = ["doubles", "mixed"].includes(tournament.type);
   const session = await fetchSession();
   const user = session?.user ?? null;
@@ -170,6 +170,8 @@ export async function TournamentDetailView({
                 slug={tournament.slug}
                 clubSlug={clubSlug ?? tournament.clubSlug}
                 initialMatches={matches}
+                initialDraw={draw}
+                format={tournament.format}
                 tournamentStatus={tournament.status}
               />
             )}
@@ -183,31 +185,23 @@ export async function TournamentDetailView({
                   return (
                     <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="match-row">
                       <span className="match-mark">{registration.seed ?? "—"}</span>
-                      <div className="match-info">
-                        <PlayerMiniPair
-                          player={{
-                            id: player.id,
-                            firstName: player.firstName,
-                            lastName: player.lastName,
-                            slug: player.slug,
-                            category: player.category,
-                            rating: player.rating,
-                          }}
-                          partner={
-                            registration.partner
-                              ? {
-                                  id: registration.partner.id,
-                                  firstName: registration.partner.firstName,
-                                  lastName: registration.partner.lastName,
-                                  slug: registration.partner.slug,
-                                  category: registration.partner.category,
-                                  rating: registration.partner.rating,
-                                }
-                              : null
-                          }
-                          lookingForPartner={registration.lookingForPartner}
-                          showRating
+                      <div className="match-info otla-pair">
+                        <OtlaPerson
+                          firstName={player.firstName}
+                          lastName={player.lastName}
+                          slug={player.slug}
+                          category={player.category}
                         />
+                        {registration.partner ? (
+                          <OtlaPerson
+                            firstName={registration.partner.firstName}
+                            lastName={registration.partner.lastName}
+                            slug={registration.partner.slug}
+                            category={registration.partner.category}
+                          />
+                        ) : registration.lookingForPartner ? (
+                          <span className="otla-person-cat">Ищу партнёра</span>
+                        ) : null}
                       </div>
                       <div className="match-score">
                         {registration.status === "confirmed" ? "Подтверждён" : registration.status === "pending" ? "На проверке" : "Лист ожидания"}
