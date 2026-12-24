@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getPlayerProfile } from "@/lib/data";
+import { canonicalPlayerSlug } from "@/lib/player-slug";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatAwardAmount, formatAwardReason } from "@/lib/rating-award";
 import { formatDate, formatDateShort, formatNumber, formatRating, publicPlayerName, publicPlayerNameLines, winRate } from "@/lib/utils";
@@ -18,6 +19,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const canonical = canonicalPlayerSlug(slug);
+  if (canonical !== slug) {
+    const moved = await getPlayerProfile(canonical);
+    if (moved) permanentRedirect(`/players/${canonical}`);
+  }
   const profile = await getPlayerProfile(slug);
   if (!profile) return { title: "Игрок не найден" };
   return {
@@ -43,6 +49,11 @@ function won(match: Match, playerId: string) {
 
 export default async function PlayerPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const canonical = canonicalPlayerSlug(slug);
+  if (canonical !== slug) {
+    const moved = await getPlayerProfile(canonical);
+    if (moved) permanentRedirect(`/players/${canonical}`);
+  }
   const profile = await getPlayerProfile(slug);
   if (!profile) notFound();
 
