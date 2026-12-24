@@ -10,9 +10,10 @@ import {
   logoutAccount,
   registerAccount,
 } from "@/lib/api/auth";
-import { CLUB, publicCategories, publicCategoryName } from "@/lib/domain";
+import { CLUB, publicCategories } from "@/lib/domain";
 import type { Category, CategorySlug } from "@/lib/types";
 import { ArrowIcon, OtlaMark } from "./icons";
+import { PublicLevelSelect } from "./PublicLevelSelect";
 
 const NAV = [
   { href: "/tournaments", label: "Календарь", key: "tournaments" },
@@ -469,13 +470,12 @@ function OtlaAuthModal({
             </div>
             <div className="field">
               <label htmlFor="regLevel">Уровень игры</label>
-              <select id="regLevel" value={level} onChange={(event) => setLevel(event.target.value as CategorySlug)}>
-                {registerCategories.map((category) => (
-                  <option key={category.slug} value={category.slug}>
-                    {publicCategoryName(category.slug)} — {category.note}
-                  </option>
-                ))}
-              </select>
+              <PublicLevelSelect
+                id="regLevel"
+                categories={registerCategories}
+                value={level}
+                onChange={setLevel}
+              />
             </div>
             <div className="field">
               <label htmlFor="regPass">Пароль</label>

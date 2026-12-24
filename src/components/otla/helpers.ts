@@ -1,4 +1,4 @@
-import { publicCategoryName, TYPE_BY_VALUE } from "@/lib/domain";
+import { publicCategoryName, publicTournamentCategoryLabel, TYPE_BY_VALUE } from "@/lib/domain";
 import { tournamentOccupiedCount } from "@/lib/api/tournaments";
 import type { CategorySlug, Tournament } from "@/lib/types";
 import { formatClubName, formatMoney, formatNumber, initials, plural } from "@/lib/utils";
@@ -26,6 +26,10 @@ export function yearNum(value: string) {
 
 export function categoryName(slug: CategorySlug | string) {
   return publicCategoryName(slug);
+}
+
+export function tournamentCategoryLabel(title: string, slug: CategorySlug | string) {
+  return publicTournamentCategoryLabel(title, slug);
 }
 
 export function playerInitials(first: string, last: string) {

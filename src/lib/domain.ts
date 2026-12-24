@@ -71,10 +71,45 @@ export function publicCategoryName(slug: CategorySlug | string) {
 /** Numbered public categories, plus beginners or newcomers only when live data uses them. */
 export function publicCategories(usedSlugs: Iterable<string> = []) {
   const used = new Set(usedSlugs);
-  return CATEGORIES.filter(
-    (category) =>
-      PUBLIC_NUMBERED_CATEGORY_SLUGS.includes(category.slug) || used.has(category.slug),
+  return uniquePublicCategories(
+    CATEGORIES.filter(
+      (category) =>
+        PUBLIC_NUMBERED_CATEGORY_SLUGS.includes(category.slug) || used.has(category.slug),
+    ),
   );
+}
+
+/** One public filter chip per stored slug and per visible label. */
+export function uniquePublicCategories(categories: Category[]) {
+  const seenSlug = new Set<string>();
+  const seenLabel = new Set<string>();
+  const unique: Category[] = [];
+  for (const category of categories) {
+    const label = publicCategoryName(category.slug);
+    if (seenSlug.has(category.slug) || seenLabel.has(label)) continue;
+    seenSlug.add(category.slug);
+    seenLabel.add(label);
+    unique.push(category);
+  }
+  return unique;
+}
+
+/**
+ * A title that already names categories keeps that wording on public cards.
+ * Combined titles stay 2+3, 3+3 or 4+4. A lone 5 stays 5.
+ * Titles without a number keep the mapped stored category.
+ */
+export function titleCategoryLabel(title: string) {
+  const normalized = title.replace(/\s+/g, " ");
+  const pair = normalized.match(/(\d+)\s*\+\s*(\d+)/);
+  if (pair) return `${pair[1]}+${pair[2]}`;
+  const single = normalized.match(/(^|[^\d+])([2-5])\s*категори/i);
+  if (single) return single[2];
+  return null;
+}
+
+export function publicTournamentCategoryLabel(title: string, category: CategorySlug | string) {
+  return titleCategoryLabel(title) ?? publicCategoryName(category);
 }
 
 export function unnumberedPublicCategories(usedSlugs: Iterable<string>) {
