@@ -94,8 +94,8 @@ export async function TournamentDetailView({
       ) : null}
 
       <section className="sec">
-        <div className="wrap otla-split">
-          <div className="otla-stack">
+        <div className="wrap otla-split otla-tour-layout">
+          <div className="otla-stack otla-tour-main">
             {userMediaSrc(tournament.coverUrl) ? (
               <figure className="otla-cover">
                 <OtlaImg src={userMediaSrc(tournament.coverUrl)} alt="" />
@@ -165,7 +165,11 @@ export async function TournamentDetailView({
                 clubSlug={clubSlug ?? tournament.clubSlug}
                 tournamentStatus={tournament.status}
               />
-            ) : (
+            ) : null}
+          </div>
+
+          {tournament.type === "teams" ? null : (
+            <div className="otla-tour-draw">
               <TournamentMatchBoard
                 slug={tournament.slug}
                 clubSlug={clubSlug ?? tournament.clubSlug}
@@ -174,47 +178,47 @@ export async function TournamentDetailView({
                 format={tournament.format}
                 tournamentStatus={tournament.status}
               />
-            )}
+            </div>
+          )}
 
-            {tournament.type === "teams" ? null : (
-              <div className="otla-panel">
-                <h2 className="pblock-title">Участники · {participants.length}</h2>
-                {participants.map((registration) => {
-                  const player = registration.player;
-                  if (!player) return null;
-                  return (
-                    <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="match-row">
-                      <span className="match-mark">{registration.seed ?? "—"}</span>
-                      <div className="match-info otla-pair">
+          {tournament.type === "teams" ? null : (
+            <div className="otla-panel otla-tour-people">
+              <h2 className="pblock-title">Участники · {participants.length}</h2>
+              {participants.map((registration) => {
+                const player = registration.player;
+                if (!player) return null;
+                return (
+                  <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="match-row">
+                    <span className="match-mark">{registration.seed ?? "—"}</span>
+                    <div className="match-info otla-pair">
+                      <OtlaPerson
+                        firstName={player.firstName}
+                        lastName={player.lastName}
+                        slug={player.slug}
+                        category={player.category}
+                      />
+                      {registration.partner ? (
                         <OtlaPerson
-                          firstName={player.firstName}
-                          lastName={player.lastName}
-                          slug={player.slug}
-                          category={player.category}
+                          firstName={registration.partner.firstName}
+                          lastName={registration.partner.lastName}
+                          slug={registration.partner.slug}
+                          category={registration.partner.category}
                         />
-                        {registration.partner ? (
-                          <OtlaPerson
-                            firstName={registration.partner.firstName}
-                            lastName={registration.partner.lastName}
-                            slug={registration.partner.slug}
-                            category={registration.partner.category}
-                          />
-                        ) : registration.lookingForPartner ? (
-                          <span className="otla-person-cat">Ищу партнёра</span>
-                        ) : null}
-                      </div>
-                      <div className="match-score">
-                        {registration.status === "confirmed" ? "Подтверждён" : registration.status === "pending" ? "На проверке" : "Лист ожидания"}
-                      </div>
+                      ) : registration.lookingForPartner ? (
+                        <span className="otla-person-cat">Ищу партнёра</span>
+                      ) : null}
                     </div>
-                  );
-                })}
-                {participants.length === 0 ? <p className="otla-empty">Заявки появятся после открытия регистрации.</p> : null}
-              </div>
-            )}
-          </div>
+                    <div className="match-score">
+                      {registration.status === "confirmed" ? "Подтверждён" : registration.status === "pending" ? "На проверке" : "Лист ожидания"}
+                    </div>
+                  </div>
+                );
+              })}
+              {participants.length === 0 ? <p className="otla-empty">Заявки появятся после открытия регистрации.</p> : null}
+            </div>
+          )}
 
-          <div className="otla-stack">
+          <div className="otla-stack otla-tour-side">
             <RegistrationPanel
               tournament={tournament}
               initiallyRegistered={registered}

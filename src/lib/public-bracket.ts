@@ -6,7 +6,19 @@ export type PublicBracketSide = {
   slug?: string;
   winner: boolean;
   empty: boolean;
+  waiting: boolean;
 };
+
+const WAITING_SLOT = "Ждёт победителя";
+const QUALIFIER_RE = /^[A-Z][1-9]\d*$/;
+const FEEDER_CODE_RE = /(?:^|[\s-])R\d+\s*M\d+$/i;
+
+function isWaitingLabel(label: string) {
+  if (!label || label === "—" || label.toUpperCase() === "TBD") return true;
+  if (QUALIFIER_RE.test(label)) return true;
+  if (FEEDER_CODE_RE.test(label)) return true;
+  return false;
+}
 
 export type PublicBracketMatch = {
   id: string;
@@ -73,8 +85,9 @@ function sideKey(side: MatchSide) {
 }
 
 export function publicSideView(side: MatchSide, bye: boolean | undefined, winner: boolean): PublicBracketSide {
-  if (bye) {
-    return { name: "Пропуск", winner, empty: false };
+  const label = side.label?.trim() ?? "";
+  if (bye || label === "Пропуск") {
+    return { name: "Пропуск", winner, empty: false, waiting: false };
   }
   const named = (side.players ?? [])
     .map((player) => ({ name: playerName(player), slug: player.slug?.trim() || undefined }))
@@ -85,13 +98,13 @@ export function publicSideView(side: MatchSide, bye: boolean | undefined, winner
       slug: named.length === 1 ? named[0]?.slug : undefined,
       winner,
       empty: false,
+      waiting: false,
     };
   }
-  const label = side.label?.trim() ?? "";
-  if (label && label !== "—" && label !== "TBD") {
-    return { name: label, winner, empty: false };
+  if (label && !isWaitingLabel(label)) {
+    return { name: label, winner, empty: false, waiting: false };
   }
-  return { name: "", winner: false, empty: true };
+  return { name: WAITING_SLOT, winner: false, empty: true, waiting: true };
 }
 
 export function toPublicMatch(match: Match): PublicBracketMatch {

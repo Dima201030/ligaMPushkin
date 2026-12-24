@@ -62,7 +62,8 @@ describe("public-bracket", () => {
     expect(view.groups[0]?.players.map((player) => player.name)).toEqual(["Иван Иванов", "Пётр Петров"]);
     expect(view.groups[0]?.matches[0]?.score).toBe("6:3");
     expect(view.playoffRounds[0]?.matches[0]?.side1.name).toBe("Иван Иванов");
-    expect(view.playoffRounds[0]?.matches[0]?.side2.name).toBe("B1");
+    expect(view.playoffRounds[0]?.matches[0]?.side2.name).toBe("Ждёт победителя");
+    expect(view.playoffRounds[0]?.matches[0]?.side2.name).not.toContain("B1");
   });
 
   it("fills a finished match and leaves an unfinished slot empty", () => {
@@ -97,8 +98,8 @@ describe("public-bracket", () => {
     expect(semi?.score).toBe("4:6");
     const final = view.mainRounds[1]?.matches[0];
     expect(final?.side1.name).toBe("Победитель полуфинала");
-    expect(final?.side2.name).toBe("");
-    expect(final?.side2.empty).toBe(true);
+    expect(final?.side2.name).toBe("Ждёт победителя");
+    expect(final?.side2.waiting).toBe(true);
     expect(final?.score).toBe("");
   });
 
@@ -120,12 +121,32 @@ describe("public-bracket", () => {
         bracketStage: "playoff",
         roundIndex: 0,
         side1: placeholder("A1"),
-        side2: placeholder(),
+        side2: placeholder("Победитель R1M6"),
       }),
     ]);
 
-    expect(view.playoffRounds[0]?.matches[0]?.side1.name).toBe("A1");
-    expect(view.playoffRounds[0]?.matches[0]?.side1.name).not.toContain("Иванов");
+    const slot = view.playoffRounds[0]?.matches[0];
+    expect(slot?.side1.name).toBe("Ждёт победителя");
+    expect(slot?.side2.name).toBe("Ждёт победителя");
+    expect(slot?.side1.name).not.toContain("Иванов");
+    expect(slot?.side1.name).not.toMatch(/A1|R1M6/);
+  });
+
+  it("keeps a bye and a real label that is already a player name", () => {
+    const view = buildPublicBracket("groups_playoff", [
+      match({
+        id: "p1",
+        bracketStage: "playoff",
+        roundIndex: 0,
+        side1: { playerIds: [], label: "Кожемякин Дмитрий" },
+        side2: placeholder("Пропуск"),
+        side2Bye: true,
+      }),
+    ]);
+
+    const slot = view.playoffRounds[0]?.matches[0];
+    expect(slot?.side1.name).toBe("Кожемякин Дмитрий");
+    expect(slot?.side2.name).toBe("Пропуск");
   });
 
   it("merges live results into the published draw without dropping empty slots", () => {
