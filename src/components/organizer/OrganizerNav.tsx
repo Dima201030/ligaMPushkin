@@ -2,58 +2,133 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import {
-  ArrowUpRight,
-  BarChart3,
-  Building2,
-  CalendarDays,
-  LayoutDashboard,
-  LineChart,
-  Menu,
-  MonitorPlay,
-  Network,
-  Newspaper,
-  ScrollText,
-  Shield,
-  Trophy,
-  UserCheck,
-  Users,
-  X,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Logo } from "@/components/layout/Logo";
-import { Avatar } from "@/components/ui/Avatar";
+import { OtlaMark } from "@/components/otla/icons";
 
 type NavItem = {
   href: string;
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: React.ReactNode;
   exact?: boolean;
   capability?: string | string[];
   editorOnly?: boolean;
 };
 
+const ICON = {
+  overview: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" />
+      <rect x="14" y="3" width="7" height="7" />
+      <rect x="3" y="14" width="7" height="7" />
+      <rect x="14" y="14" width="7" height="7" />
+    </svg>
+  ),
+  trophy: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </svg>
+  ),
+  pulse: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </svg>
+  ),
+  network: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" />
+      <rect x="14" y="14" width="7" height="7" />
+      <path d="M10 6.5h4a3 3 0 0 1 3 3V14" />
+    </svg>
+  ),
+  panel: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="14" />
+      <path d="M8 20h8" />
+    </svg>
+  ),
+  users: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  inbox: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </svg>
+  ),
+  chart: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 3v18h18" />
+      <path d="M7 16v-5" />
+      <path d="M12 16V8" />
+      <path d="M17 16v-9" />
+    </svg>
+  ),
+  pin: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  ),
+  news: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+      <path d="M18 14h-8" />
+      <path d="M15 18h-5" />
+      <path d="M10 6h8v4h-8V6Z" />
+    </svg>
+  ),
+  trend: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m22 7-8.5 8.5-5-5L2 17" />
+      <path d="M16 7h6v6" />
+    </svg>
+  ),
+  shield: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+    </svg>
+  ),
+  journal: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 6h13" />
+      <path d="M8 12h13" />
+      <path d="M8 18h13" />
+      <path d="M3 6h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 18h.01" />
+    </svg>
+  ),
+};
+
 const GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Кабинет",
-    items: [{ href: "/organizer", label: "Обзор", icon: LayoutDashboard, exact: true }],
+    items: [{ href: "/organizer", label: "Обзор", icon: ICON.overview, exact: true }],
   },
   {
     label: "Турниры",
     items: [
-      { href: "/organizer/tournaments", label: "Турниры", icon: Trophy, capability: "tournaments" },
-      { href: "/organizer/matches", label: "Матчи и счёт", icon: CalendarDays, capability: "scores" },
-      { href: "/organizer/bracket", label: "Генератор сеток", icon: Network, capability: "brackets" },
-      { href: "/organizer/panel", label: "Панель", icon: MonitorPlay, capability: ["scores", "tournaments"] },
+      { href: "/organizer/tournaments", label: "Турниры", icon: ICON.trophy, capability: "tournaments" },
+      { href: "/organizer/matches", label: "Матчи и счёт", icon: ICON.pulse, capability: "scores" },
+      { href: "/organizer/bracket", label: "Генератор сеток", icon: ICON.network, capability: "brackets" },
+      { href: "/organizer/panel", label: "Панель", icon: ICON.panel, capability: ["scores", "tournaments"] },
     ],
   },
   {
     label: "Игроки",
     items: [
-      { href: "/organizer/players", label: "Игроки", icon: Users, capability: "players" },
-      { href: "/organizer/applications", label: "Заявки игроков", icon: UserCheck, capability: "applications" },
-      { href: "/organizer/ratings", label: "Рейтинг", icon: BarChart3, capability: ["ratings", "club_content"] },
+      { href: "/organizer/players", label: "Игроки", icon: ICON.users, capability: "players" },
+      { href: "/organizer/applications", label: "Заявки игроков", icon: ICON.inbox, capability: "applications" },
+      { href: "/organizer/ratings", label: "Рейтинг", icon: ICON.chart, capability: ["ratings", "club_content"] },
     ],
   },
   {
@@ -62,26 +137,26 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       {
         href: "/organizer/clubs",
         label: "Клубы",
-        icon: Building2,
+        icon: ICON.pin,
         capability: ["club_settings", "club_members", "create_club"],
       },
     ],
   },
   {
     label: "Контент",
-    items: [{ href: "/organizer/content", label: "Контент", icon: Newspaper, capability: "club_content" }],
+    items: [{ href: "/organizer/content", label: "Контент", icon: ICON.news, capability: "club_content" }],
   },
   {
     label: "Администрирование",
     items: [
-      { href: "/organizer/analytics", label: "Аналитика", icon: LineChart, capability: "analytics" },
+      { href: "/organizer/analytics", label: "Аналитика", icon: ICON.trend, capability: "analytics" },
       {
         href: "/organizer/admins",
         label: "Панель управления администраторами",
-        icon: Shield,
+        icon: ICON.shield,
         editorOnly: true,
       },
-      { href: "/organizer/audit", label: "Журнал действий", icon: ScrollText, capability: "audit" },
+      { href: "/organizer/audit", label: "Журнал действий", icon: ICON.journal, capability: "audit" },
     ],
   },
 ];
@@ -97,7 +172,7 @@ function capabilityAllowed(capabilities: string[], capability?: string | string[
   return needed.some((item) => capabilities.includes(item));
 }
 
-function filterGroups(capabilities: string[], canEditCapabilities: boolean) {
+export function filterOrganizerGroups(capabilities: string[], canEditCapabilities: boolean) {
   return GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => {
@@ -108,91 +183,21 @@ function filterGroups(capabilities: string[], canEditCapabilities: boolean) {
   })).filter((group) => group.items.length > 0);
 }
 
-function SidebarContent({
-  onNavigate,
-  organizerName,
-  organizerEmail,
-  capabilities,
-  canEditCapabilities,
-}: {
-  onNavigate?: () => void;
-  organizerName: string;
-  organizerEmail: string;
-  capabilities: string[];
-  canEditCapabilities: boolean;
-}) {
-  const pathname = usePathname();
-  const [firstName = "Орг", lastName = ""] = organizerName.split(" ");
-  const groups = filterGroups(capabilities, canEditCapabilities);
-  const roleLabel = canEditCapabilities
-    ? "Права платформы"
-    : capabilities.length
-      ? "Доступ по тумблерам"
-      : "Без доступа";
+export function organizerCrumb(pathname: string): string {
+  for (const group of GROUPS) {
+    for (const item of group.items) {
+      if (isActive(pathname, item.href, item.exact)) return item.label;
+    }
+  }
+  if (pathname.startsWith("/organizer/tournaments/")) return "Турнир";
+  return "Кабинет";
+}
 
-  return (
-    <div className="flex h-full flex-col">
-      <div className="px-5 pb-6 pt-6">
-        <Logo variant="light" />
-      </div>
-
-      <div className="mb-6 mt-6 border-t border-white/12 px-5 pt-5">
-        <p className="text-[0.56rem] uppercase tracking-[0.16em] text-sky/80">{roleLabel}</p>
-        <p className="mt-2 text-xs text-white/70">Сезон 2026 · платформа</p>
-      </div>
-
-      <nav className="flex-1 space-y-7 overflow-y-auto px-5 pb-6" aria-label="Навигация организатора">
-        {groups.map((group) => (
-          <div key={group.label}>
-            <p className="mb-2 text-[0.56rem] uppercase tracking-[0.16em] text-white/35">
-              {group.label}
-            </p>
-            <ul>
-              {group.items.map((item) => {
-                const active = isActive(pathname, item.href, item.exact);
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onNavigate}
-                      className={cn(
-                        "flex items-center gap-2.5 border-l py-2.5 pl-3 pr-1 text-[0.76rem] transition-colors",
-                        active
-                          ? "border-sky text-white"
-                          : "border-white/10 text-white/55 hover:border-white/40 hover:text-white",
-                      )}
-                    >
-                      <Icon className={cn("size-4 shrink-0", active ? "text-sky" : "text-white/35")} aria-hidden="true" />
-                      <span className="flex-1 leading-snug">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div className="border-t border-white/12 px-5 py-5">
-        <div className="flex items-center gap-3">
-          <Avatar firstName={firstName} lastName={lastName || firstName} size="sm" tone="navy" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-white">{organizerName}</p>
-            <p className="truncate text-[0.58rem] uppercase tracking-[0.12em] text-white/40">{organizerEmail}</p>
-          </div>
-        </div>
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="mt-4 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.14em] text-white/45 transition-colors hover:text-white"
-        >
-          На публичный сайт
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
-        </Link>
-      </div>
-    </div>
-  );
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const a = parts[0]?.[0] ?? "О";
+  const b = parts[1]?.[0] ?? "";
+  return (a + b).toUpperCase();
 }
 
 export function OrganizerNav({
@@ -200,65 +205,104 @@ export function OrganizerNav({
   organizerEmail,
   capabilities,
   canEditCapabilities,
+  season,
+  clubCount,
+  pendingApplications,
+  onNavigate,
 }: {
   organizerName: string;
   organizerEmail: string;
   capabilities: string[];
   canEditCapabilities: boolean;
+  season: number;
+  clubCount: number;
+  pendingApplications: number;
+  onNavigate?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const groups = filterOrganizerGroups(capabilities, canEditCapabilities);
+  const roleLabel = canEditCapabilities
+    ? "Права платформы"
+    : capabilities.length
+      ? "Доступ по тумблерам"
+      : "Без доступа";
+  const contour =
+    clubCount > 0
+      ? `${clubCount} ${clubCount === 1 ? "клуб" : clubCount < 5 ? "клуба" : "клубов"}`
+      : "Платформа OTLA";
 
   return (
-    <>
-      <div className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-line bg-canvas px-4 pt-[env(safe-area-inset-top)] lg:hidden print:hidden">
-        <Logo compact />
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => setOpen(true)}
-          aria-label="Открыть меню организатора"
-        >
-          <Menu className="size-4" aria-hidden="true" />
-          Меню
-        </button>
+    <aside className="adm-side" id="admSide" aria-label="Навигация кабинета">
+      <div className="adm-brand">
+        <Link className="adm-logo" href="/organizer" aria-label="OTLA — кабинет организатора" onClick={onNavigate}>
+          <OtlaMark />
+          <span>OTLA</span>
+        </Link>
+        <span className="adm-brand-note">Кабинет организатора</span>
       </div>
-
-      <aside className="sticky top-0 hidden h-dvh bg-navy pt-[env(safe-area-inset-top)] lg:block print:hidden">
-        <SidebarContent
-          organizerName={organizerName}
-          organizerEmail={organizerEmail}
-          capabilities={capabilities}
-          canEditCapabilities={canEditCapabilities}
-        />
-      </aside>
-
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Меню организатора">
-          <button
-            type="button"
-            className="absolute inset-0 bg-navy/60 backdrop-blur-sm"
-            aria-label="Закрыть меню"
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute inset-y-0 left-0 w-[300px] bg-navy shadow-modal">
-            <button
-              type="button"
-              className="absolute right-3 top-3 z-10 rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
-              onClick={() => setOpen(false)}
-              aria-label="Закрыть меню"
-            >
-              <X className="size-4" />
-            </button>
-            <SidebarContent
-              onNavigate={() => setOpen(false)}
-              organizerName={organizerName}
-              organizerEmail={organizerEmail}
-              capabilities={capabilities}
-              canEditCapabilities={canEditCapabilities}
-            />
-          </div>
+      <div className="adm-ctx">
+        <div>
+          <span className="k">Сезон</span>
+          <b>{season}</b>
         </div>
-      )}
-    </>
+        <div>
+          <span className="k">Контур</span>
+          <b>{contour}</b>
+        </div>
+      </div>
+      <nav className="adm-nav" aria-label="Разделы кабинета">
+        {groups.map((group) => (
+          <div className="adm-nav-group" key={group.label}>
+            <div className="adm-nav-label">{group.label}</div>
+            {group.items.map((item) => {
+              const active = isActive(pathname, item.href, item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  className={`adm-nav-link${active ? " is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                  {item.href === "/organizer/applications" && pendingApplications > 0 ? (
+                    <em className="adm-count">{pendingApplications}</em>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+      <div className="adm-side-foot">
+        <div className="adm-user">
+          <span className="adm-ava">{initials(organizerName)}</span>
+          <span className="adm-user-t">
+            <b>{organizerName}</b>
+            <small>{roleLabel}</small>
+          </span>
+        </div>
+        <a className="adm-site-link" href="https://otla.space/">
+          На публичный сайт
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+        </a>
+        <button
+          className="adm-site-link"
+          type="button"
+          onClick={async () => {
+            const { logoutAccount } = await import("@/lib/api/auth");
+            await logoutAccount().catch(() => undefined);
+            window.location.href = "/login";
+          }}
+        >
+          Выйти
+        </button>
+        <span className="sr-only">{organizerEmail}</span>
+      </div>
+    </aside>
   );
 }

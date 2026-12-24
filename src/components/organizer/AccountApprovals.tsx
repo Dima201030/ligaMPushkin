@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Clock3, GitMerge, Mail, UserCheck, X } from "lucide-react";
 import {
   approveOrganizerApplication,
   listOrganizerApplications,
@@ -15,9 +14,7 @@ import {
 } from "@/lib/api/organizer-players";
 import type { CategorySlug } from "@/lib/types";
 import { CATEGORIES } from "@/lib/domain";
-import { cn, timeAgo } from "@/lib/utils";
-import { Avatar } from "@/components/ui/Avatar";
-import { CategoryText } from "@/components/ui/Badges";
+import { timeAgo } from "@/lib/utils";
 import { DemoNote } from "./OrganizerUI";
 import { PlayerPicker } from "./PlayerPicker";
 
@@ -26,18 +23,6 @@ interface Draft {
   lastName: string;
   level: CategorySlug;
 }
-
-const STATUS_BADGE: Record<LeagueApplication["status"], string> = {
-  pending: "badge-warning",
-  approved: "badge-positive",
-  rejected: "badge-negative",
-};
-
-const STATUS_LABEL: Record<LeagueApplication["status"], string> = {
-  pending: "На проверке",
-  approved: "Подтверждён",
-  rejected: "Отклонён",
-};
 
 function scoreNameMatch(account: LeagueApplication, placeholder: PlaceholderPlayer): number {
   const a = `${account.lastName} ${account.firstName}`.trim().toLowerCase();
@@ -50,6 +35,10 @@ function scoreNameMatch(account: LeagueApplication, placeholder: PlaceholderPlay
   return 0;
 }
 
+function initials(first: string, last: string) {
+  return `${(last[0] ?? "").toUpperCase()}${(first[0] ?? "").toUpperCase()}` || "—";
+}
+
 export function AccountApprovals() {
   const [accounts, setAccounts] = useState<LeagueApplication[]>([]);
   const [placeholders, setPlaceholders] = useState<PlaceholderPlayer[]>([]);
@@ -59,6 +48,7 @@ export function AccountApprovals() {
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"pending" | "approved" | "rejected">("pending");
 
   const refresh = useCallback(async () => {
     setLoadState("loading");
@@ -173,35 +163,27 @@ export function AccountApprovals() {
     setBusyId(null);
   }
 
-  const pending = useMemo(
-    () => accounts.filter((account) => account.status === "pending"),
-    [accounts],
-  );
+  const pending = useMemo(() => accounts.filter((account) => account.status === "pending"), [accounts]);
+  const approved = useMemo(() => accounts.filter((account) => account.status === "approved"), [accounts]);
+  const rejected = useMemo(() => accounts.filter((account) => account.status === "rejected"), [accounts]);
+  const visible = tab === "pending" ? pending : tab === "approved" ? approved : rejected;
   const placeholdersByAccount = useMemo(() => {
     const map: Record<string, PlaceholderPlayer[]> = {};
     for (const account of pending) {
-      map[account.id] = [...placeholders].sort(
-        (a, b) => scoreNameMatch(account, b) - scoreNameMatch(account, a),
-      );
+      map[account.id] = [...placeholders].sort((a, b) => scoreNameMatch(account, b) - scoreNameMatch(account, a));
     }
     return map;
   }, [pending, placeholders]);
-  const processed = accounts
-    .filter((account) => account.status !== "pending")
-    .sort((a, b) => +new Date(b.reviewedAt ?? b.submittedAt) - +new Date(a.reviewedAt ?? a.submittedAt))
-    .slice(0, 8);
 
   if (loadState === "loading") {
-    return <p className="py-6 text-sm text-ink-muted">Загружаем заявки…</p>;
+    return <p className="org-empty">Загружаем заявки…</p>;
   }
 
   if (loadState === "error") {
     return (
-      <div className="space-y-4 py-6">
-        <p role="alert" className="text-sm text-negative">
-          {loadError}
-        </p>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => void refresh()}>
+      <div className="org-empty">
+        <p role="alert">{loadError}</p>
+        <button type="button" className="abtn" onClick={() => void refresh()}>
           Повторить
         </button>
       </div>
@@ -209,120 +191,76 @@ export function AccountApprovals() {
   }
 
   return (
-    <div className="space-y-8">
-      <section>
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
-          <h2 className="text-[0.95rem] font-medium text-ink">
-            Ожидают проверки
-            <span className="ml-2 text-ink-faint">{pending.length}</span>
-          </h2>
-          <p className="text-[0.68rem] text-ink-muted">
-            Сверьте имя, фамилию и уровень — эти данные увидит организатор.
-          </p>
+    <div className="apps">
+      <div className="apps-main">
+        <div className="apptabs" role="tablist" aria-label="Статус заявок">
+          <button className={`apptab apptab--warn${tab === "pending" ? " is-active" : ""}`} type="button" onClick={() => setTab("pending")}>
+            Новые <b>{pending.length}</b>
+          </button>
+          <button className={`apptab${tab === "approved" ? " is-active" : ""}`} type="button" onClick={() => setTab("approved")}>
+            Подтверждённые <b>{approved.length}</b>
+          </button>
+          <button className={`apptab${tab === "rejected" ? " is-active" : ""}`} type="button" onClick={() => setTab("rejected")}>
+            Отклонённые <b>{rejected.length}</b>
+          </button>
         </div>
 
-        {pending.length === 0 ? (
-          <div className="flex items-center gap-3 py-8 text-sm text-ink-muted">
-            <UserCheck className="size-5 text-positive" aria-hidden="true" />
-            Новых заявок нет. Все аккаунты проверены.
-          </div>
-        ) : (
-          <ul className="divide-y divide-divider">
-            {pending.map((account) => {
+        <div className={`applist${visible.length === 0 ? " is-empty" : ""}`}>
+          {visible.length === 0 ? (
+            <div className="app-empty">
+              <b>{tab === "pending" ? "Новых заявок нет" : "В этом списке пусто"}</b>
+              <span>
+                {tab === "pending"
+                  ? "Все аккаунты проверены. Новая регистрация появится здесь."
+                  : "Когда заявка сменит статус, она появится в этой вкладке."}
+              </span>
+            </div>
+          ) : (
+            visible.map((account) => {
               const draft = draftFor(account);
               const disabled = busyId === account.id;
+              const pendingRow = account.status === "pending";
               return (
-                <li key={account.id} className="py-5">
-                  <div className="flex flex-wrap items-start gap-4">
-                    <Avatar firstName={draft.firstName} lastName={draft.lastName} size="md" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <p className="text-[0.8rem] font-medium text-ink">
-                          {draft.firstName || "Без имени"} {draft.lastName}
-                        </p>
-                        <span className={cn("badge", STATUS_BADGE[account.status])}>
-                          {STATUS_LABEL[account.status]}
+                <article key={account.id} className={`arow${pendingRow ? " arow--fresh" : ""}`}>
+                  <span className="arow-ava">{initials(draft.firstName, draft.lastName)}</span>
+                  <div className="arow-main">
+                    <div className="arow-name">
+                      <b>
+                        {draft.lastName || "Без фамилии"} {draft.firstName}
+                      </b>
+                      <span className={`pill ${pendingRow ? "pill--warn" : account.status === "approved" ? "pill--open" : "pill--bad"}`}>
+                        <i />
+                        {pendingRow ? "Новая" : account.status === "approved" ? "Подтверждён" : "Отклонена"}
+                      </span>
+                    </div>
+                    <div className="arow-contacts">
+                      <span>{account.email}</span>
+                      {account.phone ? <span>{account.phone}</span> : null}
+                    </div>
+                    <div className="arow-meta">
+                      <span>
+                        Заявка: <b>{timeAgo(account.submittedAt)}</b>
+                      </span>
+                      {account.reviewedAt ? (
+                        <span>
+                          Проверено: <b>{timeAgo(account.reviewedAt)}</b>
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[0.65rem] text-ink-faint">
-                          <Clock3 className="size-3" aria-hidden="true" />
-                          {timeAgo(account.submittedAt)}
-                        </span>
+                      ) : null}
+                    </div>
+                    {pendingRow ? (
+                      <div className="aform-grid" style={{ marginTop: 12 }}>
+                        <label className="afield">
+                          <span>Имя</span>
+                          <input value={draft.firstName} onChange={(event) => updateDraft(account, { firstName: event.target.value })} />
+                        </label>
+                        <label className="afield">
+                          <span>Фамилия</span>
+                          <input value={draft.lastName} onChange={(event) => updateDraft(account, { lastName: event.target.value })} />
+                        </label>
                       </div>
-                      <p className="mt-1 inline-flex items-center gap-1.5 text-[0.68rem] text-ink-muted">
-                        <Mail className="size-3" aria-hidden="true" />
-                        {account.email}
-                        {account.phone && <span className="text-ink-faint">· {account.phone}</span>}
-                      </p>
-                      <p className="mt-1 text-[0.66rem] text-ink-faint">
-                        Уровень при регистрации: <CategoryText category={account.level} />
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={disabled}
-                        onClick={() => void approve(account)}
-                      >
-                        <Check className="size-3.5" aria-hidden="true" />
-                        Подтвердить
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm text-negative"
-                        disabled={disabled}
-                        onClick={() => void reject(account)}
-                      >
-                        <X className="size-3.5" aria-hidden="true" />
-                        Отклонить
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <label>
-                      <span className="field-label">Имя</span>
-                      <input
-                        className="field"
-                        value={draft.firstName}
-                        onChange={(event) => updateDraft(account, { firstName: event.target.value })}
-                        autoComplete="off"
-                      />
-                    </label>
-                    <label>
-                      <span className="field-label">Фамилия</span>
-                      <input
-                        className="field"
-                        value={draft.lastName}
-                        onChange={(event) => updateDraft(account, { lastName: event.target.value })}
-                        autoComplete="off"
-                      />
-                    </label>
-                    <label>
-                      <span className="field-label">Уровень</span>
-                      <select
-                        className="field"
-                        value={draft.level}
-                        onChange={(event) =>
-                          updateDraft(account, { level: event.target.value as CategorySlug })
-                        }
-                      >
-                        {CATEGORIES.map((category) => (
-                          <option
-                            key={category.slug}
-                            value={category.slug}
-                            style={{ color: category.textColor ?? category.color }}
-                          >
-                            {category.name} — {category.note}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-
-                  {placeholders.length > 0 ? (
-                    <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-line pt-4">
-                      <div className="min-w-[220px] flex-1">
+                    ) : null}
+                    {pendingRow && placeholders.length > 0 ? (
+                      <div style={{ marginTop: 12 }}>
                         <PlayerPicker
                           label="Связать с заготовкой"
                           players={(placeholdersByAccount[account.id] ?? placeholders).map((ph) => ({
@@ -348,62 +286,123 @@ export function AccountApprovals() {
                           clearLabel="Не объединять"
                           ariaLabel={`Заготовка для объединения с заявкой ${account.firstName} ${account.lastName}`}
                         />
+                        <button
+                          className="abtn abtn--sm"
+                          type="button"
+                          disabled={disabled || !mergeTarget[account.id]}
+                          onClick={() => void merge(account)}
+                          style={{ marginTop: 8 }}
+                        >
+                          Объединить
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        disabled={disabled || !mergeTarget[account.id]}
-                        onClick={() => void merge(account)}
-                      >
-                        <GitMerge className="size-3.5" aria-hidden="true" />
-                        Объединить
-                      </button>
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      {notice && <DemoNote>{notice}</DemoNote>}
-
-      <section>
-        <div className="border-b border-line pb-3">
-          <h2 className="text-[0.95rem] font-medium text-ink">Проверенные аккаунты</h2>
-        </div>
-        {processed.length === 0 ? (
-          <p className="py-6 text-sm text-ink-muted">Пока никто не проходил проверку.</p>
-        ) : (
-          <ul className="divide-y divide-divider">
-            {processed.map((account) => (
-              <li key={account.id} className="flex flex-wrap items-center gap-3 py-3">
-                <Avatar firstName={account.firstName} lastName={account.lastName} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[0.78rem] font-medium text-ink">
-                    {account.firstName} {account.lastName}
-                  </p>
-                  <p className="mt-0.5 truncate text-[0.65rem] text-ink-muted">
-                    {account.email}
-                    <span className="mx-1.5 text-ink-faint">·</span>
-                    <CategoryText category={account.level} />
-                    {account.reviewedAt && (
+                    ) : null}
+                  </div>
+                  <div className="arow-level">
+                    {pendingRow ? (
                       <>
-                        <span className="mx-1.5 text-ink-faint">·</span>
-                        проверено {timeAgo(account.reviewedAt)}
+                        <label>Стартовая категория</label>
+                        <div className="a-select">
+                          <select
+                            value={draft.level}
+                            onChange={(event) => updateDraft(account, { level: event.target.value as CategorySlug })}
+                          >
+                            {CATEGORIES.map((category) => (
+                              <option key={category.slug} value={category.slug}>
+                                {category.name} — {category.note}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </>
+                    ) : (
+                      <span className="arow-level-ro">
+                        Категория<b>{account.level}</b>
+                      </span>
                     )}
-                  </p>
-                </div>
-                <span className={cn("badge shrink-0", STATUS_BADGE[account.status])}>
-                  {STATUS_LABEL[account.status]}
+                  </div>
+                  <div className="arow-actions">
+                    {pendingRow ? (
+                      <>
+                        <button className="abtn abtn--ok abtn--sm" type="button" disabled={disabled} onClick={() => void approve(account)}>
+                          Подтвердить
+                        </button>
+                        <button className="abtn abtn--bad abtn--sm" type="button" disabled={disabled} onClick={() => void reject(account)}>
+                          Отклонить
+                        </button>
+                      </>
+                    ) : (
+                      <span className={`arow-stamp${account.status === "rejected" ? " arow-stamp--bad" : ""}`}>
+                        {account.status === "approved" ? "Подтверждён" : "Отклонена"}
+                      </span>
+                    )}
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+        {notice ? <DemoNote>{notice}</DemoNote> : null}
+      </div>
+
+      <aside className="apps-side">
+        <section className="pnl">
+          <div className="pnl-head">
+            <div>
+              <div className="pnl-eyebrow">Проверка</div>
+              <h2 className="pnl-title">Что смотреть</h2>
+            </div>
+          </div>
+          <div className="pnl-body">
+            <ol className="checks">
+              <li>
+                <b>01</b>
+                <span>
+                  Сверьте <strong>имя и фамилию</strong> с заявкой — их увидит организатор в сетке.
                 </span>
               </li>
-            ))}
-          </ul>
-        )}
-      </section>
+              <li>
+                <b>02</b>
+                <span>
+                  Задайте <strong>стартовую категорию</strong>. После подтверждения игрок сможет входить в кабинет.
+                </span>
+              </li>
+              <li>
+                <b>03</b>
+                <span>Если есть заготовка с тем же ФИО, свяжите её, чтобы сохранить турниры и рейтинг.</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+        <section className="pnl">
+          <div className="pnl-head">
+            <div>
+              <div className="pnl-eyebrow">Сейчас</div>
+              <h2 className="pnl-title">Очередь</h2>
+            </div>
+          </div>
+          <div className="pnl-body">
+            <div className="wk">
+              <div>
+                <b className="is-warn">{pending.length}</b>
+                <span>новых</span>
+              </div>
+              <div>
+                <b className="is-ok">{approved.length}</b>
+                <span>подтверждено</span>
+              </div>
+              <div>
+                <b>{rejected.length}</b>
+                <span>отклонено</span>
+              </div>
+              <div>
+                <b className="is-cyan">{placeholders.length}</b>
+                <span>заготовок</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
     </div>
   );
 }

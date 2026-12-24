@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   ExternalLink,
-  Pencil,
-  Search,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
@@ -185,329 +183,208 @@ export function OrganizerPlayersTable({
     router.refresh();
   }
 
+  function exportCsv() {
+    const header = ["Фамилия", "Имя", "Город", "Категория", "Рейтинг", "Очки", "Победы", "Поражения", "Статус"];
+    const body = rows.map((player) => [
+      player.lastName,
+      player.firstName,
+      player.city ?? "",
+      player.category,
+      String(player.rating),
+      String(player.points),
+      String(player.wins),
+      String(player.losses),
+      player.isPlaceholder ? "заготовка" : verificationLabel(player.verificationStatus),
+    ]);
+    const csv =
+      "\uFEFF" +
+      [header, ...body].map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "otla-players.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <div className="space-y-5">
-      <div ref={feedbackRef} className="space-y-2">
-        {error && <DemoNote className="text-negative">{error}</DemoNote>}
-        {notice && (
-          <DemoNote>
-            <span className="inline-flex items-start gap-1.5">
-              <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-              <span>{notice}</span>
-            </span>
-          </DemoNote>
-        )}
-      </div>
-
-      <div className="no-scrollbar flex flex-wrap items-baseline gap-x-5 gap-y-2 border-b border-line pb-3">
-        {TABS.map((item) => {
-          const count = tabCounts[item.value];
-          if (item.value === "rejected" && count === 0 && tab !== "rejected") return null;
-          return (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => setTab(item.value)}
-              className={cn(
-                "inline-flex shrink-0 items-baseline gap-1.5 text-[0.64rem] uppercase tracking-[0.12em] transition-colors",
-                tab === item.value
-                  ? "text-ink underline decoration-1 underline-offset-[6px]"
-                  : "text-ink-muted hover:text-ink",
-              )}
-              aria-pressed={tab === item.value}
-            >
-              {item.label}
-              <span className="text-[0.55rem] tabular-nums text-ink-faint">{count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="relative block w-full sm:w-64">
-          <span className="sr-only">Поиск игрока</span>
-          <Search
-            className="pointer-events-none absolute left-0 top-1/2 size-3.5 -translate-y-1/2 text-ink-faint"
-            aria-hidden="true"
-          />
-          <input
-            className="field min-h-[36px] border-0 border-b border-line bg-transparent pl-6 text-xs focus:border-ink"
-            placeholder="Фамилия, имя, город, email, категория"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-        <select
-          className="field min-h-[36px] w-auto max-w-full border-0 border-b border-line bg-transparent text-xs focus:border-ink"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          aria-label="Категория"
-        >
-          <option value="all">Все категории</option>
-          {CATEGORIES.map((item) => (
-            <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-        <select
-          className="field min-h-[36px] w-auto max-w-full border-0 border-b border-line bg-transparent text-xs focus:border-ink"
-          value={sort}
-          onChange={(event) => setSort(event.target.value as Sort)}
-          aria-label="Сортировка"
-          disabled={Boolean(normalizePlayerSearch(query))}
-        >
-          <option value="rating">По рейтингу</option>
-          <option value="points">По очкам</option>
-          <option value="matches">По числу матчей</option>
-          <option value="name">По фамилии</option>
-          <option value="recent">Новые в базе</option>
-        </select>
-        <div className="w-full sm:ml-auto sm:w-auto">
+    <section className="pnl pnl--cut" aria-label="Реестр игроков">
+      <div className="pnl-head">
+        <div>
+          <div className="pnl-eyebrow">Реестр игроков</div>
+          <h2 className="pnl-title">База платформы</h2>
+          <p className="pnl-sub">Откройте человека, чтобы изменить имя, категорию или статус проверки</p>
+        </div>
+        <div className="ahead-actions">
+          <button className="abtn abtn--sm" type="button" onClick={exportCsv}>
+            Экспорт CSV
+          </button>
           <AddPlaceholderPlayerForm />
         </div>
       </div>
 
-      <p className="text-[0.62rem] uppercase tracking-[0.14em] text-ink-muted">
-        {rows.length} из {effectivePlayers.length} игроков
-        {normalizePlayerSearch(query) ? " · сортировка по совпадению" : ""}
-        {tabCounts.placeholders > 0 ? " · заготовки объединяйте во вкладке «Заявки»" : ""}
-      </p>
-
-      <div className="border-y border-line">
-        <div className="hidden overflow-x-auto md:block">
-          <table className="data-table min-w-[720px]">
-            <thead>
-              <tr>
-                <th>Игрок</th>
-                <th>Категория</th>
-                <th>Статус</th>
-                <th className="text-right">Рейтинг</th>
-                <th className="text-right">Матчи</th>
-                <th className="text-right">% побед</th>
-                <th className="w-10" />
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.map((player) => {
-                const rate = winRate(player.wins, player.losses);
-                const status = player.verificationStatus ?? "pending";
-                const label = player.isPlaceholder ? "Без аккаунта" : verificationLabel(status);
-                return (
-                  <tr key={player.id}>
-                    <td className="min-w-[220px]">
-                      <button
-                        type="button"
-                        className="group flex items-center gap-2.5 text-left"
-                        onClick={() => setOpenPlayerId(player.id)}
-                      >
-                        <Avatar
-                          firstName={player.firstName}
-                          lastName={player.lastName}
-                          src={player.avatarUrl}
-                          size="sm"
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate text-[0.78rem] font-medium text-ink transition-opacity group-hover:opacity-60">
-                            {player.lastName} {player.firstName}
-                          </span>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.6rem] text-ink-faint">
-                            {player.isPlaceholder ? (
-                              <span className="uppercase tracking-[0.08em] text-warning">заготовка</span>
-                            ) : (
-                              <>
-                                {player.city ? <span>{player.city}</span> : null}
-                                {player.email ? <span className="truncate">{player.email}</span> : null}
-                                {!player.city && !player.email ? <span>—</span> : null}
-                              </>
-                            )}
-                          </span>
-                        </span>
-                      </button>
-                    </td>
-                    <td>
-                      <CategoryText category={player.category} className="text-[0.66rem]" />
-                    </td>
-                    <td>
-                      <span
-                        className={cn(
-                          "whitespace-nowrap text-[0.6rem] uppercase tracking-[0.1em]",
-                          player.isPlaceholder ? "text-warning" : statusTone(status),
-                        )}
-                      >
-                        {label}
-                      </span>
-                    </td>
-                    <td className="text-right text-[0.78rem] tabular-nums text-ink">{formatRating(player.rating)}</td>
-                    <td className="text-right text-[0.7rem] tabular-nums text-ink-soft">
-                      {player.wins}–{player.losses}
-                    </td>
-                    <td className="text-right">
-                      <span
-                        className={cn(
-                          "text-[0.7rem] tabular-nums",
-                          rate >= 60 ? "text-positive" : "text-ink-soft",
-                        )}
-                      >
-                        {rate}%
-                      </span>
-                    </td>
-                    <td className="text-right">
-                      <button
-                        type="button"
-                        className="grid size-7 place-items-center border border-line text-ink-muted transition-colors hover:border-ink hover:text-ink"
-                        title="Открыть карточку"
-                        aria-label={`Открыть карточку ${player.lastName} ${player.firstName}`}
-                        onClick={() => setOpenPlayerId(player.id)}
-                      >
-                        <Pencil className="size-3.5" aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <ul className="divide-y divide-divider md:hidden">
-          {pageRows.map((player) => {
-            const rate = winRate(player.wins, player.losses);
-            const status = player.verificationStatus ?? "pending";
-            const label = player.isPlaceholder ? "Без аккаунта" : verificationLabel(status);
-            return (
-              <li key={player.id} className="py-3.5">
-                <button
-                  type="button"
-                  className="flex w-full items-start gap-3 text-left"
-                  onClick={() => setOpenPlayerId(player.id)}
-                >
-                  <Avatar
-                    firstName={player.firstName}
-                    lastName={player.lastName}
-                    src={player.avatarUrl}
-                    size="sm"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.95rem] font-medium text-ink">
-                      {player.lastName} {player.firstName}
-                    </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.66rem]">
-                      <CategoryText category={player.category} className="text-[0.66rem]" />
-                      <span
-                        className={cn(
-                          "uppercase tracking-[0.1em]",
-                          player.isPlaceholder ? "text-warning" : statusTone(status),
-                        )}
-                      >
-                        {label}
-                      </span>
-                    </span>
-                    <span className="mt-1.5 block text-[0.6rem] text-ink-faint">
-                      {player.isPlaceholder
-                        ? "заготовка"
-                        : [player.city, player.email].filter(Boolean).join(" · ") || "—"}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-[0.95rem] tabular-nums text-ink">{formatRating(player.rating)}</span>
-                    <span
-                      className={cn(
-                        "mt-1 block text-[0.7rem] tabular-nums",
-                        rate >= 60 ? "text-positive" : "text-ink-soft",
-                      )}
-                    >
-                      {player.wins}–{player.losses} · {rate}%
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-
-        {rows.length === 0 && (
-          <div className="px-6 py-12 text-center">
-            <p className="text-sm font-medium">Игроки не найдены</p>
-            <p className="mt-1 text-xs text-ink-muted">
-              Измените запрос, категорию или вкладку статуса.
-            </p>
-          </div>
-        )}
+      <div ref={feedbackRef} style={{ padding: "0 22px" }}>
+        {error ? <DemoNote>{error}</DemoNote> : null}
+        {notice ? <DemoNote>{notice}</DemoNote> : null}
       </div>
 
-      {rows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
-            Показано {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, rows.length)} из {rows.length}
-          </p>
-          {totalPages > 1 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={currentPage <= 1}
-                onClick={() => setPage(currentPage - 1)}
-              >
-                Назад
-              </button>
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
+      <div className="pnl-body" style={{ paddingBottom: 0 }}>
+        <div className="pfilter">
+          <div className="pfilter-cats" role="tablist" aria-label="Фильтр игроков">
+            {TABS.map((item) => {
+              const count = tabCounts[item.value];
+              if (item.value === "rejected" && count === 0 && tab !== "rejected") return null;
+              return (
                 <button
-                  key={number}
+                  key={item.value}
                   type="button"
-                  onClick={() => setPage(number)}
-                  aria-current={number === currentPage ? "page" : undefined}
-                  className={cn(
-                    "min-w-7 border px-2 py-1 text-[0.64rem] tabular-nums transition-colors",
-                    number === currentPage
-                      ? "border-ink bg-ink text-ink-inverse"
-                      : "border-line text-ink-muted hover:border-ink hover:text-ink",
-                  )}
+                  role="tab"
+                  aria-selected={tab === item.value}
+                  className={tab === item.value ? "is-active" : ""}
+                  onClick={() => setTab(item.value)}
                 >
-                  {number}
+                  {item.label} <b>{count}</b>
                 </button>
-              ))}
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                Вперёд
-              </button>
+              );
+            })}
+            {CATEGORIES.map((item) => {
+              const count = effectivePlayers.filter((player) => player.category === item.slug).length;
+              return (
+                <button
+                  key={item.slug}
+                  type="button"
+                  className={category === item.slug ? "is-active" : ""}
+                  onClick={() => setCategory(category === item.slug ? "all" : item.slug)}
+                >
+                  {item.name} <b>{count}</b>
+                </button>
+              );
+            })}
+          </div>
+          <label className="psearch">
+            <span className="sr-only">Поиск по игрокам</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              placeholder="Фамилия, имя, город, email"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              autoComplete="off"
+            />
+          </label>
+        </div>
+        <div className="a-select" style={{ margin: "12px 0" }}>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as Sort)}
+            aria-label="Сортировка"
+            disabled={Boolean(normalizePlayerSearch(query))}
+          >
+            <option value="rating">По рейтингу</option>
+            <option value="points">По очкам</option>
+            <option value="matches">По числу матчей</option>
+            <option value="name">По фамилии</option>
+            <option value="recent">Новые в базе</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="scroll-hint">Листайте таблицу вбок →</div>
+      <div className="pscroll">
+        <div className="ptable">
+          <div className="pth">
+            <span>#</span>
+            <span>Игрок</span>
+            <span>Город</span>
+            <span>Категория</span>
+            <span>Очки</span>
+            <span>Elo</span>
+            <span>Матчи</span>
+            <span />
+          </div>
+          {pageRows.length === 0 ? (
+            <div className="pempty">
+              <b>Игроки не найдены</b>
+              <span>Измените запрос, категорию или вкладку статуса.</span>
             </div>
+          ) : (
+            pageRows.map((player, index) => {
+              const status = player.verificationStatus ?? "pending";
+              const label = player.isPlaceholder ? "Без аккаунта" : verificationLabel(status);
+              const initials = `${(player.lastName[0] ?? "").toUpperCase()}${(player.firstName[0] ?? "").toUpperCase()}`;
+              return (
+                <button
+                  key={player.id}
+                  type="button"
+                  className="ptr"
+                  onClick={() => setOpenPlayerId(player.id)}
+                >
+                  <span className="pt-pos">{String(pageStart + index + 1).padStart(2, "0")}</span>
+                  <span className="pt-player">
+                    <span className="adm-ava adm-ava--sm">{initials || "—"}</span>
+                    <span>
+                      <b>
+                        {player.lastName} {player.firstName}
+                      </b>
+                      <small>
+                        {label}
+                        {player.email ? ` · ${player.email}` : ""}
+                      </small>
+                    </span>
+                  </span>
+                  <span className="pt-club">{player.city || "—"}</span>
+                  <span className="cat" data-cat={player.category}>
+                    {player.category}
+                  </span>
+                  <span className="num primary">{player.points}</span>
+                  <span className="num">{formatRating(player.rating)}</span>
+                  <span className="num">
+                    {player.wins}–{player.losses}
+                  </span>
+                  <span className="pt-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </button>
+              );
+            })
           )}
         </div>
-      )}
+      </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {CATEGORIES.map((item) => {
-          const count = effectivePlayers.filter((player) => player.category === item.slug).length;
-          if (!count) return null;
-          return (
-            <span key={item.slug} className="inline-flex items-baseline gap-1.5">
-              <CategoryText
-                category={item.slug}
-                dot
-                className="text-[0.62rem] uppercase tracking-[0.12em]"
-              />
-              <span className="text-[0.62rem] tabular-nums text-ink">{count}</span>
-            </span>
-          );
-        })}
+      <div className="pmeta-row">
+        <span>
+          Показано {rows.length ? pageStart + 1 : 0}–{Math.min(pageStart + PAGE_SIZE, rows.length)} из {rows.length}
+          {normalizePlayerSearch(query) ? " · сортировка по совпадению" : ""}
+        </span>
+        {totalPages > 1 ? (
+          <span className="ahead-actions">
+            <button type="button" className="abtn abtn--sm" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+              Назад
+            </button>
+            <button type="button" className="abtn abtn--sm" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>
+              Вперёд
+            </button>
+          </span>
+        ) : null}
       </div>
 
       {openPlayer ? (
-        <PlayerDetailsModal
-          key={openPlayer.id}
-          player={openPlayer}
-          canWipe={canWipe}
-          onClose={() => setOpenPlayerId(null)}
-          onSaved={handleSaved}
-          onDeleted={handleDeleted}
-        />
+        <div className="adm-legacy">
+          <PlayerDetailsModal
+            key={openPlayer.id}
+            player={openPlayer}
+            canWipe={canWipe}
+            onClose={() => setOpenPlayerId(null)}
+            onSaved={handleSaved}
+            onDeleted={handleDeleted}
+          />
+        </div>
       ) : null}
-    </div>
+    </section>
   );
 }
 

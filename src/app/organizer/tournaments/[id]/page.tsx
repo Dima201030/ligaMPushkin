@@ -123,33 +123,28 @@ export default async function OrganizerTournamentPage({
         }
         actions={
           <>
-            <Link href="/organizer/tournaments" className="btn btn-secondary btn-sm">
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <Link href="/organizer/tournaments" className="abtn">
               Все турниры
             </Link>
-            <Link href={`/organizer/tournaments/${tournament.id}/edit`} className="btn btn-secondary btn-sm">
-              <Pencil className="size-3.5" aria-hidden="true" />
+            <Link href={`/organizer/tournaments/${tournament.id}/edit`} className="abtn">
               Редактировать
             </Link>
-            <Link href={`/organizer/tournaments/${tournament.id}/print`} className="btn btn-secondary btn-sm">
-              <Printer className="size-3.5" aria-hidden="true" />
+            <Link href={`/organizer/tournaments/${tournament.id}/print`} className="abtn">
               Печать сетки
             </Link>
             {!isTeams ? (
-              <Link href={`/organizer/tournaments/${tournament.id}/live`} className="btn btn-primary btn-sm">
-                <ClipboardEdit className="size-3.5" aria-hidden="true" />
+              <Link href={`/organizer/tournaments/${tournament.id}/live`} className="abtn abtn--primary">
                 Провести турнир
               </Link>
             ) : null}
-            <Link href={`/tournaments/${tournament.slug}`} className="btn btn-secondary btn-sm">
+            <Link href={`/tournaments/${tournament.slug}`} className="abtn">
               Публичная страница
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </>
         }
       />
 
-      <div className="space-y-7 px-4 py-7 md:px-8 lg:px-10">
+      <div className="adm-legacy org-stack">
         <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
           <OrgStat
             label="Основной состав"

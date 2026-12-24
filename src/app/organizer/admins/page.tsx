@@ -21,7 +21,7 @@ export default async function OrganizerAdminsPage() {
         title="Панель управления администраторами"
         description="Тумблеры решают, что человек может делать. Менять их может только владелец платформы."
       />
-      <div className="px-4 py-7 md:px-8 lg:px-10">
+      <div className="adm-legacy">
         <AdminCapabilitiesDesk players={players} />
       </div>
     </>

@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  CircleDot,
-  Network,
-  Trophy,
-} from "lucide-react";
 import { getMatchDeskSelection } from "@/lib/data";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { MatchScoreDesk } from "@/components/organizer/MatchScoreDesk";
-import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
+import { STATUS_BY_VALUE } from "@/lib/domain";
 import { formatDateShort } from "@/lib/utils";
 import { requireCapabilitySession } from "@/lib/organizer-access";
 
@@ -48,82 +40,51 @@ export default async function OrganizerMatchesPage({
         <OrganizerHeader
           eyebrow="Матчи и результаты"
           title="Выберите турнир"
-          description="Счёт и расписание ведутся отдельно для каждого турнира. Откройте нужный турнир, чтобы не искать матчи среди всех соревнований."
+          description="Счёт и расписание ведутся отдельно для каждого турнира."
           actions={
-            <Link href="/organizer/tournaments" className="btn btn-secondary btn-sm">
-              <Trophy className="size-4" aria-hidden="true" />
+            <Link href="/organizer/tournaments" className="abtn">
               Все турниры
             </Link>
           }
         />
-
-        <div className="px-4 py-7 md:px-8 lg:px-10">
-          {ordered.length === 0 ? (
-            <div className="border-y border-line px-6 py-16 text-center">
-              <p className="font-medium">Турниров пока нет</p>
-              <p className="mt-1 text-sm text-ink-muted">
-                Создайте турнир, чтобы вести расписание и вносить счёт.
-              </p>
-              <Link href="/organizer/tournaments/new" className="btn btn-primary btn-sm mt-5">
-                Создать турнир
-              </Link>
-            </div>
-          ) : (
-            <ul className="divide-y divide-line border-y border-line">
-              {ordered.map((item) => {
-                const stat = counts.get(item.id) ?? { live: 0, scheduled: 0, completed: 0, total: 0 };
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={`/organizer/matches?tournament=${item.id}`}
-                      className="group flex flex-wrap items-center gap-x-5 gap-y-3 py-4 transition-colors hover:bg-surface/60"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-[0.92rem] font-medium text-ink transition-opacity group-hover:opacity-70">
-                            {item.title}
-                          </span>
-                          <StatusPill status={item.status} />
-                          {item.isHidden && (
-                            <span className="badge badge-warning text-[0.55rem]">Скрыт</span>
-                          )}
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.66rem] text-ink-muted">
-                          <span>{formatDateShort(item.startsAt)}</span>
-                          <span className="text-ink-faint">·</span>
-                          <CategoryBadge category={item.category} withName={false} />
-                          <span className="text-ink-faint">·</span>
-                          <span>{item.venue.name}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.66rem] text-ink-muted">
-                        <span className="inline-flex items-center gap-1.5">
-                          <CircleDot className={stat.live > 0 ? "size-3 text-negative" : "size-3 text-ink-faint"} aria-hidden="true" />
-                          Идут: <span className="tabular-nums text-ink">{stat.live}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <CalendarDays className="size-3 text-ink-faint" aria-hidden="true" />
-                          В расписании: <span className="tabular-nums text-ink">{stat.scheduled}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <Trophy className="size-3 text-ink-faint" aria-hidden="true" />
-                          Завершены: <span className="tabular-nums text-ink">{stat.completed}</span>
-                        </span>
-                        <span className="text-ink-faint">Всего: {stat.total}</span>
-                      </div>
-
-                      <span className="inline-flex items-center gap-1 text-[0.66rem] uppercase tracking-[0.12em] text-ink-muted transition-colors group-hover:text-ink">
-                        Открыть
-                        <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        {ordered.length === 0 ? (
+          <p className="org-empty">Турниров пока нет. Создайте турнир, чтобы вести расписание и вносить счёт.</p>
+        ) : (
+          <div className="tlist">
+            {ordered.map((item) => {
+              const stat = counts.get(item.id) ?? { live: 0, scheduled: 0, completed: 0, total: 0 };
+              return (
+                <Link key={item.id} className="trow" href={`/organizer/matches?tournament=${item.id}`}>
+                  <div className="tdate">
+                    <b>{new Date(item.startsAt).getDate() || "—"}</b>
+                    <span>{formatDateShort(item.startsAt)}</span>
+                  </div>
+                  <div className="trow-main">
+                    <div className="trow-top">
+                      <span className="cat" data-cat={item.category}>
+                        {item.category}
                       </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                      <span>{item.clubName || item.venue?.name || "клуб не указан"}</span>
+                    </div>
+                    <h3 className="trow-name">{item.title}</h3>
+                    <div className="trow-meta">
+                      <span>идут {stat.live}</span>
+                      <span>в расписании {stat.scheduled}</span>
+                      <span>завершены {stat.completed}</span>
+                    </div>
+                  </div>
+                  <div className="trow-status">
+                    <span className={item.status === "live" ? "pill pill--live" : "pill pill--muted"}>
+                      <i />
+                      {STATUS_BY_VALUE[item.status]?.label ?? item.status}
+                    </span>
+                  </div>
+                  <span className="trow-arrow">→</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </>
     );
   }
@@ -137,33 +98,26 @@ export default async function OrganizerMatchesPage({
         title={selected.title}
         description="Расписание и счёт только этого турнира. Победитель сразу переносится в следующий матч сетки."
         meta={
-          <span className="inline-flex items-center gap-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">
-            <span
-              className={live > 0 ? "size-1.5 animate-pulse bg-negative" : "size-1.5 bg-ink-faint"}
-              aria-hidden="true"
-            />
+          <span className={live > 0 ? "pill pill--live" : "pill pill--muted"}>
+            <i />
             {live} live · {matches.length} матчей
           </span>
         }
         actions={
           <>
-            <Link href="/organizer/matches" className="btn btn-secondary btn-sm">
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <Link href="/organizer/matches" className="abtn">
               Другой турнир
             </Link>
-            <Link href={`/organizer/tournaments/${selected.id}`} className="btn btn-secondary btn-sm">
+            <Link href={`/organizer/tournaments/${selected.id}`} className="abtn">
               Карточка турнира
-              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
-            <Link href={`/organizer/tournaments/${selected.id}/live`} className="btn btn-primary btn-sm">
-              <Network className="size-3.5" aria-hidden="true" />
-              Сетка и счёт
+            <Link href={`/organizer/tournaments/${selected.id}/live`} className="abtn abtn--primary">
+              Панель
             </Link>
           </>
         }
       />
-
-      <div className="px-4 py-7 md:px-8 lg:px-10">
+      <div className="adm-legacy">
         <MatchScoreDesk matches={matches} lockTournament />
       </div>
     </>

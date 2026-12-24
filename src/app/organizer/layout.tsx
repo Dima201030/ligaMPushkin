@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { EmailConfirmBanner } from "@/components/layout/EmailConfirmBanner";
-import { OrganizerNav } from "@/components/organizer/OrganizerNav";
+import { OrganizerShell } from "@/components/organizer/OrganizerShell";
 import { CLUB } from "@/lib/domain";
 import { requireOrganizerSession } from "@/lib/organizer-access";
 import { ToastProvider } from "@/components/motion/Toast";
 import { TipProvider } from "@/components/tips/TipKit";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { hasCapability } from "@/lib/api/auth";
+import { listOrganizerApplications } from "@/lib/api/auth";
+import { fetchClubs, fetchMyClubs } from "@/lib/api/clubs";
+import { fetchOrganizerMatches } from "@/lib/api/matches";
+import "@/styles/otla-admin.css";
+import "@/styles/otla-admin-extra.css";
+import "@/styles/otla-admin-durable.css";
 
 export const metadata: Metadata = {
   title: {
@@ -17,25 +23,37 @@ export const metadata: Metadata = {
 
 export default async function OrganizerLayout({ children }: { children: React.ReactNode }) {
   const session = await requireOrganizerSession();
+  const [applications, clubs, matches] = await Promise.all([
+    hasCapability(session, "applications")
+      ? listOrganizerApplications().catch(() => [])
+      : Promise.resolve([]),
+    hasCapability(session, "any_club") || hasCapability(session, "create_club")
+      ? fetchClubs().catch(() => [])
+      : fetchMyClubs().catch(() => []),
+    fetchOrganizerMatches().catch(() => []),
+  ]);
+  const pendingApplications = applications.filter((item) => item.status === "pending").length;
+  const liveMatches = matches.filter((item) => item.status === "live").length;
+  const clubCount = Array.isArray(clubs) ? clubs.length : 0;
 
   return (
     <ToastProvider>
       <TipProvider>
-        <div className="league-organizer otla-dark page-shell-transition min-h-dvh bg-canvas lg:grid lg:grid-cols-[300px_minmax(0,1fr)] print:block print:bg-white">
-          <OrganizerNav
-            organizerName={`${session.user.firstName} ${session.user.lastName}`}
-            organizerEmail={session.user.email}
-            capabilities={session.capabilities}
-            canEditCapabilities={session.canEditCapabilities}
-          />
-          <div className="min-w-0">
-            <div className="print:hidden">
-              <EmailConfirmBanner />
-            </div>
-            {children}
+        <OrganizerShell
+          organizerName={`${session.user.firstName} ${session.user.lastName}`.trim() || session.user.email}
+          organizerEmail={session.user.email}
+          capabilities={session.capabilities}
+          canEditCapabilities={session.canEditCapabilities}
+          season={CLUB.season}
+          clubCount={clubCount}
+          pendingApplications={pendingApplications}
+          liveMatches={liveMatches}
+        >
+          <div className="print:hidden">
+            <EmailConfirmBanner />
           </div>
-        </div>
-        <SmoothScroll />
+          {children}
+        </OrganizerShell>
       </TipProvider>
     </ToastProvider>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { AccountApprovals } from "@/components/organizer/AccountApprovals";
 import { requireCapabilitySession } from "@/lib/organizer-access";
@@ -10,13 +11,16 @@ export default async function OrganizerApplicationsPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow="Доступ на платформу"
-        title="Заявки на подтверждение"
-        description="Игрок регистрируется сам, а администратор проверяет имя, фамилию и уровень. Только после подтверждения аккаунт может войти в личный кабинет."
+        eyebrow="Входящие · заявки на платформу"
+        title="Заявки игроков"
+        description="Игрок регистрируется сам. Здесь проверяют имя, фамилию и стартовую категорию. Только после подтверждения аккаунт может войти в кабинет."
+        actions={
+          <Link href="/organizer/players" className="abtn">
+            Все игроки
+          </Link>
+        }
       />
-      <div className="px-4 py-7 md:px-8 lg:px-10">
-        <AccountApprovals />
-      </div>
+      <AccountApprovals />
     </>
   );
 }

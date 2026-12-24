@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
 import { CreateClubForm } from "@/components/organizer/CreateClubForm";
-import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
+import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { fetchClubs, fetchMyClubs } from "@/lib/api/clubs";
 import { hasCapability } from "@/lib/api/auth";
 import { CLUB } from "@/lib/domain";
@@ -29,48 +28,84 @@ export default async function OrganizerClubsPage() {
     clubs.set(item.slug, { slug: item.slug, name: item.name, city: item.city });
   }
   const rows = [...clubs.values()].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  const featured = rows[0];
 
   return (
     <>
       <OrganizerHeader
-        eyebrow={CLUB.productName}
-        title="Клубы"
-        description="Откройте клуб, чтобы изменить настройки, корты и состав. Глобальный переключатель клуба не используется — клуб турнира выбирается на карточке."
+        eyebrow={`${CLUB.productName} · клубы платформы`}
+        title="Клубы контура"
+        description="Настройки, корты и участники открываются внутри клуба. Имена клубов берутся из данных."
         actions={
-          <Link href="/clubs" className="btn btn-secondary btn-sm">
+          <Link href="/clubs" className="abtn">
             Публичный список
           </Link>
         }
       />
 
-      <div className="space-y-10 px-4 py-7 md:px-8 lg:px-10">
-        {hasCapability(session, "create_club") ? <CreateClubForm /> : null}
+      <div className="statline clubs-stats">
+        <div className="stat">
+          <span className="stat-k">Клубов</span>
+          <span className="stat-v">{rows.length}</span>
+          <span className="stat-h">доступны в этом кабинете</span>
+        </div>
+        <div className="stat">
+          <span className="stat-k">Города</span>
+          <span className="stat-v">{new Set(rows.map((item) => item.city).filter(Boolean)).size || "—"}</span>
+          <span className="stat-h">по карточкам клубов</span>
+        </div>
+      </div>
 
-        <Panel title="Клубы" description="Настройки и участники живут внутри выбранного клуба.">
-          {rows.length === 0 ? (
-            <p className="py-6 text-sm text-ink-muted">Пока нет доступных клубов.</p>
-          ) : (
-            <ul className="divide-y divide-line border-y border-line">
-              {rows.map((item) => (
-                <li key={item.slug} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-[0.95rem] font-medium text-ink">
-                      <Building2 className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                      {item.name}
-                    </p>
-                    <p className="mt-1 text-[0.68rem] uppercase tracking-[0.14em] text-ink-muted">
-                      {item.slug}
-                      {item.city ? ` · ${item.city}` : ""}
-                    </p>
-                  </div>
-                  <Link href={`/organizer/clubs/${encodeURIComponent(item.slug)}`} className="btn btn-secondary btn-sm">
-                    Открыть клуб
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+      {hasCapability(session, "create_club") ? (
+        <div className="org-stack" style={{ marginBottom: 18 }}>
+          <CreateClubForm />
+        </div>
+      ) : null}
+
+      <div className="clubs">
+        {featured ? (
+          <article className="club-feat">
+            <div className="club-feat-media is-fallback">
+              <span className="club-feat-badge">01 · клуб платформы</span>
+              <span className="club-feat-cap">{featured.city || "город не указан"}</span>
+            </div>
+            <div className="club-feat-body">
+              <div className="club-feat-top">
+                <div>
+                  <h2 className="club-feat-name">{featured.name}</h2>
+                  <p className="club-feat-addr">{featured.city || featured.slug}</p>
+                </div>
+              </div>
+              <div className="club-next">
+                <div className="club-next-t">
+                  <span className="k">Управление</span>
+                  <b>Настройки, корты и участники</b>
+                  <small>Откройте карточку клуба, чтобы править паспорт и состав.</small>
+                </div>
+                <Link className="abtn abtn--sm abtn--primary" href={`/organizer/clubs/${encodeURIComponent(featured.slug)}`}>
+                  Открыть клуб
+                </Link>
+              </div>
+            </div>
+          </article>
+        ) : (
+          <p className="org-empty">Пока нет доступных клубов.</p>
+        )}
+
+        {rows.length > 1 ? (
+          <div className="club-list">
+            {rows.slice(1).map((item, index) => (
+              <Link key={item.slug} className="club-row" href={`/organizer/clubs/${encodeURIComponent(item.slug)}`}>
+                <span className="club-idx">{String(index + 2).padStart(2, "0")}</span>
+                <span className="club-main">
+                  <b>{item.name}</b>
+                  <small>{item.city || item.slug}</small>
+                </span>
+                <span className="club-arrow">→</span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </div>
     </>
   );
