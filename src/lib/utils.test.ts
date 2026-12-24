@@ -7,6 +7,7 @@ import {
   formatRating,
   initials,
   publicPlayerName,
+  publicPlayerNameLines,
   plural,
   pluralizeClubs,
   pluralizePlayers,
@@ -90,6 +91,9 @@ describe("public player display", () => {
     expect(initials("-", "Пенькова")).toBe("ПЕ");
     expect(initials("Роман", "-")).toBe("РО");
     expect(initials("Ольга", "Боловинйцева")).toBe("ОБ");
+    expect(publicPlayerNameLines({ firstName: "Алексей", lastName: "Кожурякин" })).toEqual(["Алексей", "Кожурякин"]);
+    expect(publicPlayerNameLines({ firstName: "-", lastName: "Пенькова" })).toEqual(["Пенькова", ""]);
+    expect(publicPlayerNameLines({ firstName: "Роман", lastName: "-" })).toEqual(["Роман", ""]);
   });
 });
 

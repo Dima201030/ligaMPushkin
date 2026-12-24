@@ -27,6 +27,14 @@ export function publicPlayerName(player: { firstName?: string | null; lastName?:
   return [namePart(player.firstName), namePart(player.lastName)].filter(Boolean).join(" ") || "Игрок";
 }
 
+/** Two-line public hero name. A missing part is omitted instead of repeating the other. */
+export function publicPlayerNameLines(player: { firstName?: string | null; lastName?: string | null }) {
+  const first = namePart(player.firstName);
+  const last = namePart(player.lastName);
+  if (first && last) return [first, last] as const;
+  return [first || last || "Игрок", ""] as const;
+}
+
 const MONTHS = [
   "января",
   "февраля",
