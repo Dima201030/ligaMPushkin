@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Lock, Star, Users } from "lucide-react";
 import type { Team, TeamTie } from "@/lib/types";
 import { getPublicTeams, getPublicTies } from "@/lib/api/teams";
-import { cn, formatCourtLabel, formatDateTime } from "@/lib/utils";
+import { cn, formatCourtLabel, formatDateTime, plural } from "@/lib/utils";
 import { canSeePublicLineup } from "@/components/domain/publicLineupVisibility";
 import { hideFinishedTournamentOpenPlaque } from "@/lib/domain";
 
@@ -72,7 +72,7 @@ export function TeamTournamentView({
         <section className="card overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
             <h2 className="text-lg">Команды</h2>
-            <span className="text-xs font-medium text-ink-muted">{teams.length} команд</span>
+            <span className="text-xs font-medium text-ink-muted">{teams.length} {plural(teams.length, "команда", "команды", "команд")}</span>
           </div>
           <div className="grid gap-px bg-line sm:grid-cols-2">
             {teams.map((team) => (

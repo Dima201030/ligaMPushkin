@@ -69,7 +69,7 @@ export function OtlaRatingBoard({
           <span className="ghost" aria-hidden="true">RANK</span>
           <div className="wrap page-hero-in">
             <div className="hero-lead">
-              <div className="eyebrow">Сезон {CLUB.season} · {tournamentCount != null ? `после ${tournamentCount} турниров` : `${rows.length} игроков`}</div>
+              <div className="eyebrow">Сезон {CLUB.season} · {tournamentCount != null ? `после ${tournamentCount} ${plural(tournamentCount, "турнира", "турниров", "турниров")}` : `${rows.length} ${plural(rows.length, "игрок", "игрока", "игроков")}`}</div>
               <h1 className="display">Рейтинг <em>лиги</em></h1>
             </div>
             <div className="hero-aside">
