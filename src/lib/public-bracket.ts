@@ -123,6 +123,16 @@ function isCountable(match: Match) {
   return match.status !== "bye" && !match.isBye && !match.side1Bye && !match.side2Bye;
 }
 
+function sideIsResolved(side: MatchSide, bye?: boolean) {
+  if (bye) return false;
+  const view = publicSideView(side, false, false);
+  return !view.empty && !view.waiting && view.name !== "Пропуск";
+}
+
+function isPublicGroupMatch(match: Match) {
+  return isCountable(match) && sideIsResolved(match.side1, match.side1Bye) && sideIsResolved(match.side2, match.side2Bye);
+}
+
 function standingFrom(matches: Match[]): PublicBracketPlayer[] {
   const rows = new Map<string, PublicBracketPlayer>();
   const order: string[] = [];
@@ -204,7 +214,7 @@ export function buildPublicBracket(format: TournamentFormat | string, matches: M
       letter,
       name: `Группа ${letter}`,
       players: standingFrom(inGroup),
-      matches: inGroup.filter(isCountable).map(toPublicMatch),
+      matches: inGroup.filter(isPublicGroupMatch).map(toPublicMatch),
     };
   });
 

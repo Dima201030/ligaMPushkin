@@ -149,6 +149,41 @@ describe("public-bracket", () => {
     expect(slot?.side2.name).toBe("Пропуск");
   });
 
+  it("omits unresolved group matches and keeps real group games", () => {
+    const view = buildPublicBracket("groups_playoff", [
+      match({
+        id: "real",
+        bracketStage: "group",
+        bracketKey: "A-GAR1M2",
+        side1: side("a1", "Чернов", "Валентин"),
+        side2: side("a2", "Миронов", "Виктор"),
+        status: "completed",
+        winner: 1,
+        score: "7:5, 6:1",
+      }),
+      match({
+        id: "phantom",
+        bracketStage: "group",
+        bracketKey: "A-GAR2M1",
+        side1: placeholder(),
+        side2: side("a2", "Миронов", "Виктор"),
+        status: "scheduled",
+      }),
+      match({
+        id: "upcoming",
+        bracketStage: "group",
+        bracketKey: "B-GBR1M2",
+        side1: side("b1", "Махлина", "Наталья"),
+        side2: side("b2", "Сергеева", "Ксения"),
+        status: "scheduled",
+      }),
+    ]);
+
+    expect(view.groups.find((group) => group.letter === "A")?.matches.map((item) => item.id)).toEqual(["real"]);
+    expect(view.groups.find((group) => group.letter === "A")?.matches[0]?.score).toBe("7:5, 6:1");
+    expect(view.groups.find((group) => group.letter === "B")?.matches.map((item) => item.id)).toEqual(["upcoming"]);
+  });
+
   it("merges live results into the published draw without dropping empty slots", () => {
     const published = [
       match({ id: "bye", bracketStage: "group", bracketKey: "A-GAR1M1", status: "bye", isBye: true }),
