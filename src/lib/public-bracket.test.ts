@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import type { Match, MatchSide } from "@/lib/types";
+import { buildPublicBracket, mergeMatchSnapshots } from "./public-bracket";
+
+function side(id: string, lastName: string, firstName: string, slug?: string): MatchSide {
+  return {
+    playerIds: [id],
+    players: [{ id, lastName, firstName, slug }],
+  };
+}
+
+function placeholder(label?: string): MatchSide {
+  return { playerIds: [], label };
+}
+
+function match(partial: Partial<Match> & Pick<Match, "id">): Match {
+  return {
+    tournamentId: "t1",
+    tournamentTitle: "Тест",
+    type: "singles",
+    stage: "Группа A",
+    round: "group",
+    scheduledAt: "",
+    status: "scheduled",
+    side1: placeholder(),
+    side2: placeholder(),
+    winner: null,
+    isDoubles: false,
+    ...partial,
+  };
+}
+
+describe("public-bracket", () => {
+  it("keeps groups and playoff from the saved draw", () => {
+    const view = buildPublicBracket("groups_playoff", [
+      match({
+        id: "g1",
+        bracketStage: "group",
+        bracketKey: "A-GAR1M1",
+        roundIndex: 0,
+        side1: side("a1", "Иванов", "Иван", "ivanov"),
+        side2: side("a2", "Петров", "Пётр", "petrov"),
+        status: "completed",
+        winner: 1,
+        score: "6:3",
+      }),
+      match({
+        id: "p1",
+        stage: "Финал",
+        round: "playoff",
+        bracketStage: "playoff",
+        bracketKey: "R1M1",
+        roundIndex: 0,
+        position: 0,
+        side1: side("a1", "Иванов", "Иван", "ivanov"),
+        side2: placeholder("B1"),
+      }),
+    ]);
+
+    expect(view.groups).toHaveLength(1);
+    expect(view.groups[0]?.letter).toBe("A");
+    expect(view.groups[0]?.players.map((player) => player.name)).toEqual(["Иван Иванов", "Пётр Петров"]);
+    expect(view.groups[0]?.matches[0]?.score).toBe("6:3");
+    expect(view.playoffRounds[0]?.matches[0]?.side1.name).toBe("Иван Иванов");
+    expect(view.playoffRounds[0]?.matches[0]?.side2.name).toBe("B1");
+  });
+
+  it("fills a finished match and leaves an unfinished slot empty", () => {
+    const view = buildPublicBracket("olympic", [
+      match({
+        id: "sf",
+        stage: "Полуфинал",
+        round: "main",
+        bracketStage: "main",
+        roundIndex: 0,
+        position: 0,
+        side1: side("a1", "Иванов", "Иван"),
+        side2: side("a2", "Петров", "Пётр"),
+        status: "completed",
+        winner: 2,
+        score: "4:6",
+      }),
+      match({
+        id: "f",
+        stage: "Финал",
+        round: "main",
+        bracketStage: "main",
+        roundIndex: 1,
+        position: 0,
+        side1: placeholder("Победитель полуфинала"),
+        side2: placeholder(),
+      }),
+    ]);
+
+    const semi = view.mainRounds[0]?.matches[0];
+    expect(semi?.side2.winner).toBe(true);
+    expect(semi?.score).toBe("4:6");
+    const final = view.mainRounds[1]?.matches[0];
+    expect(final?.side1.name).toBe("Победитель полуфинала");
+    expect(final?.side2.name).toBe("");
+    expect(final?.side2.empty).toBe(true);
+    expect(final?.score).toBe("");
+  });
+
+  it("does not invent a player name from a qualifier code", () => {
+    const view = buildPublicBracket("groups_playoff", [
+      match({
+        id: "g1",
+        bracketStage: "group",
+        bracketKey: "A-GAR1M1",
+        side1: side("a1", "Иванов", "Иван"),
+        side2: side("a2", "Петров", "Пётр"),
+        status: "completed",
+        winner: 1,
+        score: "6:1",
+      }),
+      match({
+        id: "p1",
+        stage: "1/4 финала",
+        bracketStage: "playoff",
+        roundIndex: 0,
+        side1: placeholder("A1"),
+        side2: placeholder(),
+      }),
+    ]);
+
+    expect(view.playoffRounds[0]?.matches[0]?.side1.name).toBe("A1");
+    expect(view.playoffRounds[0]?.matches[0]?.side1.name).not.toContain("Иванов");
+  });
+
+  it("merges live results into the published draw without dropping empty slots", () => {
+    const published = [
+      match({ id: "bye", bracketStage: "group", bracketKey: "A-GAR1M1", status: "bye", isBye: true }),
+      match({
+        id: "p1",
+        bracketStage: "playoff",
+        roundIndex: 0,
+        side1: placeholder("A1"),
+        side2: placeholder(),
+      }),
+    ];
+    const live = [
+      match({
+        id: "p1",
+        bracketStage: "playoff",
+        roundIndex: 0,
+        side1: side("a1", "Иванов", "Иван"),
+        side2: side("b1", "Сидоров", "Сидор"),
+        status: "completed",
+        winner: 1,
+        score: "6:2",
+      }),
+    ];
+
+    const merged = mergeMatchSnapshots(published, live);
+    expect(merged).toHaveLength(2);
+    expect(merged.find((item) => item.id === "bye")?.status).toBe("bye");
+    expect(merged.find((item) => item.id === "p1")?.score).toBe("6:2");
+  });
+});

@@ -1,21 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Match } from "@/lib/types";
 import { useTournamentMatchesLive } from "@/lib/live/useTournamentMatchesLive";
-import { MatchRow } from "./MatchRow";
-import { EmptyState } from "@/components/ui/Section";
-import { cn } from "@/lib/utils";
+import { buildPublicBracket, mergeMatchSnapshots, publicBracketHasDraw } from "@/lib/public-bracket";
+import { OtlaMatchList } from "@/components/otla/OtlaMatchList";
+import { OtlaTournamentBracket } from "@/components/otla/OtlaTournamentBracket";
+import { plural } from "@/lib/utils";
 
 export function TournamentMatchBoard({
   slug,
   clubSlug,
   initialMatches,
+  initialDraw,
+  format,
   tournamentStatus,
 }: {
   slug: string;
   clubSlug?: string;
   initialMatches: Match[];
+  initialDraw?: Match[];
+  format?: string;
   tournamentStatus?: string;
 }) {
   const { matches, mode, updatedAt, tournamentStatus: liveTournamentStatus } = useTournamentMatchesLive(
@@ -25,6 +30,13 @@ export function TournamentMatchBoard({
   const plaqueTournamentStatus = liveTournamentStatus || tournamentStatus;
   const [pulse, setPulse] = useState(false);
   const prevUpdated = useRef<number | null>(null);
+  const draw = useMemo(
+    () => mergeMatchSnapshots(initialDraw && initialDraw.length > 0 ? initialDraw : initialMatches, matches),
+    [initialDraw, initialMatches, matches],
+  );
+  const view = useMemo(() => buildPublicBracket(format || "olympic", draw), [format, draw]);
+  const showDraw = publicBracketHasDraw(view);
+  const listMatches = matches.filter((match) => match.status !== "bye" && !match.isBye);
 
   useEffect(() => {
     if (!updatedAt) return;
@@ -37,55 +49,56 @@ export function TournamentMatchBoard({
   }, [updatedAt]);
 
   const liveHint =
-    mode === "sse"
-      ? "Онлайн"
-      : mode === "poll"
-        ? "Автообновление"
-        : null;
+    mode === "sse" ? "Онлайн" : mode === "poll" ? "Автообновление" : null;
 
   return (
-    <section className={cn("card overflow-hidden", pulse && "live-board-pulse")}>
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
-        <div className="min-w-0">
-          <h2 className="text-lg">Матчи турнира</h2>
-          {liveHint ? (
-            <p className="mt-1 flex items-center gap-1.5 text-[0.66rem] uppercase tracking-[0.12em] text-ink-muted">
-              <span
-                className={
-                  mode === "sse" || mode === "poll"
-                    ? "size-1.5 animate-pulse bg-negative"
-                    : "size-1.5 bg-ink-faint"
-                }
-                aria-hidden="true"
-              />
-              {liveHint}
-              {updatedAt ? (
-                <span className="normal-case tracking-normal text-ink-faint">
-                  · обновлено {new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                </span>
+    <>
+      {showDraw ? (
+        <section className={`otla-board${pulse ? " live-board-pulse" : ""}`}>
+          <div className="otla-board-head">
+            <div>
+              <h2>Сетка турнира</h2>
+              {liveHint ? (
+                <p className="otla-board-live">
+                  {liveHint}
+                  {updatedAt
+                    ? ` · обновлено ${new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+                    : ""}
+                </p>
               ) : null}
-            </p>
-          ) : null}
+            </div>
+          </div>
+          <div className="otla-board-body">
+            <OtlaTournamentBracket view={view} />
+          </div>
+        </section>
+      ) : null}
+
+      <section className={`otla-board${pulse ? " live-board-pulse" : ""}`}>
+        <div className="otla-board-head">
+          <div>
+            <h2>Матчи турнира</h2>
+            {liveHint && !showDraw ? (
+              <p className="otla-board-live">
+                {liveHint}
+                {updatedAt
+                  ? ` · обновлено ${new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+                  : ""}
+              </p>
+            ) : null}
+          </div>
+          <span className="otla-board-count">
+            {listMatches.length} {plural(listMatches.length, "матч", "матча", "матчей")}
+          </span>
         </div>
-        <span className="text-xs font-medium text-ink-muted">{matches.length} матчей</span>
-      </div>
-      {matches.length > 0 ? (
-        <div className="divide-y divide-divider">
-          {matches.map((match) => (
-            <MatchRow
-              key={match.id}
-              match={match}
-              showTournament={false}
-              tournamentStatus={plaqueTournamentStatus}
-            />
-          ))}
+        <div className="otla-board-body">
+          {listMatches.length > 0 ? (
+            <OtlaMatchList matches={listMatches} tournamentStatus={plaqueTournamentStatus} />
+          ) : (
+            <p className="otla-empty-draw">Матчи появятся после жеребьёвки и публикации расписания организатором.</p>
+          )}
         </div>
-      ) : (
-        <EmptyState
-          title="Сетка ещё не опубликована"
-          description="Матчи появятся после жеребьёвки и публикации расписания организатором."
-        />
-      )}
-    </section>
+      </section>
+    </>
   );
 }

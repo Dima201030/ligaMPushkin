@@ -23,6 +23,7 @@ import {
   fetchOrganizerMatches,
   fetchOrganizerTournamentMatches,
   fetchPlayerMatches,
+  fetchTournamentBracket,
   fetchTournamentMatches,
 } from "@/lib/api/matches";
 import { buildPrintSheet } from "@/lib/print-sheet";
@@ -189,9 +190,19 @@ export async function getTournamentPage(slug: string, opts?: { clubSlug?: string
       matches = [];
     }
     matches = matches.map((match) => ({ ...match, tournamentStatus: tournament.status }));
+    let draw = matches;
+    try {
+      const payload = await fetchTournamentBracket(slug, { cookie, clubSlug: opts?.clubSlug ?? tournament.clubSlug });
+      if (payload.matches.length > 0) {
+        draw = payload.matches.map((match) => ({ ...match, tournamentStatus: tournament.status }));
+      }
+    } catch {
+      draw = matches;
+    }
     return {
       tournament,
       matches,
+      draw,
       participants: registrations.map((registration) => ({
         playerId: registration.playerId,
         partnerId: registration.partnerId,
