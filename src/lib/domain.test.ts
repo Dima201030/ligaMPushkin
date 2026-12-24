@@ -5,8 +5,11 @@ import {
   collectedEntryFees,
   entryFeeForUnit,
   entryFeeUnitLabel,
+  publicCategories,
+  publicCategoryName,
   tournamentCollectedFees,
   tournamentsCollectedFeesForYear,
+  unnumberedPublicCategories,
 } from "./domain";
 
 describe("category colors", () => {
@@ -19,6 +22,23 @@ describe("category colors", () => {
     expect(CATEGORY_BY_SLUG.masters.color).toBe("#b02a1f");
     expect(CATEGORY_BY_SLUG.newcomers.color).toBe("#b7d334");
     expect(CATEGORY_BY_SLUG.newcomers.textColor).toBe("#5f700c");
+  });
+
+  it("shows the approved public numbers and hides unused beginners and newcomers", () => {
+    expect(publicCategoryName("masters")).toBe("2 категория");
+    expect(publicCategoryName("challenger")).toBe("3 категория");
+    expect(publicCategoryName("futures")).toBe("4 категория");
+    expect(publicCategoryName("rookies")).toBe("5 категория");
+    expect(CATEGORY_BY_SLUG.masters.name).toBe("Masters");
+    expect(publicCategories().map((category) => category.slug)).toEqual([
+      "masters",
+      "challenger",
+      "futures",
+      "rookies",
+    ]);
+    expect(publicCategories(["beginners"]).map((category) => category.slug)).toContain("beginners");
+    expect(publicCategoryName("beginners")).toBe("beginners");
+    expect(unnumberedPublicCategories(["masters", "beginners"])).toEqual(["beginners"]);
   });
 });
 

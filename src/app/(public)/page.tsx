@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getHomeData } from "@/lib/data";
+import { getHomeData, loadPublicCategories } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
 import { CLUB } from "@/lib/domain";
 import { formatClubName, formatDate, plural, pluralizeClubs, pluralizeTournaments, publicCity, readingTimeLabel } from "@/lib/utils";
@@ -24,7 +24,7 @@ import { ArrowIcon, HeroBall } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
 
 export default async function HomePage() {
-  const data = await getHomeData();
+  const [data, categories] = await Promise.all([getHomeData(), loadPublicCategories()]);
   const listing = data.upcoming.length > 0 ? data.upcoming : data.recent;
   const featured = listing[0] ?? data.heroTournament;
   const rest = listing.slice(1, 5);
@@ -207,7 +207,7 @@ export default async function HomePage() {
         <div className="wrap statement-in" data-reveal>
           <h2 className="display"><span>Не для профи.</span><span>Для тех, <em>кто играет.</em></span></h2>
           <div className="statement-note">
-            <b>Шесть категорий — от новичков до мастерс.</b>
+            <b>{categories.length === 4 ? "Четыре категории" : `${categories.length} категорий`} — от 5 категории до 2 категории.</b>
             У каждого свой уровень сопротивления, очки и финалы. Первый турнир не обязательно проигрышный.
           </div>
         </div>

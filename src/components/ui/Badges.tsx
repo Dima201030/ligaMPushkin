@@ -22,7 +22,7 @@ export function CategoryBadge({
   withName?: boolean;
   /** Dark surfaces need a lighter accent to stay readable. */
   tone?: "light" | "dark";
-  /** Public site uses Russian category names; the organizer cabinet keeps English. */
+  /** Public site uses the numbered category labels; the organizer cabinet keeps English. */
   publicNames?: boolean;
 }) {
   const item = CATEGORY_BY_SLUG[category];
@@ -53,12 +53,14 @@ export function CategoryText({
   short = false,
   dot = false,
   tone = "light",
+  publicNames = false,
 }: {
   category: CategorySlug | string;
   className?: string;
   short?: boolean;
   dot?: boolean;
   tone?: "light" | "dark";
+  publicNames?: boolean;
 }) {
   const item = CATEGORY_BY_SLUG[category as CategorySlug];
   if (!item) return <span className={className}>{category}</span>;
@@ -73,7 +75,7 @@ export function CategoryText({
           aria-hidden="true"
         />
       )}
-      {short ? item.shortName : item.name}
+      {short ? item.shortName : publicNames ? publicCategoryName(item.slug) : item.name}
     </span>
   );
 }

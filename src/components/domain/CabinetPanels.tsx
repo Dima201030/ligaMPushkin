@@ -194,7 +194,7 @@ export function ProfileSettingsForm({
       <label className="block text-sm">
         <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">Категория</span>
         <span className="field flex items-center">
-          <CategoryText category={category} dot />
+          <CategoryText category={category} dot publicNames />
         </span>
       </label>
 

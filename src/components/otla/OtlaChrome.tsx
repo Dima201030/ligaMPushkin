@@ -10,8 +10,8 @@ import {
   logoutAccount,
   registerAccount,
 } from "@/lib/api/auth";
-import { CATEGORIES, CLUB, publicCategoryName } from "@/lib/domain";
-import type { CategorySlug } from "@/lib/types";
+import { CLUB, publicCategories, publicCategoryName } from "@/lib/domain";
+import type { Category, CategorySlug } from "@/lib/types";
 import { ArrowIcon, OtlaMark } from "./icons";
 
 const NAV = [
@@ -29,7 +29,13 @@ function navActive(pathname: string, key: string) {
   return false;
 }
 
-export function OtlaChrome({ children }: { children: React.ReactNode }) {
+export function OtlaChrome({
+  children,
+  registerCategories = publicCategories(),
+}: {
+  children: React.ReactNode;
+  registerCategories?: Category[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -318,6 +324,7 @@ export function OtlaChrome({ children }: { children: React.ReactNode }) {
           mode={authMode}
           onMode={setAuthMode}
           onClose={() => setAuthMode(null)}
+          registerCategories={registerCategories}
         />
       ) : null}
     </div>
@@ -328,10 +335,12 @@ function OtlaAuthModal({
   mode,
   onMode,
   onClose,
+  registerCategories,
 }: {
   mode: "login" | "register";
   onMode: (mode: "login" | "register") => void;
   onClose: () => void;
+  registerCategories: Category[];
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -461,7 +470,7 @@ function OtlaAuthModal({
             <div className="field">
               <label htmlFor="regLevel">Уровень игры</label>
               <select id="regLevel" value={level} onChange={(event) => setLevel(event.target.value as CategorySlug)}>
-                {CATEGORIES.map((category) => (
+                {registerCategories.map((category) => (
                   <option key={category.slug} value={category.slug}>
                     {publicCategoryName(category.slug)} — {category.note}
                   </option>

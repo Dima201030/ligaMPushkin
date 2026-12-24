@@ -19,7 +19,8 @@ import {
   registerAccount,
   resendConfirmEmail,
 } from "@/lib/api/auth";
-import { CATEGORIES, publicCategoryName } from "@/lib/domain";
+import { publicCategories, publicCategoryName } from "@/lib/domain";
+import type { Category } from "@/lib/types";
 
 type LoginState =
   | { kind: "idle" }
@@ -254,7 +255,7 @@ export function LoginForm() {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ categories = publicCategories() }: { categories?: Category[] }) {
   const [step, setStep] = useState<"form" | "done">("form");
   const [level, setLevel] = useState("rookies");
   const [consentPdn, setConsentPdn] = useState(false);
@@ -312,7 +313,7 @@ export function RegisterForm() {
         email,
         phone,
         password,
-        level: level as (typeof CATEGORIES)[number]["slug"],
+        level: level as Category["slug"],
         consentPdn,
         consentPublicProfile: consentPublic,
         consentMarketing,
@@ -436,7 +437,7 @@ export function RegisterForm() {
             onChange={(event) => setLevel(event.target.value)}
             name="level"
           >
-            {CATEGORIES.map((item) => (
+            {categories.map((item) => (
               <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
                 {publicCategoryName(item.slug)} — {item.note}
               </option>

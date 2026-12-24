@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getHomeData, getRankingPage } from "@/lib/data";
+import { getHomeData, getRankingPage, loadPublicCategories } from "@/lib/data";
 import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
 import { toRankRows } from "@/components/otla/rank";
 
@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RatingPage() {
-  const [page, home] = await Promise.all([getRankingPage(), getHomeData()]);
+  const [page, home, categories] = await Promise.all([getRankingPage(), getHomeData(), loadPublicCategories()]);
   return (
     <>
-      <OtlaRatingBoard rows={toRankRows(page.rows)} mode="page" tournamentCount={home.stats.completedTournaments || home.stats.tournaments} />
+      <OtlaRatingBoard rows={toRankRows(page.rows)} mode="page" tournamentCount={home.stats.completedTournaments || home.stats.tournaments} categories={categories} />
       <section className="how" id="how" style={{ scrollMarginTop: 96 }}>
         <div className="wrap">
           <div className="how-head" data-reveal>
@@ -34,7 +34,7 @@ export default async function RatingPage() {
             <div className="how-item">
               <b>03</b>
               <h3>Категория — по игре</h3>
-              <p>Организатор пересматривает категорию после серии турниров. Можно расти от новичков до мастерс, не меняя профиль.</p>
+              <p>Организатор пересматривает категорию после серии турниров. Можно расти от 5 категории до 2 категории, не меняя профиль.</p>
             </div>
           </div>
         </div>

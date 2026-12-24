@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getArchiveYears, listArchive } from "@/lib/data";
+import { getArchiveYears, listArchive, loadPublicCategories } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORIES, CATEGORY_BY_SLUG, TOURNAMENT_TYPES, TYPE_BY_VALUE, publicCategoryName } from "@/lib/domain";
+import { CATEGORY_BY_SLUG, TOURNAMENT_TYPES, TYPE_BY_VALUE, publicCategoryName } from "@/lib/domain";
 import type { CategorySlug, TournamentType } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { categoryName, dayNum, monthShort, yearNum } from "@/components/otla/helpers";
@@ -29,9 +29,10 @@ export default async function ArchivePage({
       ? (params.type as TournamentType)
       : undefined;
 
-  const [tournaments, years] = await Promise.all([
+  const [tournaments, years, categories] = await Promise.all([
     listArchive({ year, category, type }),
     getArchiveYears(),
+    loadPublicCategories(),
   ]);
 
   return (
@@ -65,7 +66,7 @@ export default async function ArchivePage({
               <span>Категория</span>
               <select name="category" defaultValue={params.category ?? ""}>
                 <option value="">Все категории</option>
-                {CATEGORIES.map((item) => (
+                {categories.map((item) => (
                   <option key={item.slug} value={item.slug}>{publicCategoryName(item.slug)}</option>
                 ))}
               </select>
