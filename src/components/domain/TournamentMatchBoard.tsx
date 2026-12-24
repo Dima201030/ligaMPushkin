@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Match } from "@/lib/types";
 import { useTournamentMatchesLive } from "@/lib/live/useTournamentMatchesLive";
-import { buildPublicBracket, mergeMatchSnapshots, publicBracketHasDraw } from "@/lib/public-bracket";
+import { buildPublicBracket, isPublicMatchListItem, mergeMatchSnapshots, publicBracketHasDraw } from "@/lib/public-bracket";
 import { OtlaMatchList } from "@/components/otla/OtlaMatchList";
 import { OtlaTournamentBracket } from "@/components/otla/OtlaTournamentBracket";
 import { plural } from "@/lib/utils";
@@ -36,7 +36,7 @@ export function TournamentMatchBoard({
   );
   const view = useMemo(() => buildPublicBracket(format || "olympic", draw), [format, draw]);
   const showDraw = publicBracketHasDraw(view);
-  const listMatches = matches.filter((match) => match.status !== "bye" && !match.isBye);
+  const listMatches = matches.filter(isPublicMatchListItem);
 
   useEffect(() => {
     if (!updatedAt) return;

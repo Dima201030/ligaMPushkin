@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Match, MatchSide } from "@/lib/types";
-import { buildPublicBracket, mergeMatchSnapshots } from "./public-bracket";
+import { buildPublicBracket, isPublicMatchListItem, mergeMatchSnapshots } from "./public-bracket";
 
 function side(id: string, lastName: string, firstName: string, slug?: string): MatchSide {
   return {
@@ -182,6 +182,57 @@ describe("public-bracket", () => {
     expect(view.groups.find((group) => group.letter === "A")?.matches.map((item) => item.id)).toEqual(["real"]);
     expect(view.groups.find((group) => group.letter === "A")?.matches[0]?.score).toBe("7:5, 6:1");
     expect(view.groups.find((group) => group.letter === "B")?.matches.map((item) => item.id)).toEqual(["upcoming"]);
+  });
+
+  it("hides one-sided group rows from the public match list and keeps real games", () => {
+    const real = match({
+      id: "real",
+      bracketStage: "group",
+      bracketKey: "A-GAR1M2",
+      side1: side("a1", "Чернов", "Валентин"),
+      side2: side("a2", "Миронов", "Виктор"),
+      status: "completed",
+      winner: 1,
+      score: "7:5, 6:1",
+    });
+    const phantom = match({
+      id: "phantom",
+      bracketStage: "group",
+      bracketKey: "A-GAR2M1",
+      side1: placeholder(),
+      side2: side("a2", "Миронов", "Виктор"),
+      status: "scheduled",
+    });
+    const upcoming = match({
+      id: "upcoming",
+      bracketStage: "group",
+      bracketKey: "B-GBR1M2",
+      side1: side("b1", "Махлина", "Наталья"),
+      side2: side("b2", "Сергеева", "Ксения"),
+      status: "scheduled",
+    });
+    const playoff = match({
+      id: "playoff",
+      stage: "1/16 финала",
+      round: "playoff",
+      bracketStage: "playoff",
+      side1: side("p1", "Швайковский", "Александр"),
+      side2: placeholder("B1"),
+      status: "scheduled",
+    });
+    const bye = match({
+      id: "bye",
+      bracketStage: "group",
+      bracketKey: "A-GAR1M1",
+      status: "bye",
+      isBye: true,
+    });
+
+    expect(isPublicMatchListItem(real)).toBe(true);
+    expect(isPublicMatchListItem(upcoming)).toBe(true);
+    expect(isPublicMatchListItem(phantom)).toBe(false);
+    expect(isPublicMatchListItem(playoff)).toBe(true);
+    expect(isPublicMatchListItem(bye)).toBe(false);
   });
 
   it("merges live results into the published draw without dropping empty slots", () => {
