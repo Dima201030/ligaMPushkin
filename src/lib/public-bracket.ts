@@ -133,6 +133,12 @@ function isPublicGroupMatch(match: Match) {
   return isCountable(match) && sideIsResolved(match.side1, match.side1Bye) && sideIsResolved(match.side2, match.side2Bye);
 }
 
+export function isPublicMatchListItem(match: Match) {
+  if (match.status === "bye" || match.isBye) return false;
+  if (stageOf(match) === "group") return isPublicGroupMatch(match);
+  return true;
+}
+
 function standingFrom(matches: Match[]): PublicBracketPlayer[] {
   const rows = new Map<string, PublicBracketPlayer>();
   const order: string[] = [];
