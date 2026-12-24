@@ -18,7 +18,7 @@ export default async function NewsPage() {
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">NOTE</span>
+        <span className="ghost" aria-hidden="true">ЖУРН</span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Журнал <em>сезона</em></h1>
           <div className="hero-aside" data-reveal data-delay="1">

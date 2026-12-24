@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getArchiveYears, listArchive } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORIES, CATEGORY_BY_SLUG, TOURNAMENT_TYPES, TYPE_BY_VALUE } from "@/lib/domain";
+import { CATEGORIES, CATEGORY_BY_SLUG, TOURNAMENT_TYPES, TYPE_BY_VALUE, publicCategoryName } from "@/lib/domain";
 import type { CategorySlug, TournamentType } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { categoryName, dayNum, monthShort, yearNum } from "@/components/otla/helpers";
@@ -37,7 +37,7 @@ export default async function ArchivePage({
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">ARCH</span>
+        <span className="ghost" aria-hidden="true">АРХИВ</span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Архив <em>турниров</em></h1>
           <div className="hero-aside">
@@ -66,7 +66,7 @@ export default async function ArchivePage({
               <select name="category" defaultValue={params.category ?? ""}>
                 <option value="">Все категории</option>
                 {CATEGORIES.map((item) => (
-                  <option key={item.slug} value={item.slug}>{item.name}</option>
+                  <option key={item.slug} value={item.slug}>{publicCategoryName(item.slug)}</option>
                 ))}
               </select>
             </label>

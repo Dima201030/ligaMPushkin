@@ -70,7 +70,7 @@ export default async function HomePage() {
               <span className="row">Сезон</span>
               <span className="row indent">Открыт <HeroBall /></span>
             </h1>
-            <p className="hero-sub">Открытая лига взрослого любительского тенниса. Турниры каждую неделю, честный рейтинг и сетки, где всё понятно без переписок.</p>
+            <p className="hero-sub">Открытая лига взрослого любительского тенниса. Честный рейтинг и сетки, где всё понятно без переписок.</p>
             <div className="hero-actions">
               <Link className="btn btn-primary" href="/tournaments">Выбрать турнир <ArrowIcon /></Link>
               <Link className="link-line" href="/rating">Смотреть рейтинг <ArrowIcon /></Link>
@@ -207,7 +207,7 @@ export default async function HomePage() {
         <div className="wrap statement-in" data-reveal>
           <h2 className="display"><span>Не для профи.</span><span>Для тех, <em>кто играет.</em></span></h2>
           <div className="statement-note">
-            <b>Шесть категорий — от Newcomers до Masters.</b>
+            <b>Шесть категорий — от новичков до мастерс.</b>
             У каждого свой уровень сопротивления, очки и финалы. Первый турнир не обязательно проигрышный.
           </div>
         </div>

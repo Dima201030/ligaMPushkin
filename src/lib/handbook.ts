@@ -290,7 +290,7 @@ export const HANDBOOK_SECTIONS: HandbookSection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "От самой сильной к самой начальной: Masters → Challenger → Futures → Rookies → Beginners → Newcomers. Названия на английском — так принято на табло; смысл простой: чем выше категория, тем сильнее поле.",
+        text: "От самой сильной к самой начальной: Мастерс → Челленджер → Фьючерс → Рукис → Начинающие → Новички. Чем выше категория, тем сильнее поле.",
       },
       {
         kind: "list",

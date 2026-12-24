@@ -9,7 +9,7 @@ import {
 import { getTournamentPage } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
 import { CATEGORY_BY_SLUG, FORMAT_LABEL, STATUS_BY_VALUE, SURFACE_LABEL, TYPE_BY_VALUE, entryFeeForUnit, entryFeeUnitLabel } from "@/lib/domain";
-import { formatClubName, formatDateTime, formatMoney, formatPublicCopy, plural, relativeDeadline } from "@/lib/utils";
+import { formatClubName, formatDateTime, formatMoney, formatPublicCopy, plural, publicPlayerName, relativeDeadline } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
 import { TournamentMatchBoard } from "@/components/domain/TournamentMatchBoard";
 import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
@@ -124,7 +124,7 @@ export async function TournamentDetailView({
               <div className="pblock-num">01 / О турнире</div>
               <h2 className="pblock-title">Регламент и условия</h2>
               <div className="otla-kv">
-                <div><b>Категория</b><span>{CATEGORY_BY_SLUG[tournament.category].name}</span></div>
+                <div><b>Категория</b><span>{categoryName(tournament.category)}</span></div>
                 <div><b>Покрытие</b><span>{SURFACE_LABEL[tournament.surface]} · {tournament.venue.courts} {plural(tournament.venue.courts, "корт", "корта", "кортов")}</span></div>
                 <div><b>Взнос</b><span>{tournament.entryFee ? `${formatMoney(tournament.entryFee)} ${entryFeeUnitLabel(tournament.type)}` : "Бесплатно"}{isPairs && tournament.entryFee ? ` · пара ${formatMoney(entryFeeForUnit(tournament.entryFee, tournament.type))}` : ""}</span></div>
                 {tournament.status === "completed" || tournament.status === "cancelled" ? null : (
@@ -154,7 +154,7 @@ export async function TournamentDetailView({
                     .map((id) => participants.find((item) => uuidsEqual(item.playerId, id))?.player)
                     .filter(Boolean)
                     .map((player) => ({
-                      name: `${player!.firstName} ${player!.lastName}`,
+                      name: publicPlayerName(player!),
                       slug: player!.slug,
                     })),
                 }))}

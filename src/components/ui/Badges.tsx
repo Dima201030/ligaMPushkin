@@ -1,5 +1,6 @@
 import {
   CATEGORY_BY_SLUG,
+  publicCategoryName,
   hideFinishedTournamentOpenPlaque,
   MATCH_STATUS_LABEL,
   STATUS_BY_VALUE,
@@ -14,12 +15,15 @@ export function CategoryBadge({
   className,
   withName = true,
   tone = "light",
+  publicNames = false,
 }: {
   category: CategorySlug;
   className?: string;
   withName?: boolean;
   /** Dark surfaces need a lighter accent to stay readable. */
   tone?: "light" | "dark";
+  /** Public site uses Russian category names; the organizer cabinet keeps English. */
+  publicNames?: boolean;
 }) {
   const item = CATEGORY_BY_SLUG[category];
   const accent =
@@ -34,7 +38,7 @@ export function CategoryBadge({
       }}
     >
       <span className="size-1.5 rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true" />
-      {withName ? item.name : item.shortName}
+      {withName ? (publicNames ? publicCategoryName(item.slug) : item.name) : item.shortName}
     </span>
   );
 }

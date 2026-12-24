@@ -4,12 +4,27 @@ export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);
 }
 
+function namePart(value?: string | null) {
+  const part = (value ?? "").trim();
+  if (!part || part === "-" || part === "—" || part === "–") return "";
+  return part;
+}
+
 export function initials(firstName: string, lastName: string) {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  const first = namePart(firstName);
+  const last = namePart(lastName);
+  if (first && last) return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+  const only = first || last;
+  return only ? only.slice(0, 2).toUpperCase() : "?";
 }
 
 export function fullName(player: { firstName: string; lastName: string }) {
   return `${player.firstName} ${player.lastName}`;
+}
+
+/** Public display name. Placeholder dashes stay in stored records and are hidden here. */
+export function publicPlayerName(player: { firstName?: string | null; lastName?: string | null }) {
+  return [namePart(player.firstName), namePart(player.lastName)].filter(Boolean).join(" ") || "Игрок";
 }
 
 const MONTHS = [

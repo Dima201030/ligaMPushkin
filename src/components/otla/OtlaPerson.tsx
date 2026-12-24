@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CATEGORY_BY_SLUG } from "@/lib/domain";
+import { CATEGORY_BY_SLUG, publicCategoryName } from "@/lib/domain";
 import type { CategorySlug } from "@/lib/types";
-import { initials } from "@/lib/utils";
+import { initials, publicPlayerName } from "@/lib/utils";
 
 export function OtlaPerson({
   firstName,
@@ -15,7 +15,7 @@ export function OtlaPerson({
   category?: CategorySlug | string;
 }) {
   const cat = category ? CATEGORY_BY_SLUG[category as CategorySlug] : undefined;
-  const name = `${firstName} ${lastName}`.trim();
+  const name = publicPlayerName({ firstName, lastName });
   const body = (
     <>
       <span className="otla-person-ava" aria-hidden="true">
@@ -26,7 +26,7 @@ export function OtlaPerson({
         {cat ? (
           <span className="otla-person-cat">
             <i style={{ background: cat.color }} />
-            {cat.name}
+            {publicCategoryName(cat.slug)}
           </span>
         ) : null}
       </span>

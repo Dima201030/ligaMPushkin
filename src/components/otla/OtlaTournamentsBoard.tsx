@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CATEGORIES } from "@/lib/domain";
+import { CATEGORIES, publicCategoryName } from "@/lib/domain";
 import type { Tournament } from "@/lib/types";
 import { tournamentPath } from "@/lib/club/tenant";
 import {
@@ -53,7 +53,7 @@ export function OtlaTournamentsBoard({
             <button type="button" className={cat === "all" ? "is-active" : undefined} onClick={() => setCat("all")}>Все</button>
             {CATEGORIES.map((item) => (
               <button key={item.slug} type="button" className={cat === item.slug ? "is-active" : undefined} onClick={() => setCat(item.slug)}>
-                {item.name}
+                {publicCategoryName(item.slug)}
               </button>
             ))}
           </div>

@@ -1,12 +1,12 @@
 import type { Match } from "@/lib/types";
 import { hideFinishedTournamentOpenPlaque, MATCH_STATUS_LABEL } from "@/lib/domain";
 import { publicSideView } from "@/lib/public-bracket";
-import { formatCourtLabel, formatDateShort, formatTime } from "@/lib/utils";
+import { formatCourtLabel, formatDateShort, formatTime, publicPlayerName } from "@/lib/utils";
 import { OtlaPerson } from "./OtlaPerson";
 
 function sidePeople(side: Match["side1"], bye?: boolean) {
   if (bye) return [];
-  return (side.players ?? []).filter((player) => player.firstName && player.lastName);
+  return (side.players ?? []).filter((player) => publicPlayerName(player) !== "Игрок");
 }
 
 function SideBlock({

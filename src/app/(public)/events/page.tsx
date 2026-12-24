@@ -15,7 +15,7 @@ export default async function EventsPage() {
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">EVNT</span>
+        <span className="ghost" aria-hidden="true">СОБЫТ</span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Мероприятия <em>лиги</em></h1>
           <div className="hero-aside">
