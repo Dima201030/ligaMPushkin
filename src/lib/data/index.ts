@@ -88,7 +88,9 @@ export async function getHomeData() {
   ]);
 
   const openOrLive = upcoming.filter((tournament) => tournament.status !== "completed");
-  const completed = allTournaments.filter((tournament) => tournament.status === "completed");
+  const completed = allTournaments
+    .filter((tournament) => tournament.status === "completed")
+    .sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
   const heroTournament = openOrLive[0] ?? completed[0] ?? allTournaments[0] ?? null;
 
   return {

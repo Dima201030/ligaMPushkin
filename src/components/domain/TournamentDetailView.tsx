@@ -68,10 +68,21 @@ export async function TournamentDetailView({
             <p>{TYPE_BY_VALUE[tournament.type].label}</p>
             <div className="facts">
               <span>
-                <b>{filled}</b> / {tournament.maxParticipants}{" "}
-                {isPairs
-                  ? plural(tournament.maxParticipants, "пара", "пары", "пар")
-                  : plural(tournament.maxParticipants, "игрок", "игрока", "игроков")}
+                {tournament.status === "completed" || tournament.status === "cancelled" ? (
+                  <>
+                    <b>{filled}</b>{" "}
+                    {isPairs
+                      ? plural(filled, "пара", "пары", "пар")
+                      : plural(filled, "игрок", "игрока", "игроков")}
+                  </>
+                ) : (
+                  <>
+                    <b>{filled}</b> / {tournament.maxParticipants}{" "}
+                    {isPairs
+                      ? plural(tournament.maxParticipants, "пара", "пары", "пар")
+                      : plural(tournament.maxParticipants, "игрок", "игрока", "игроков")}
+                  </>
+                )}
               </span>
               <span>{TYPE_BY_VALUE[tournament.type].label}</span>
               <span>{FORMAT_LABEL[tournament.format]}</span>

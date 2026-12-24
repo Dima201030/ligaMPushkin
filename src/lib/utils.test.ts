@@ -98,9 +98,12 @@ describe("formatCourtLabel", () => {
 describe("formatPublicCopy", () => {
   it("formats a bare phone and a compact price", () => {
     expect(formatPublicCopy("Записываться по номеру: 89623838933")).toBe(
-      "Записываться по номеру: 8 962 383-89-33",
+      "Записываться по номеру: 8 962 383-89-33.",
     );
-    expect(formatPublicCopy("Участник — 6000₽")).toBe("Участник — 6\u00a0000\u00a0₽");
+    expect(formatPublicCopy("Отпразднуем! 🎾")).toBe("Отпразднуем! 🎾");
+    expect(formatPublicCopy("Участник — 6000₽")).toBe("Участник — 6\u00a0000\u00a0₽.");
+    expect(formatPublicCopy("Полуфиналы и финал")).toBe("Полуфиналы и финал.");
+    expect(formatPublicCopy("Матч сыгран.")).toBe("Матч сыгран.");
   });
 });
 
