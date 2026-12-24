@@ -179,7 +179,7 @@ export default async function RulesPage() {
                           key={category.slug}
                           className="flex items-center justify-between gap-3 border-b border-line py-4"
                         >
-                          <CategoryBadge category={category.slug} />
+                          <CategoryBadge category={category.slug} publicNames />
                           <span className="max-w-[18ch] text-right text-sm leading-snug text-ink-muted">
                             {category.note}
                           </span>

@@ -1,4 +1,5 @@
 import { groupLetterFromKey } from "@/lib/print-sheet";
+import { publicPlayerName } from "@/lib/utils";
 import type { Match, MatchSide, MatchStatus, TournamentFormat } from "@/lib/types";
 
 export type PublicBracketSide = {
@@ -77,7 +78,7 @@ function sortMatches(matches: Match[]) {
 }
 
 function playerName(player: NonNullable<MatchSide["players"]>[number]) {
-  return [player.firstName, player.lastName].filter(Boolean).join(" ").trim();
+  return publicPlayerName(player);
 }
 
 function sideKey(side: MatchSide) {

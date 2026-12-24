@@ -19,7 +19,7 @@ import {
   registerAccount,
   resendConfirmEmail,
 } from "@/lib/api/auth";
-import { CATEGORIES } from "@/lib/domain";
+import { CATEGORIES, publicCategoryName } from "@/lib/domain";
 
 type LoginState =
   | { kind: "idle" }
@@ -438,7 +438,7 @@ export function RegisterForm() {
           >
             {CATEGORIES.map((item) => (
               <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
-                {item.name} — {item.note}
+                {publicCategoryName(item.slug)} — {item.note}
               </option>
             ))}
           </select>

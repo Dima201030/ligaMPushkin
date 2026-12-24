@@ -5,6 +5,8 @@ import {
   formatCourtLabel,
   formatPublicCopy,
   formatRating,
+  initials,
+  publicPlayerName,
   plural,
   pluralizeClubs,
   pluralizePlayers,
@@ -78,6 +80,16 @@ describe("readingTimeLabel", () => {
     expect(readingTimeLabel(1)).toBe("1 минута чтения");
     expect(readingTimeLabel(2)).toBe("2 минуты чтения");
     expect(readingTimeLabel(5)).toBe("5 минут чтения");
+  });
+});
+
+describe("public player display", () => {
+  it("hides placeholder dashes without renaming the stored parts", () => {
+    expect(publicPlayerName({ firstName: "-", lastName: "Пенькова" })).toBe("Пенькова");
+    expect(publicPlayerName({ firstName: "Роман", lastName: "-" })).toBe("Роман");
+    expect(initials("-", "Пенькова")).toBe("ПЕ");
+    expect(initials("Роман", "-")).toBe("РО");
+    expect(initials("Ольга", "Боловинйцева")).toBe("ОБ");
   });
 });
 

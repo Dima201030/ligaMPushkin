@@ -192,7 +192,7 @@ export default async function CabinetPage() {
                   size="lg"
                   tone="navy"
                 />
-                <CategoryBadge category={player.category} />
+                <CategoryBadge category={player.category} publicNames />
               </div>
               <ProfileSettingsForm
                 email={session.user.email}

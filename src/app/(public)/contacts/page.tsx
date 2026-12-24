@@ -12,7 +12,7 @@ export default function ContactsPage() {
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">TG</span>
+        <span className="ghost" aria-hidden="true">СВЯЗЬ</span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Написать <em>в Telegram</em></h1>
           <div className="hero-aside" data-reveal data-delay="1">

@@ -1,5 +1,5 @@
 import type { RankingRow } from "@/lib/api/rankings";
-import { publicCity } from "@/lib/utils";
+import { publicCity, publicPlayerName } from "@/lib/utils";
 import { categoryName, playerInitials } from "./helpers";
 import type { OtlaRankRow } from "./OtlaRatingBoard";
 
@@ -8,7 +8,7 @@ export function toRankRows(rows: RankingRow[]): OtlaRankRow[] {
     position: row.position,
     previousPosition: row.previousPosition,
     slug: row.player.slug,
-    name: `${row.player.firstName} ${row.player.lastName}`,
+    name: publicPlayerName(row.player),
     club: publicCity(row.player.city),
     cat: categoryName(row.category),
     catSlug: row.category,

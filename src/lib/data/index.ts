@@ -75,6 +75,33 @@ async function requestCookieHeader(): Promise<string | undefined> {
   }
 }
 
+async function tournamentCountsByPlayer(
+  tournaments: Tournament[],
+  cookie?: string,
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  const pages = await Promise.all(
+    tournaments
+      .filter((tournament) => tournament.status !== "cancelled" && tournament.clubSlug)
+      .map((tournament) =>
+        fetchTournamentBySlug(tournament.slug, { cookie, clubSlug: tournament.clubSlug }).catch(() => null),
+      ),
+  );
+  for (const page of pages) {
+    if (!page) continue;
+    const seen = new Set<string>();
+    for (const registration of page.registrations) {
+      if (registration.status !== "confirmed") continue;
+      for (const id of [registration.playerId, registration.partnerId]) {
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+    }
+  }
+  return counts;
+}
+
 export async function getHomeData() {
   const cookie = await requestCookieHeader();
   const [upcoming, rankings, news, events, players, allTournaments, clubs] = await Promise.all([
@@ -92,6 +119,7 @@ export async function getHomeData() {
     .filter((tournament) => tournament.status === "completed")
     .sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
   const heroTournament = openOrLive[0] ?? completed[0] ?? allTournaments[0] ?? null;
+  const tournamentCounts = await tournamentCountsByPlayer(allTournaments, cookie);
 
   return {
     upcoming: openOrLive.filter((tournament) => tournament.status !== "live").slice(0, 4),
@@ -102,7 +130,10 @@ export async function getHomeData() {
     results: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
     top: (rankings?.rows ?? []).slice(0, 8).map((row) => {
       const player = players.find((item) => item.id === row.playerId);
-      return player ? { ...row, player: { ...row.player, city: publicCity(player.city) } } : row;
+      const tournamentsCount = tournamentCounts.get(row.playerId) ?? 0;
+      return player
+        ? { ...row, player: { ...row.player, city: publicCity(player.city), tournamentsCount } }
+        : { ...row, player: { ...row.player, tournamentsCount } };
     }),
     news: news.slice(0, 3),
     events: events.slice(0, 4),
@@ -281,14 +312,20 @@ export async function listPlayers(filters: { category?: CategorySlug; query?: st
 export async function listPlayersWithRank() {
   const cookie = await requestCookieHeader();
   try {
-    const [players, rankings] = await Promise.all([
+    const [players, rankings, tournaments] = await Promise.all([
       fetchAllPlayers({}, { cookie }),
       fetchRankings({}, { cookie }),
+      fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
     ]);
     const rankById = new Map(rankings.rows.map((row) => [row.playerId, row.position]));
+    const tournamentCounts = await tournamentCountsByPlayer(tournaments, cookie);
     return players
       .map((player) => ({
-        player: { ...player, city: publicCity(player.city) },
+        player: {
+          ...player,
+          city: publicCity(player.city),
+          tournamentsCount: tournamentCounts.get(player.id) ?? 0,
+        },
         rank: rankById.get(player.id) ?? 0,
       }))
       .sort((a, b) => {
@@ -309,12 +346,15 @@ export async function getPlayerProfile(slug: string) {
     if (!rawPlayer) return null;
     const player = { ...rawPlayer, city: publicCity(rawPlayer.city) };
 
-    const [globalRankings, categoryRankings, matches, awards] = await Promise.all([
+    const [globalRankings, categoryRankings, matches, awards, tournaments] = await Promise.all([
       fetchRankings({}, { cookie }),
       fetchRankings({ category: player.category }, { cookie }),
       fetchPlayerMatches(slug, { cookie }).catch(() => []),
       fetchPlayerRatingEvents(slug, { cookie, limit: 50 }).catch(() => []),
+      fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
     ]);
+    const tournamentCounts = await tournamentCountsByPlayer(tournaments, cookie);
+    player.tournamentsCount = tournamentCounts.get(player.id) ?? 0;
     const rank = globalRankings.rows.find((entry) => entry.playerId === player.id)?.position ?? 0;
     const categoryRank =
       categoryRankings.rows.find((entry) => entry.playerId === player.id)?.position ?? 0;
@@ -347,14 +387,20 @@ export async function getPlayerProfile(slug: string) {
 export async function getRankingPage(category?: CategorySlug) {
   const cookie = await requestCookieHeader();
   try {
-    const [page, players] = await Promise.all([
+    const [page, players, tournaments] = await Promise.all([
       fetchRankings({ category }, { cookie }),
       fetchAllPlayers({}, { cookie }).catch(() => []),
+      fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
     ]);
     const cityById = new Map(players.map((player) => [player.id, publicCity(player.city)]));
+    const tournamentCounts = await tournamentCountsByPlayer(tournaments, cookie);
     const rows = page.rows.map((row) => ({
       ...row,
-      player: { ...row.player, city: cityById.get(row.playerId) || row.player.city },
+      player: {
+        ...row.player,
+        city: cityById.get(row.playerId) || row.player.city,
+        tournamentsCount: tournamentCounts.get(row.playerId) ?? 0,
+      },
     }));
     const total = category
       ? page.totalPlayers

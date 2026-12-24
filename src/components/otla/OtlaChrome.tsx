@@ -10,7 +10,7 @@ import {
   logoutAccount,
   registerAccount,
 } from "@/lib/api/auth";
-import { CATEGORIES, CLUB } from "@/lib/domain";
+import { CATEGORIES, CLUB, publicCategoryName } from "@/lib/domain";
 import type { CategorySlug } from "@/lib/types";
 import { ArrowIcon, OtlaMark } from "./icons";
 
@@ -463,7 +463,7 @@ function OtlaAuthModal({
               <select id="regLevel" value={level} onChange={(event) => setLevel(event.target.value as CategorySlug)}>
                 {CATEGORIES.map((category) => (
                   <option key={category.slug} value={category.slug}>
-                    {category.name} — {category.note}
+                    {publicCategoryName(category.slug)} — {category.note}
                   </option>
                 ))}
               </select>

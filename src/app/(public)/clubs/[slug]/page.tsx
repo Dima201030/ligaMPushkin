@@ -42,7 +42,7 @@ export default async function PublicClubPage({
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">CLUB</span>
+        <span className="ghost" aria-hidden="true">КЛУБ</span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>{formatClubName(club.name)}</h1>
           <div className="hero-aside" data-reveal data-delay="1">

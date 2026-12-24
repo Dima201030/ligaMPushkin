@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPlayerProfile } from "@/lib/data";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatAwardAmount, formatAwardReason } from "@/lib/rating-award";
-import { formatDate, formatDateShort, formatNumber, formatRating, winRate } from "@/lib/utils";
+import { formatDate, formatDateShort, formatNumber, formatRating, publicPlayerName, winRate } from "@/lib/utils";
 import { categoryName } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
@@ -21,7 +21,7 @@ export async function generateMetadata({
   const profile = await getPlayerProfile(slug);
   if (!profile) return { title: "Игрок не найден" };
   return {
-    title: `${profile.player.firstName} ${profile.player.lastName}`,
+    title: publicPlayerName(profile.player),
     description: `Профиль игрока OTLA: ${profile.player.category}, рейтинг ${formatRating(profile.player.rating)}.`,
   };
 }
@@ -68,8 +68,8 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
               ) : null}
             </div>
             <OtlaFitText as="h1" className="display player-name" byLine data-reveal="">
-              <span>{player.firstName}</span>
-              <span><em>{player.lastName}</em></span>
+              <span>{["-", "—", "–"].includes(player.firstName.trim()) ? publicPlayerName(player) : player.firstName}</span>
+              <span><em>{["-", "—", "–", ""].includes(player.lastName.trim()) ? "" : player.lastName}</em></span>
             </OtlaFitText>
             <div className="player-tags" data-reveal data-delay="1">
               <span className="tag tag-solid">{categoryName(player.category)}</span>

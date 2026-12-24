@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listPlayersWithRank } from "@/lib/data";
 import { categoryName, playerInitials } from "@/components/otla/helpers";
-import { formatNumber, formatRating, publicCity } from "@/lib/utils";
+import { formatNumber, formatRating, publicCity, publicPlayerName } from "@/lib/utils";
 import { ArrowIcon } from "@/components/otla/icons";
 import { CATEGORIES } from "@/lib/domain";
 
@@ -17,7 +17,7 @@ export default async function PlayersPage() {
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">PLAY</span>
+        <span className="ghost" aria-hidden="true">ИГРА</span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Игроки <em>лиги</em></h1>
           <div className="hero-aside" data-reveal data-delay="1">
@@ -39,7 +39,7 @@ export default async function PlayersPage() {
               <span className="pos">{row.rank || index + 1}</span>
               <span className="rank-player">
                 <span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{playerInitials(row.player.firstName, row.player.lastName)}</span>
-                <span><b>{row.player.firstName} {row.player.lastName}</b>{publicCity(row.player.city) ? <small>{publicCity(row.player.city)}</small> : null}</span>
+                <span><b>{publicPlayerName(row.player)}</b>{publicCity(row.player.city) ? <small>{publicCity(row.player.city)}</small> : null}</span>
               </span>
               <span className="rank-cat">{categoryName(row.player.category)}</span>
               <span className="tours">{row.player.tournamentsCount}</span>

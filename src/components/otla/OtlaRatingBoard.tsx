@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CATEGORIES } from "@/lib/domain";
+import { CATEGORIES, publicCategoryName } from "@/lib/domain";
 import { formatClubName, formatNumber, formatRating, plural } from "@/lib/utils";
 import { ArrowIcon, TrendDown, TrendFlat, TrendUp } from "./icons";
 import { CLUB } from "@/lib/domain";
@@ -66,7 +66,7 @@ export function OtlaRatingBoard({
     <div data-rating-board={mode} data-rating-page={mode === "page" ? "" : undefined}>
       {mode === "page" ? (
         <section className="page-hero">
-          <span className="ghost" aria-hidden="true">RANK</span>
+          <span className="ghost" aria-hidden="true">РЕЙТ</span>
           <div className="wrap page-hero-in">
             <div className="hero-lead">
               <div className="eyebrow">Сезон {CLUB.season} · {tournamentCount != null ? `после ${tournamentCount} ${plural(tournamentCount, "турнира", "турниров", "турниров")}` : `${rows.length} ${plural(rows.length, "игрок", "игрока", "игроков")}`}</div>
@@ -201,7 +201,7 @@ export function OtlaRatingBoard({
                 <button type="button" className={cat === "all" ? "is-active" : undefined} onClick={() => setCat("all")}>Все игроки</button>
                 {CATEGORIES.map((item) => (
                   <button key={item.slug} type="button" className={cat === item.slug ? "is-active" : undefined} onClick={() => setCat(item.slug)}>
-                    {item.name}
+                    {publicCategoryName(item.slug)}
                   </button>
                 ))}
               </div>

@@ -45,6 +45,20 @@ export const CATEGORY_BY_SLUG = Object.fromEntries(
   CATEGORIES.map((category) => [category.slug, category]),
 ) as Record<CategorySlug, Category>;
 
+/** Public-site category labels. Organizer cabinet keeps the English ladder names. */
+export const PUBLIC_CATEGORY_NAME: Record<CategorySlug, string> = {
+  masters: "Мастерс",
+  challenger: "Челленджер",
+  futures: "Фьючерс",
+  rookies: "Рукис",
+  beginners: "Начинающие",
+  newcomers: "Новички",
+};
+
+export function publicCategoryName(slug: CategorySlug | string) {
+  return PUBLIC_CATEGORY_NAME[slug as CategorySlug] ?? CATEGORY_BY_SLUG[slug as CategorySlug]?.name ?? slug;
+}
+
 export const TOURNAMENT_TYPES: { value: TournamentType; label: string; short: string }[] = [
   { value: "singles", label: "Одиночный", short: "1×1" },
   { value: "doubles", label: "Парный", short: "2×2" },
