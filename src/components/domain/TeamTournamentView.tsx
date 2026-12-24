@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Lock, Star, Users } from "lucide-react";
 import type { Team, TeamTie } from "@/lib/types";
 import { getPublicTeams, getPublicTies } from "@/lib/api/teams";
-import { cn, formatCourtLabel, formatDateTime, plural } from "@/lib/utils";
+import { cn, formatCourtLabel, formatDateTime, plural, publicPlayerName } from "@/lib/utils";
 import { canSeePublicLineup } from "@/components/domain/publicLineupVisibility";
 import { hideFinishedTournamentOpenPlaque } from "@/lib/domain";
 
@@ -19,7 +19,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 function fullName(player: { firstName: string; lastName: string }) {
-  return `${player.firstName} ${player.lastName}`.trim();
+  return publicPlayerName(player);
 }
 
 export function TeamTournamentView({

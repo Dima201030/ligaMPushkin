@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getCabinetData } from "@/lib/data";
 import { canAccessOrganizer } from "@/lib/api/auth";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
-import { formatDate, formatNumber, formatRating, publicCity, winRate } from "@/lib/utils";
+import { formatDate, formatNumber, formatRating, publicCity, publicPlayerName, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { OtlaMatchList } from "@/components/otla/OtlaMatchList";
@@ -79,7 +79,7 @@ export default async function CabinetPage() {
               Личный кабинет · сезон {CLUB.season}
               {session.user.status === "approved" ? " · профиль подтверждён" : ` · ${session.user.status}`}
             </div>
-            <h1 className="display">{player.firstName} <em>{player.lastName}</em></h1>
+            <h1 className="display">{publicPlayerName(player)}</h1>
             <div className="player-tags" style={{ marginTop: 18 }}>
               <span className="tag tag-solid">{categoryName(player.category)}</span>
               {publicCity(player.city) ? <span className="tag">{player.city}</span> : null}

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPlayerProfile } from "@/lib/data";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatAwardAmount, formatAwardReason } from "@/lib/rating-award";
-import { formatDate, formatDateShort, formatNumber, formatRating, publicPlayerName, winRate } from "@/lib/utils";
+import { formatDate, formatDateShort, formatNumber, formatRating, publicPlayerName, publicPlayerNameLines, winRate } from "@/lib/utils";
 import { categoryName } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
@@ -22,7 +22,7 @@ export async function generateMetadata({
   if (!profile) return { title: "Игрок не найден" };
   return {
     title: publicPlayerName(profile.player),
-    description: `Профиль игрока OTLA: ${profile.player.category}, рейтинг ${formatRating(profile.player.rating)}.`,
+    description: `Профиль игрока OTLA: ${categoryName(profile.player.category)}, рейтинг ${formatRating(profile.player.rating)}.`,
   };
 }
 
@@ -30,7 +30,7 @@ function opponentName(match: Match, playerId: string) {
   const mine = match.side1.playerIds.includes(playerId) ? 1 : 2;
   const other = mine === 1 ? match.side2 : match.side1;
   const names = (other.players ?? [])
-    .map((item) => [item.firstName, item.lastName].filter(Boolean).join(" "))
+    .map((item) => publicPlayerName(item))
     .filter(Boolean);
   return names.join(" / ") || other.label || "Соперник";
 }
@@ -68,8 +68,8 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
               ) : null}
             </div>
             <OtlaFitText as="h1" className="display player-name" byLine data-reveal="">
-              <span>{["-", "—", "–"].includes(player.firstName.trim()) ? publicPlayerName(player) : player.firstName}</span>
-              <span><em>{["-", "—", "–", ""].includes(player.lastName.trim()) ? "" : player.lastName}</em></span>
+              <span>{publicPlayerNameLines(player)[0]}</span>
+              <span><em>{publicPlayerNameLines(player)[1]}</em></span>
             </OtlaFitText>
             <div className="player-tags" data-reveal data-delay="1">
               <span className="tag tag-solid">{categoryName(player.category)}</span>
