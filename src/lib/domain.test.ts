@@ -7,6 +7,9 @@ import {
   entryFeeUnitLabel,
   publicCategories,
   publicCategoryName,
+  publicTournamentCategoryLabel,
+  titleCategoryLabel,
+  uniquePublicCategories,
   tournamentCollectedFees,
   tournamentsCollectedFeesForYear,
   unnumberedPublicCategories,
@@ -39,6 +42,32 @@ describe("category colors", () => {
     expect(publicCategories(["beginners"]).map((category) => category.slug)).toContain("beginners");
     expect(publicCategoryName("beginners")).toBe("beginners");
     expect(unnumberedPublicCategories(["masters", "beginners"])).toEqual(["beginners"]);
+  });
+
+  it("keeps one public filter chip for each visible category label", () => {
+    const doubled = uniquePublicCategories([
+      CATEGORY_BY_SLUG.masters,
+      CATEGORY_BY_SLUG.challenger,
+      CATEGORY_BY_SLUG.challenger,
+      CATEGORY_BY_SLUG.futures,
+      CATEGORY_BY_SLUG.rookies,
+    ]);
+    expect(doubled.map((category) => publicCategoryName(category.slug))).toEqual([
+      "2 категория",
+      "3 категория",
+      "4 категория",
+      "5 категория",
+    ]);
+  });
+
+  it("reads category labels from tournament titles without rewriting them", () => {
+    expect(titleCategoryLabel("Новогодний турнир ( 2+3 категории )")).toBe("2+3");
+    expect(titleCategoryLabel("Новогодний турнир ( 3+3 категории )")).toBe("3+3");
+    expect(titleCategoryLabel("Новогодний турнир ( 4+4 категории )")).toBe("4+4");
+    expect(titleCategoryLabel("Новогодний турнир (5 категория)")).toBe("5");
+    expect(titleCategoryLabel("Матчевая встреча Калининград")).toBeNull();
+    expect(publicTournamentCategoryLabel("Новогодний турнир ( 2+3 категории )", "challenger")).toBe("2+3");
+    expect(publicTournamentCategoryLabel("Матчевая встреча Калининград", "challenger")).toBe("3 категория");
   });
 });
 

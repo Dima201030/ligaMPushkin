@@ -2875,6 +2875,56 @@ body.no-scroll:has(.otla-auth-page) {
   margin-top: 4px;
 }
 
+.otla-site .level-select,
+.otla-auth-page .level-select {
+  position: relative;
+}
+
+.otla-site .level-select-value,
+.otla-auth-page .level-select-value {
+  width: 100%;
+  min-height: 48px;
+  background: rgba(5, 10, 23, 0.65);
+  border: 1px solid var(--line-2);
+  padding: 12px 15px;
+  color: var(--ice);
+  font: 500 14px/1.35 var(--font-ui);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.otla-site .level-select-list,
+.otla-auth-page .level-select-list {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #071226;
+  border: 1px solid var(--line-2);
+  max-height: 240px;
+  overflow: auto;
+}
+
+.otla-site .level-select-list button,
+.otla-auth-page .level-select-list button {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--ice);
+  font: 500 14px/1.35 var(--font-ui);
+  text-align: left;
+  white-space: normal;
+}
+
+.otla-site .level-select-list button.is-active,
+.otla-auth-page .level-select-list button.is-active {
+  color: var(--cyan);
+}
+
 .otla-site .auth-note,
 .otla-auth-page .auth-note {
   margin-top: 16px;

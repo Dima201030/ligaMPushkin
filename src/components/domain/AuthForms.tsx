@@ -19,8 +19,9 @@ import {
   registerAccount,
   resendConfirmEmail,
 } from "@/lib/api/auth";
-import { publicCategories, publicCategoryName } from "@/lib/domain";
-import type { Category } from "@/lib/types";
+import { publicCategories } from "@/lib/domain";
+import type { Category, CategorySlug } from "@/lib/types";
+import { PublicLevelSelect } from "@/components/otla/PublicLevelSelect";
 
 type LoginState =
   | { kind: "idle" }
@@ -431,18 +432,12 @@ export function RegisterForm({ categories = publicCategories() }: { categories?:
         </div>
         <label>
           <span className="field-label">Уровень игры</span>
-          <select
-            className="field"
-            value={level}
-            onChange={(event) => setLevel(event.target.value)}
+          <PublicLevelSelect
             name="level"
-          >
-            {categories.map((item) => (
-              <option key={item.slug} value={item.slug} style={{ color: item.textColor ?? item.color }}>
-                {publicCategoryName(item.slug)} — {item.note}
-              </option>
-            ))}
-          </select>
+            categories={categories}
+            value={level}
+            onChange={(slug: CategorySlug) => setLevel(slug)}
+          />
         </label>
         <p className="text-[0.68rem] leading-relaxed text-ink-faint">
           Уровень — предварительный: администратор проверит его при подтверждении аккаунта.

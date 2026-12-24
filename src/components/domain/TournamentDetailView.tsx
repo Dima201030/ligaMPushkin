@@ -17,7 +17,7 @@ import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
 import { OtlaPerson } from "@/components/otla/OtlaPerson";
 import { userMediaSrc } from "@/lib/media";
-import { categoryName, dayNum, monthGenitive } from "@/components/otla/helpers";
+import { dayNum, monthGenitive, tournamentCategoryLabel } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
 import { OtlaFitText } from "@/components/otla/OtlaFitText";
@@ -58,7 +58,7 @@ export async function TournamentDetailView({
         <span className="ghost" aria-hidden="true">{dayNum(tournament.startsAt)}</span>
         <div className="wrap page-hero-in">
           <div>
-            <div className="eyebrow">{categoryName(tournament.category)} · {STATUS_BY_VALUE[tournament.status].label}</div>
+            <div className="eyebrow">{tournamentCategoryLabel(tournament.title, tournament.category)} · {STATUS_BY_VALUE[tournament.status].label}</div>
             <OtlaFitText as="h1" className="display otla-tour-title" data-reveal="">{tournament.title}</OtlaFitText>
             <p className="muted" style={{ marginTop: 16 }}>
               {dayNum(tournament.startsAt)} {monthGenitive(tournament.startsAt)} · {formatClubName(tournament.clubName || tournament.venue.name)}
@@ -124,7 +124,7 @@ export async function TournamentDetailView({
               <div className="pblock-num">01 / О турнире</div>
               <h2 className="pblock-title">Регламент и условия</h2>
               <div className="otla-kv">
-                <div><b>Категория</b><span>{categoryName(tournament.category)}</span></div>
+                <div><b>Категория</b><span>{tournamentCategoryLabel(tournament.title, tournament.category)}</span></div>
                 <div><b>Покрытие</b><span>{SURFACE_LABEL[tournament.surface]} · {tournament.venue.courts} {plural(tournament.venue.courts, "корт", "корта", "кортов")}</span></div>
                 <div><b>Взнос</b><span>{tournament.entryFee ? `${formatMoney(tournament.entryFee)} ${entryFeeUnitLabel(tournament.type)}` : "Бесплатно"}{isPairs && tournament.entryFee ? ` · пара ${formatMoney(entryFeeForUnit(tournament.entryFee, tournament.type))}` : ""}</span></div>
                 {tournament.status === "completed" || tournament.status === "cancelled" ? null : (
@@ -265,7 +265,7 @@ export async function TournamentDetailView({
                   <Link className="cal-row" href={tournamentPath(item.clubSlug, item.slug)}>
                     <div className="cal-date"><b>{dayNum(item.startsAt)}</b><span>{monthGenitive(item.startsAt)}</span></div>
                     <div className="cal-info">
-                      <span className="tag">{categoryName(item.category)}</span>
+                      <span className="tag">{tournamentCategoryLabel(item.title, item.category)}</span>
                       <span className="cal-name">{item.title}</span>
                       <span className="cal-meta">{formatClubName(item.clubName)} · {TYPE_BY_VALUE[item.type].label}</span>
                     </div>

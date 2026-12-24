@@ -8,7 +8,7 @@ import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
 import { toRankRows } from "@/components/otla/rank";
 import {
   capacityLabel,
-  categoryName,
+  tournamentCategoryLabel,
   clubLabel,
   dayNum,
   feeLabel,
@@ -35,7 +35,7 @@ export default async function HomePage() {
       title: item.title,
       meta: [
         `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)}`,
-        categoryName(item.category),
+        tournamentCategoryLabel(item.title, item.category),
         clubLabel(item),
         item.status === "completed" ? "завершён" : item.status === "cancelled" ? "отменён" : "",
       ].filter(Boolean).join(" · "),
@@ -83,7 +83,7 @@ export default async function HomePage() {
                 {next ? (
                   <Link href={tournamentPath(next.clubSlug, next.slug)}>
                     {dayNum(next.startsAt)} {monthGenitive(next.startsAt)} — {next.title}
-                    {next.category ? ` · ${categoryName(next.category)}` : ""}
+                    {next.category ? ` · ${tournamentCategoryLabel(next.title, next.category)}` : ""}
                   </Link>
                 ) : (
                   "Календарь сезона скоро обновится"
@@ -121,7 +121,7 @@ export default async function HomePage() {
               <article className="feat" data-reveal>
                 <Link className="feat-media" href={tournamentPath(featured.clubSlug, featured.slug)} aria-label={`${featured.title} — открыть турнир`}>
                   <OtlaImg src={tournamentCover(featured, 0)} alt="" />
-                  <span className="tag tag-solid feat-tag">{categoryName(featured.category)}</span>
+                  <span className="tag tag-solid feat-tag">{tournamentCategoryLabel(featured.title, featured.category)}</span>
                   <span className="feat-date"><b>{dayNum(featured.startsAt)}</b><span>{monthGenitive(featured.startsAt)}<br />{new Date(featured.startsAt).getFullYear()}</span></span>
                 </Link>
                 <div className="feat-body">
@@ -147,7 +147,7 @@ export default async function HomePage() {
                     <Link className="cal-row" href={tournamentPath(item.clubSlug, item.slug)}>
                       <div className="cal-date"><b>{dayNum(item.startsAt)}</b><span>{monthShort(item.startsAt)}</span></div>
                       <div className="cal-info">
-                        <span className="tag">{categoryName(item.category)}</span>
+                        <span className="tag">{tournamentCategoryLabel(item.title, item.category)}</span>
                         <span className="cal-name">{item.title}</span>
                         <span className="cal-meta">{clubLabel(item)} · {typeLabel(item)} · {feeLabel(item)}</span>
                       </div>

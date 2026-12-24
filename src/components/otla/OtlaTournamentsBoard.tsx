@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { publicCategories, publicCategoryName } from "@/lib/domain";
+import { publicCategories, publicCategoryName, uniquePublicCategories } from "@/lib/domain";
 import type { Category, Tournament } from "@/lib/types";
 import { tournamentPath } from "@/lib/club/tenant";
 import {
   capacityLabel,
-  categoryName,
+  tournamentCategoryLabel,
   clubLabel,
   dayNum,
   feeLabel,
@@ -37,6 +37,7 @@ export function OtlaTournamentsBoard({
 }) {
   const [status, setStatus] = useState<"upcoming" | "done">(initialView === "completed" ? "done" : "upcoming");
   const [cat, setCat] = useState("all");
+  const filterCategories = uniquePublicCategories(categories);
 
   const rows = useMemo(() => {
     const source = status === "done" ? completed : upcoming.filter((item) => isUpcomingStatus(item.status));
@@ -53,7 +54,7 @@ export function OtlaTournamentsBoard({
           </div>
           <div className="cat-filters" role="group" aria-label="Категория">
             <button type="button" className={cat === "all" ? "is-active" : undefined} onClick={() => setCat("all")}>Все</button>
-            {categories.map((item) => (
+            {filterCategories.map((item) => (
               <button key={item.slug} type="button" className={cat === item.slug ? "is-active" : undefined} onClick={() => setCat(item.slug)}>
                 {publicCategoryName(item.slug)}
               </button>
@@ -85,7 +86,7 @@ export function OtlaTournamentsBoard({
                     <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>
                   )}
                   <div className="tour-main">
-                    <span className="tag">{categoryName(tournament.category)}{tournament.status === "registration_open" ? " · Регистрация открыта" : ""}</span>
+                    <span className="tag">{tournamentCategoryLabel(tournament.title, tournament.category)}{tournament.status === "registration_open" ? " · Регистрация открыта" : ""}</span>
                     <span className="tour-name">{tournament.title}</span>
                     <div className="tour-meta">
                       <span><b>{clubLabel(tournament)}</b>{tournament.venue.address ? ` · ${tournament.venue.address}` : ""}</span>
@@ -95,7 +96,7 @@ export function OtlaTournamentsBoard({
                   </div>
                   <div className="tour-side">
                     {status === "done" ? (
-                      <div className="tour-done-note"><b>Завершён</b>{categoryName(tournament.category)}</div>
+                      <div className="tour-done-note"><b>Завершён</b>{tournamentCategoryLabel(tournament.title, tournament.category)}</div>
                     ) : (
                       <>
                         <div className="spots-head"><span><b>{occupied(tournament)}</b> из {tournament.maxParticipants}</span><span className="left">{free > 0 ? `${free} ${tournament.type === "doubles" || tournament.type === "mixed" ? plural(free, "пара", "пары", "пар") : plural(free, "место", "места", "мест")}` : "лист ожидания"}</span></div>

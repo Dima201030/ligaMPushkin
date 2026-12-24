@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getArchiveYears, listArchive, loadPublicCategories } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CATEGORY_BY_SLUG, TOURNAMENT_TYPES, TYPE_BY_VALUE, publicCategoryName } from "@/lib/domain";
+import { CATEGORY_BY_SLUG, TOURNAMENT_TYPES, TYPE_BY_VALUE, publicCategoryName, uniquePublicCategories } from "@/lib/domain";
 import type { CategorySlug, TournamentType } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
-import { categoryName, dayNum, monthShort, yearNum } from "@/components/otla/helpers";
+import { dayNum, monthShort, tournamentCategoryLabel, yearNum } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
 
 export const metadata: Metadata = {
@@ -66,7 +66,7 @@ export default async function ArchivePage({
               <span>Категория</span>
               <select name="category" defaultValue={params.category ?? ""}>
                 <option value="">Все категории</option>
-                {categories.map((item) => (
+                {uniquePublicCategories(categories).map((item) => (
                   <option key={item.slug} value={item.slug}>{publicCategoryName(item.slug)}</option>
                 ))}
               </select>
@@ -92,7 +92,7 @@ export default async function ArchivePage({
               >
                 <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>
                 <div className="tour-main">
-                  <span className="tag">{categoryName(tournament.category)}</span>
+                  <span className="tag">{tournamentCategoryLabel(tournament.title, tournament.category)}</span>
                   <span className="tour-name">{tournament.title}</span>
                   <div className="tour-meta">
                     <span>{formatDate(tournament.startsAt)}</span>
