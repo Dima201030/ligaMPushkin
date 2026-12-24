@@ -208,14 +208,16 @@ export function RegistrationPanel({
               : `взнос ${entryFeeUnitLabel(tournament.type)}`}
           </p>
         </div>
-        <div>
-          <p className="otla-reg-value">{free}</p>
-          <p className="otla-reg-note">
-            {isPairs
-              ? plural(free, "свободная пара", "свободные пары", "свободных пар")
-              : plural(free, "свободное место", "свободных места", "свободных мест")}
-          </p>
-        </div>
+        {isCompleted ? null : (
+          <div>
+            <p className="otla-reg-value">{free}</p>
+            <p className="otla-reg-note">
+              {isPairs
+                ? plural(free, "свободная пара", "свободные пары", "свободных пар")
+                : plural(free, "свободное место", "свободных места", "свободных мест")}
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="otla-reg-meter" aria-hidden="true">
@@ -226,7 +228,7 @@ export function RegistrationPanel({
           Свободных мест нет — новые заявки пойдут в лист ожидания.
         </p>
       ) : null}
-      {waitlist > 0 ? (
+      {!isCompleted && waitlist > 0 ? (
         <p className="otla-reg-note">
           Лист ожидания: {waitlist}
         </p>

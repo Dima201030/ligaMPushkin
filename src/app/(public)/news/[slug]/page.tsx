@@ -33,7 +33,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
             <h1 className="display" data-reveal>{post.title}</h1>
           </div>
           <div className="hero-aside">
-            <p>{post.excerpt}</p>
+            {post.excerpt && post.excerpt.trim() !== post.title.trim() ? <p>{post.excerpt}</p> : null}
           </div>
         </div>
       </section>

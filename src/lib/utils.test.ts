@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { daysUntil, formatRating, plural, pluralizePlayers, publicCity, publicPhone, winRate } from "./utils";
+import {
+  daysUntil,
+  formatClubName,
+  formatCourtLabel,
+  formatPublicCopy,
+  formatRating,
+  plural,
+  pluralizeClubs,
+  pluralizePlayers,
+  publicCity,
+  publicPhone,
+  readingTimeLabel,
+  winRate,
+} from "./utils";
 import { hideFinishedTournamentOpenPlaque } from "./domain";
 
 describe("publicCity", () => {
@@ -49,6 +62,45 @@ describe("pluralizePlayers", () => {
     expect(pluralizePlayers(1)).toBe("1 игрок");
     expect(pluralizePlayers(3)).toBe("3 игрока");
     expect(pluralizePlayers(12)).toBe("12 игроков");
+  });
+});
+
+describe("pluralizeClubs", () => {
+  it("formats club counts", () => {
+    expect(pluralizeClubs(1)).toBe("1 клуб");
+    expect(pluralizeClubs(3)).toBe("3 клуба");
+    expect(pluralizeClubs(5)).toBe("5 клубов");
+  });
+});
+
+describe("readingTimeLabel", () => {
+  it("uses the Russian minute form", () => {
+    expect(readingTimeLabel(1)).toBe("1 минута чтения");
+    expect(readingTimeLabel(2)).toBe("2 минуты чтения");
+    expect(readingTimeLabel(5)).toBe("5 минут чтения");
+  });
+});
+
+describe("formatClubName", () => {
+  it("replaces straight quotes with ёлочки", () => {
+    expect(formatClubName('Отель "Олимп"')).toBe("Отель «Олимп»");
+    expect(formatClubName("Mr. Pushkin")).toBe("Mr. Pushkin");
+  });
+});
+
+describe("formatCourtLabel", () => {
+  it("names a numeric court", () => {
+    expect(formatCourtLabel("1")).toBe("Корт 1");
+    expect(formatCourtLabel("Хард 3")).toBe("Хард 3");
+  });
+});
+
+describe("formatPublicCopy", () => {
+  it("formats a bare phone and a compact price", () => {
+    expect(formatPublicCopy("Записываться по номеру: 89623838933")).toBe(
+      "Записываться по номеру: 8 962 383-89-33",
+    );
+    expect(formatPublicCopy("Участник — 6000₽")).toBe("Участник — 6\u00a0000\u00a0₽");
   });
 });
 

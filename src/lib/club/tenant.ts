@@ -55,6 +55,14 @@ export function keepsClubQuery(restPath: string): boolean {
   );
 }
 
+/** Bare /c/:slug is the old club home. Nested /c/:slug/tournaments stays a first-class route. */
+export function clubHomeRedirectPath(pathname: string): string | null {
+  const { clubSlug, restPath } = stripClubPrefix(pathname);
+  if (!clubSlug || restPath !== "/") return null;
+  if (isPlatformClubSlug(clubSlug)) return "/";
+  return `/clubs/${clubSlug}`;
+}
+
 /** Strip optional /c/:slug prefix from a pathname (no basePath). */
 export function stripClubPrefix(pathname: string): {
   clubSlug: string | null;

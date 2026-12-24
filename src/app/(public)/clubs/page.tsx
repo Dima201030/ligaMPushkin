@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchClubs } from "@/lib/api/clubs";
 import { CLUB } from "@/lib/domain";
-import { publicCity } from "@/lib/utils";
+import { formatClubName, plural, publicCity } from "@/lib/utils";
 import { mockPhoto } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
 
@@ -21,8 +21,8 @@ export default async function ClubsPage() {
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Клубы <em>лиги</em></h1>
           <div className="hero-aside" data-reveal data-delay="1">
-            <p>Организаторы взрослых любительских турниров. Имена клубов — из данных платформы.</p>
-            <div className="facts"><span><b>{String(clubs.length).padStart(2, "0")}</b> клубов</span></div>
+            <p>Организаторы взрослых любительских турниров лиги.</p>
+            <div className="facts"><span><b>{clubs.length}</b> {plural(clubs.length, "клуб", "клуба", "клубов")}</span></div>
           </div>
         </div>
       </section>
@@ -38,7 +38,7 @@ export default async function ClubsPage() {
               >
                 <OtlaImg src={mockPhoto(index)} alt="" />
                 <span className="idx">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{club.name}</h3>
+                <h3>{formatClubName(club.name)}</h3>
                 <p>{publicCity(club.city) || "Площадка лиги"}</p>
               </Link>
             ))}

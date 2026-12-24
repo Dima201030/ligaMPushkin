@@ -111,6 +111,22 @@ export function OtlaChrome({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
+    const scrollToHash = () => {
+      const id = window.location.hash.replace(/^#/, "");
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const frame = window.requestAnimationFrame(scrollToHash);
+    window.addEventListener("hashchange", scrollToHash);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", scrollToHash);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     document.body.classList.toggle("no-scroll", menuOpen || Boolean(authMode));
     return () => document.body.classList.remove("no-scroll");
   }, [menuOpen, authMode]);

@@ -8,6 +8,7 @@ import { tournamentPath } from "@/lib/club/tenant";
 import {
   capacityLabel,
   categoryName,
+  clubLabel,
   dayNum,
   feeLabel,
   fillPercent,
@@ -85,7 +86,7 @@ export function OtlaTournamentsBoard({
                     <span className="tag">{categoryName(tournament.category)}{tournament.status === "registration_open" ? " · Регистрация открыта" : ""}</span>
                     <span className="tour-name">{tournament.title}</span>
                     <div className="tour-meta">
-                      <span><b>{tournament.clubName || tournament.venue.name}</b>{tournament.venue.address ? ` · ${tournament.venue.address}` : ""}</span>
+                      <span><b>{clubLabel(tournament)}</b>{tournament.venue.address ? ` · ${tournament.venue.address}` : ""}</span>
                       <span>{typeLabel(tournament)} · {capacityLabel(tournament)}</span>
                       <span>{feeLabel(tournament)}</span>
                     </div>
@@ -106,7 +107,13 @@ export function OtlaTournamentsBoard({
             })}
           </div>
           {rows.length === 0 ? (
-            <p className="tour-empty">В этой категории пока нет турниров. Выберите другую категорию или статус.</p>
+            <p className="tour-empty">
+              {status === "upcoming" && cat === "all"
+                ? "Предстоящих турниров пока нет"
+                : status === "done" && cat === "all"
+                  ? "Завершённых турниров пока нет"
+                  : "В этой категории пока нет турниров. Выберите другую категорию или статус."}
+            </p>
           ) : null}
           <div className="tour-cta" data-reveal>
             <div>

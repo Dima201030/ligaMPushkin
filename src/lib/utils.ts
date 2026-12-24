@@ -126,6 +126,60 @@ export function pluralizePlayers(count: number) {
   return `${count} ${plural(count, "игрок", "игрока", "игроков")}`;
 }
 
+export function pluralizeClubs(count: number) {
+  return `${count} ${plural(count, "клуб", "клуба", "клубов")}`;
+}
+
+export function pluralizeTournaments(count: number) {
+  return `${count} ${plural(count, "турнир", "турнира", "турниров")}`;
+}
+
+export function readingTimeLabel(minutes: number) {
+  return `${minutes} ${plural(minutes, "минута", "минуты", "минут")} чтения`;
+}
+
+/** Display club names with ёлочки instead of straight quotes. Stored names stay unchanged. */
+export function formatClubName(name?: string | null) {
+  const value = (name ?? "").trim().replace(/\s+/g, " ");
+  if (!value) return "";
+  return value.replace(/"([^"]+)"/g, "«$1»").replace(/„([^“]+)“/g, "«$1»");
+}
+
+export function formatCourtLabel(court?: string | null) {
+  const value = (court ?? "").trim();
+  if (!value) return "";
+  if (/^\d+$/.test(value)) return `Корт ${value}`;
+  return value;
+}
+
+function formatRuPhoneDigits(digits: string, preferEight: boolean) {
+  const national = digits.length === 11 ? digits.slice(1) : digits;
+  if (national.length !== 10) return digits;
+  const body = `${national.slice(0, 3)} ${national.slice(3, 6)}-${national.slice(6, 8)}-${national.slice(8)}`;
+  return preferEight ? `8 ${body}` : `+7 ${body}`;
+}
+
+/** Format phones and ruble amounts in stored tournament copy at render time. */
+export function formatPublicCopy(text?: string | null) {
+  const source = text ?? "";
+  if (!source) return "";
+  const withPhones = source.replace(
+    /(?<!\d)(?:\+7|8|7)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}(?!\d)/g,
+    (raw) => {
+      const digits = raw.replace(/\D/g, "");
+      const normalized = digits.length === 11 ? digits : digits.length === 10 ? `7${digits}` : "";
+      if (normalized.length !== 11) return raw;
+      const preferEight = raw.trim().startsWith("8");
+      return formatRuPhoneDigits(normalized, preferEight);
+    },
+  );
+  return withPhones.replace(/(\d{1,3}(?:[ \u00a0]\d{3})+|\d{4,})\s*₽/g, (_, amount: string) => {
+    const value = Number(amount.replace(/[ \u00a0]/g, ""));
+    if (!Number.isFinite(value)) return `${amount} ₽`;
+    return formatMoney(value);
+  });
+}
+
 export function toISODate(date: Date) {
   return date.toISOString();
 }

@@ -2,13 +2,14 @@ import Link from "next/link";
 import { getHomeData } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
 import { CLUB } from "@/lib/domain";
-import { formatDate, publicCity } from "@/lib/utils";
+import { formatClubName, formatDate, plural, pluralizeClubs, pluralizeTournaments, publicCity, readingTimeLabel } from "@/lib/utils";
 import { userMediaSrc } from "@/lib/media";
 import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
 import { toRankRows } from "@/components/otla/rank";
 import {
   capacityLabel,
   categoryName,
+  clubLabel,
   dayNum,
   feeLabel,
   fillPercent,
@@ -32,11 +33,11 @@ export default async function HomePage() {
   const tickerItems = [
     ...listing.slice(0, 4).map((item) => ({
       title: item.title,
-      meta: `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)} · ${categoryName(item.category)} · ${item.clubName || item.venue.name}`,
+      meta: `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)} · ${categoryName(item.category)} · ${clubLabel(item)}`,
     })),
     {
       title: `Сезон ${CLUB.season}`,
-      meta: `${data.stats.tournaments} турниров · ${data.stats.clubs} ${data.stats.clubs === 1 ? "клуб" : "клубов"}`,
+      meta: `${pluralizeTournaments(data.stats.tournaments)} · ${pluralizeClubs(data.stats.clubs)}`,
     },
   ];
   const rankRows = toRankRows(data.top);
@@ -48,8 +49,8 @@ export default async function HomePage() {
         <div className="hero-media">
           <OtlaImg src="/otla/img/hero-court.webp" alt="Синий теннисный корт с сеткой" fetchPriority="high" />
           <div className="hero-media-cap">
-            <b>{featured?.venue.name || "Корт лиги"}</b>
-            <span>{cities[0] || featured?.clubName || "OTLA"}</span>
+            <b>{formatClubName(featured?.venue.name) || "Корт лиги"}</b>
+            <span>{cities[0] || formatClubName(featured?.clubName) || "OTLA"}</span>
           </div>
         </div>
         <div className="wrap hero-in">
@@ -121,7 +122,7 @@ export default async function HomePage() {
                 <div className="feat-body">
                   <h3>{featured.title}</h3>
                   <div className="feat-meta">
-                    <span>{featured.clubName || featured.venue.name}</span>
+                    <span>{clubLabel(featured)}</span>
                     <span>{typeLabel(featured)} · {capacityLabel(featured)}</span>
                     <span>{feeLabel(featured)}</span>
                   </div>
@@ -141,7 +142,7 @@ export default async function HomePage() {
                       <div className="cal-info">
                         <span className="tag">{categoryName(item.category)}</span>
                         <span className="cal-name">{item.title}</span>
-                        <span className="cal-meta">{item.clubName || item.venue.name} · {typeLabel(item)} · {feeLabel(item)}</span>
+                        <span className="cal-meta">{clubLabel(item)} · {typeLabel(item)} · {feeLabel(item)}</span>
                       </div>
                       <div className="cal-side">
                         <span className={`cal-spots${spotsLabel(item).includes("лист") || occupied(item) / Math.max(item.maxParticipants, 1) > 0.7 ? " low" : ""}`}>{spotsLabel(item)}</span>
@@ -179,10 +180,10 @@ export default async function HomePage() {
             </figure>
 
             <div className="season-stats" data-reveal data-delay="2">
-              <div className="stat"><b>{data.stats.players}</b><span>игроков в рейтинге</span></div>
-              <div className="stat"><b>{data.stats.tournaments}</b><span>турниров в сезоне</span></div>
-              <div className="stat"><b>{String(data.stats.clubs).padStart(2, "0")}</b><span>клубов-партнёров</span></div>
-              <div className="stat"><b>{data.stats.completedTournaments}</b><span>завершённых турниров</span></div>
+              <div className="stat"><b>{data.stats.players}</b><span>{plural(data.stats.players, "игрок", "игрока", "игроков")} в рейтинге</span></div>
+              <div className="stat"><b>{data.stats.tournaments}</b><span>{plural(data.stats.tournaments, "турнир", "турнира", "турниров")} в сезоне</span></div>
+              <div className="stat"><b>{data.stats.clubs}</b><span>{plural(data.stats.clubs, "клуб", "клуба", "клубов")}-партнёров</span></div>
+              <div className="stat"><b>{data.stats.completedTournaments}</b><span>{plural(data.stats.completedTournaments, "завершённый турнир", "завершённых турнира", "завершённых турниров")}</span></div>
             </div>
           </div>
         </div>
@@ -211,7 +212,7 @@ export default async function HomePage() {
             <div className="sec-num">04 / Клубы</div>
             <h2 className="sec-title display">Корты, где идёт <em>игра</em></h2>
             <div className="sec-aside">
-              <p>Турниры лиги проходят на площадках клубов-организаторов. Имена клубов берутся из данных платформы.</p>
+              <p>Турниры лиги проходят на площадках клубов-организаторов.</p>
             </div>
           </header>
 
@@ -220,7 +221,7 @@ export default async function HomePage() {
               {data.clubs.map((club, index) => (
                 <Link className="club-row" href={`/clubs/${club.slug}`} key={club.id}>
                   <span className="idx">{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{club.name}</h3>
+                  <h3>{formatClubName(club.name)}</h3>
                   <span className="city">{publicCity(club.city) || "Площадка лиги"}</span>
                   <span className="metric">Открыть клуб</span>
                 </Link>
@@ -229,7 +230,7 @@ export default async function HomePage() {
             </div>
             <figure className="clubs-media" data-reveal data-delay="1">
               <OtlaImg src="/otla/img/balls.webp" alt="Теннисные мячи на синем корте" />
-              <figcaption><b>{data.clubs[0]?.name || "OTLA"}</b><span>{publicCity(data.clubs[0]?.city) || "сезон"}</span></figcaption>
+              <figcaption><b>{formatClubName(data.clubs[0]?.name) || "OTLA"}</b><span>{publicCity(data.clubs[0]?.city) || "сезон"}</span></figcaption>
             </figure>
           </div>
         </div>
@@ -253,14 +254,14 @@ export default async function HomePage() {
                   <span className="tag tag-solid">{news[0].tag || "Журнал"}</span>
                 </div>
                 <h3>{news[0].title}</h3>
-                <div className="meta"><span>{formatDate(news[0].publishedAt)}</span><span>{news[0].readingTime} минут чтения</span></div>
+                <div className="meta"><span>{formatDate(news[0].publishedAt)}</span><span>{readingTimeLabel(news[0].readingTime)}</span></div>
               </Link>
               <div className="journal-side" data-reveal data-delay="1">
                 {news.slice(1).map((post) => (
                   <Link className="journal-item" href={`/news/${post.slug}`} key={post.id}>
                     <div className="top"><b>{post.tag || "Лига"}</b><span>{formatDate(post.publishedAt)}</span></div>
                     <h3>{post.title}</h3>
-                    <p>{post.excerpt}</p>
+                    {post.excerpt && post.excerpt.trim() !== post.title.trim() ? <p>{post.excerpt}</p> : null}
                   </Link>
                 ))}
                 <Link className="link-line" href="/news">Весь журнал <ArrowIcon /></Link>

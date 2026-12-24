@@ -62,7 +62,7 @@ export function TournamentMatchBoard({
                 <p className="otla-board-live">
                   {liveHint}
                   {updatedAt
-                    ? ` · обновлено ${new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+                    ? ` · обновлено ${new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`
                     : ""}
                 </p>
               ) : null}
@@ -82,7 +82,7 @@ export function TournamentMatchBoard({
               <p className="otla-board-live">
                 {liveHint}
                 {updatedAt
-                  ? ` · обновлено ${new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+                  ? ` · обновлено ${new Date(updatedAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`
                   : ""}
               </p>
             ) : null}

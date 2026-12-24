@@ -1,7 +1,7 @@
 import { CATEGORY_BY_SLUG, TYPE_BY_VALUE } from "@/lib/domain";
 import { tournamentOccupiedCount } from "@/lib/api/tournaments";
 import type { CategorySlug, Tournament } from "@/lib/types";
-import { formatMoney, formatNumber, initials, plural } from "@/lib/utils";
+import { formatClubName, formatMoney, formatNumber, initials, plural } from "@/lib/utils";
 import { userMediaSrc } from "@/lib/media";
 import { mockPhoto } from "./icons";
 
@@ -44,7 +44,13 @@ export function freeSpots(tournament: Tournament) {
   return Math.max(0, tournament.maxParticipants - occupied(tournament));
 }
 
+export function clubLabel(tournament: Tournament) {
+  return formatClubName(tournament.clubName || tournament.venue.name);
+}
+
 export function spotsLabel(tournament: Tournament) {
+  if (tournament.status === "cancelled") return "отменён";
+  if (tournament.status === "completed") return "завершён";
   const free = freeSpots(tournament);
   const pairs = tournament.type === "doubles" || tournament.type === "mixed";
   if (free <= 0) return "лист ожидания";
