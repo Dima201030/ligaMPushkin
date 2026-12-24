@@ -220,9 +220,11 @@ export function RegistrationPanel({
         )}
       </div>
 
-      <div className="otla-reg-meter" aria-hidden="true">
-        <i style={{ width: `${filledPercent}%` }} />
-      </div>
+      {isCompleted ? null : (
+        <div className="otla-reg-meter" aria-hidden="true">
+          <i style={{ width: `${filledPercent}%` }} />
+        </div>
+      )}
       {isOpen && free === 0 ? (
         <p className="otla-reg-note">
           Свободных мест нет — новые заявки пойдут в лист ожидания.
@@ -248,19 +250,21 @@ export function RegistrationPanel({
         </div>
       ) : null}
 
-      <div className="otla-reg-meta">
-        <p>
-          Дедлайн регистрации: <b>{formatDateTime(tournament.registrationClosesAt)}</b>
-          {isOpen ? <> · {relativeDeadline(tournament.registrationClosesAt)}</> : null}
-        </p>
-        <p>
-          Уже заявлено:{" "}
-          <b>
-            {confirmed} из {tournament.maxParticipants}
-          </b>{" "}
-          {capacityWord}
-        </p>
-      </div>
+      {isCompleted ? null : (
+        <div className="otla-reg-meta">
+          <p>
+            Дедлайн регистрации: <b>{formatDateTime(tournament.registrationClosesAt)}</b>
+            {isOpen ? <> · {relativeDeadline(tournament.registrationClosesAt)}</> : null}
+          </p>
+          <p>
+            Уже заявлено:{" "}
+            <b>
+              {confirmed} из {tournament.maxParticipants}
+            </b>{" "}
+            {capacityWord}
+          </p>
+        </div>
+      )}
 
       <div>
         {isCompleted ? (

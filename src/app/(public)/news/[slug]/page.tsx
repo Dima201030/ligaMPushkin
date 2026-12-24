@@ -65,7 +65,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
                 <Link className="aj-row" href={`/news/${item.slug}`} key={item.id}>
                   <span className="date">{formatDate(item.publishedAt)}</span>
                   <h3>{item.title}</h3>
-                  <p>{item.excerpt}</p>
+                  {item.excerpt && item.excerpt.trim() !== item.title.trim() ? <p>{item.excerpt}</p> : null}
                   <span className="cat">{item.tag || "Лига"}</span>
                 </Link>
               ))}

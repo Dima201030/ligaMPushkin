@@ -28,12 +28,17 @@ export default async function HomePage() {
   const listing = data.upcoming.length > 0 ? data.upcoming : data.recent;
   const featured = listing[0] ?? data.heroTournament;
   const rest = listing.slice(1, 5);
-  const next = data.upcoming[0] ?? data.heroTournament;
+  const next = data.upcoming[0] ?? listing[0] ?? data.heroTournament;
   const cities = [...new Set(data.clubs.map((club) => publicCity(club.city)).filter(Boolean))];
   const tickerItems = [
     ...listing.slice(0, 4).map((item) => ({
       title: item.title,
-      meta: `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)} · ${categoryName(item.category)} · ${clubLabel(item)}`,
+      meta: [
+        `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)}`,
+        categoryName(item.category),
+        clubLabel(item),
+        item.status === "completed" ? "завершён" : item.status === "cancelled" ? "отменён" : "",
+      ].filter(Boolean).join(" · "),
     })),
     {
       title: `Сезон ${CLUB.season}`,
@@ -127,8 +132,10 @@ export default async function HomePage() {
                     <span>{feeLabel(featured)}</span>
                   </div>
                   <div className="spots">
-                    <div className="spots-head"><span><b>{occupied(featured)}</b> из {featured.maxParticipants} записано</span><span className="left">{spotsLabel(featured)}</span></div>
-                    <div className="bar"><i style={{ width: `${fillPercent(featured)}%` }} /></div>
+                    <div className="spots-head"><span>{featured.status === "completed" || featured.status === "cancelled" ? <><b>{occupied(featured)}</b> {featured.type === "doubles" || featured.type === "mixed" ? plural(occupied(featured), "пара", "пары", "пар") : plural(occupied(featured), "игрок", "игрока", "игроков")}</> : <><b>{occupied(featured)}</b> из {featured.maxParticipants} записано</>}</span><span className="left">{spotsLabel(featured)}</span></div>
+                    {featured.status === "completed" || featured.status === "cancelled" ? null : (
+                      <div className="bar"><i style={{ width: `${fillPercent(featured)}%` }} /></div>
+                    )}
                   </div>
                   <Link className="btn btn-primary" href={tournamentPath(featured.clubSlug, featured.slug)}>Открыть турнир <ArrowIcon /></Link>
                 </div>

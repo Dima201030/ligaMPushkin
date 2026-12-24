@@ -173,11 +173,15 @@ export function formatPublicCopy(text?: string | null) {
       return formatRuPhoneDigits(normalized, preferEight);
     },
   );
-  return withPhones.replace(/(\d{1,3}(?:[ \u00a0]\d{3})+|\d{4,})\s*₽/g, (_, amount: string) => {
+  const formatted = withPhones.replace(/(\d{1,3}(?:[ \u00a0]\d{3})+|\d{4,})\s*₽/g, (_, amount: string) => {
     const value = Number(amount.replace(/[ \u00a0]/g, ""));
     if (!Number.isFinite(value)) return `${amount} ₽`;
     return formatMoney(value);
   });
+  const trimmed = formatted.trimEnd();
+  const closed = trimmed.replace(/(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+$/u, "");
+  if (!trimmed || /[.!?…]$/.test(closed)) return formatted;
+  return `${trimmed}.`;
 }
 
 export function toISODate(date: Date) {
