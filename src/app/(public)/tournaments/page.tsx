@@ -4,6 +4,7 @@ import { fetchClubs } from "@/lib/api/clubs";
 import type { Tournament } from "@/lib/types";
 import { OtlaTournamentsBoard } from "@/components/otla/OtlaTournamentsBoard";
 import { CLUB } from "@/lib/domain";
+import { plural } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Календарь сезона",
@@ -34,8 +35,8 @@ export default async function TournamentsPage({
           <div className="hero-aside" data-reveal data-delay="1">
             <p>Все турниры лиги в одном списке: категория, клуб, формат и свободные места. Запись открывается за четыре недели до старта.</p>
             <div className="facts">
-              <span><b>{tournaments.length + finished.length}</b> турниров</span>
-              <span><b>{String(clubs.length).padStart(2, "0")}</b> клубов</span>
+              <span><b>{tournaments.length + finished.length}</b> {plural(tournaments.length + finished.length, "турнир", "турнира", "турниров")}</span>
+              <span><b>{clubs.length}</b> {plural(clubs.length, "клуб", "клуба", "клубов")}</span>
               <span>Сезон {CLUB.season}</span>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listNews } from "@/lib/data";
-import { formatDate } from "@/lib/utils";
+import { formatDate, readingTimeLabel } from "@/lib/utils";
 import { userMediaSrc } from "@/lib/media";
 import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
@@ -38,14 +38,14 @@ export default async function NewsPage() {
                   <span className="tag tag-solid">{featured.tag || "Журнал"}</span>
                 </div>
                 <h3>{featured.title}</h3>
-                <div className="meta"><span>{formatDate(featured.publishedAt)}</span><span>{featured.readingTime} минут чтения</span></div>
+                <div className="meta"><span>{formatDate(featured.publishedAt)}</span><span>{readingTimeLabel(featured.readingTime)}</span></div>
               </Link>
               <div className="journal-side" data-reveal data-delay="1">
                 {rest.map((post) => (
                   <Link className="journal-item" href={`/news/${post.slug}`} key={post.id}>
                     <div className="top"><b>{post.tag || "Лига"}</b><span>{formatDate(post.publishedAt)}</span></div>
                     <h3>{post.title}</h3>
-                    <p>{post.excerpt}</p>
+                    {post.excerpt && post.excerpt.trim() !== post.title.trim() ? <p>{post.excerpt}</p> : null}
                   </Link>
                 ))}
                 <Link className="link-line" href="/about#journal">О лиге <ArrowIcon /></Link>

@@ -5,7 +5,7 @@ import { fetchPublicClubCourts } from "@/lib/api/club-courts";
 import { fetchClubBySlug } from "@/lib/api/clubs";
 import { isPlatformClubSlug, normalizeClubSlug } from "@/lib/club/tenant";
 import { CLUB, SURFACE_LABEL } from "@/lib/domain";
-import { publicCity } from "@/lib/utils";
+import { formatClubName, publicCity } from "@/lib/utils";
 import { ArrowIcon } from "@/components/otla/icons";
 
 export async function generateMetadata({
@@ -19,8 +19,8 @@ export async function generateMetadata({
   const club = await fetchClubBySlug(slug, { absolute: true }).catch(() => null);
   if (!club) return { title: "Клуб не найден" };
   return {
-    title: club.name,
-    description: `${club.name} на ${CLUB.productName}: корты и турниры организатора.`,
+    title: formatClubName(club.name),
+    description: `${formatClubName(club.name)} на ${CLUB.productName}: корты и турниры организатора.`,
   };
 }
 
@@ -44,7 +44,7 @@ export default async function PublicClubPage({
       <section className="page-hero">
         <span className="ghost" aria-hidden="true">CLUB</span>
         <div className="wrap page-hero-in">
-          <h1 className="display" data-reveal>{club.name}</h1>
+          <h1 className="display" data-reveal>{formatClubName(club.name)}</h1>
           <div className="hero-aside" data-reveal data-delay="1">
             <p>
               {city
@@ -66,7 +66,6 @@ export default async function PublicClubPage({
                 <div className="achieve-row" key={court.id}>
                   <span className="year">{SURFACE_LABEL[court.surface]}</span>
                   <h3>{court.name}</h3>
-                  <span className="res">{SURFACE_LABEL[court.surface]}</span>
                 </div>
               ))}
             </div>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listPlayersWithRank } from "@/lib/data";
 import { categoryName, playerInitials } from "@/components/otla/helpers";
-import { formatNumber, formatRating } from "@/lib/utils";
+import { formatNumber, formatRating, publicCity } from "@/lib/utils";
 import { ArrowIcon } from "@/components/otla/icons";
 import { CATEGORIES } from "@/lib/domain";
 
@@ -39,7 +39,7 @@ export default async function PlayersPage() {
               <span className="pos">{row.rank || index + 1}</span>
               <span className="rank-player">
                 <span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{playerInitials(row.player.firstName, row.player.lastName)}</span>
-                <span><b>{row.player.firstName} {row.player.lastName}</b><small>{row.player.city || "OTLA"}</small></span>
+                <span><b>{row.player.firstName} {row.player.lastName}</b>{publicCity(row.player.city) ? <small>{publicCity(row.player.city)}</small> : null}</span>
               </span>
               <span className="rank-cat">{categoryName(row.player.category)}</span>
               <span className="tours">{row.player.tournamentsCount}</span>

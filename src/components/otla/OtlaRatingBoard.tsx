@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CATEGORIES } from "@/lib/domain";
-import { formatNumber, formatRating } from "@/lib/utils";
+import { formatClubName, formatNumber, formatRating, plural } from "@/lib/utils";
 import { ArrowIcon, TrendDown, TrendFlat, TrendUp } from "./icons";
 import { CLUB } from "@/lib/domain";
 import { OtlaFitText } from "./OtlaFitText";
@@ -117,7 +117,7 @@ export function OtlaRatingBoard({
                     <span className={`avatar${index === 0 ? " avatar--lg" : ""}${index === 2 ? " avatar--dark" : ""}`}>{row.initials}</span>
                     <div>
                       <OtlaFitText className="podium-name">{row.name}</OtlaFitText>
-                      <div className="podium-club">{row.club ? `${row.club} · ${row.cat}` : row.cat}</div>
+                      <div className="podium-club">{row.club || row.cat}</div>
                     </div>
                   </div>
                   <div className="podium-foot">
@@ -146,7 +146,7 @@ export function OtlaRatingBoard({
                   <span className="avatar avatar--lg">{leader.initials}</span>
                   <div>
                     <OtlaFitText className="leader-name">{leader.name}</OtlaFitText>
-                    <div className="leader-club">{leader.club ? `${leader.club} · ${leader.cat}` : leader.cat}</div>
+                    <div className="leader-club">{leader.club || leader.cat}</div>
                   </div>
                 </div>
                 <span className="tag tag-soft">#1</span>
@@ -162,7 +162,7 @@ export function OtlaRatingBoard({
                 </div>
               </div>
               <div className="leader-foot">
-                <span className="meta">{leader.tournaments > 0 ? `${leader.tournaments} турниров` : leader.cat}</span>
+                <span className="meta">{leader.tournaments > 0 ? `${leader.tournaments} ${plural(leader.tournaments, "турнир", "турнира", "турниров")}` : ""}</span>
                 <Link className="link-line" href={`/players/${leader.slug}`}>Профиль игрока <ArrowIcon /></Link>
               </div>
             </article>
@@ -179,7 +179,7 @@ export function OtlaRatingBoard({
               return (
                 <Link key={row.slug} className={`rank-row${index < 3 ? " is-top" : ""}`} href={`/players/${row.slug}`}>
                   <span className="pos">{String(index + 2).padStart(2, "0")}</span>
-                  <span className="rank-player"><span className={`avatar${index >= 2 ? " avatar--dark" : ""}`}>{row.initials}</span><span><b>{row.name}</b><small>{[row.club, row.tournaments > 0 ? `${row.tournaments} турниров` : row.cat].filter(Boolean).join(" · ")}</small></span></span>
+                  <span className="rank-player"><span className={`avatar${index >= 2 ? " avatar--dark" : ""}`}>{row.initials}</span><span><b>{row.name}</b><small>{[formatClubName(row.club), row.tournaments > 0 ? `${row.tournaments} ${plural(row.tournaments, "турнир", "турнира", "турниров")}` : ""].filter(Boolean).join(" · ")}</small></span></span>
                   <span className="rank-cat">{row.cat}</span>
                   <span className="num primary">{metric === "elo" ? formatRating(row.elo) : formatNumber(row.points)}</span>
                   <span className="num alt-col">{metric === "elo" ? formatNumber(row.points) : formatRating(row.elo)}</span>
@@ -218,7 +218,7 @@ export function OtlaRatingBoard({
                 return (
                   <Link key={row.slug} className={`rt-row${index < 3 ? " is-podium" : ""}`} href={`/players/${row.slug}`}>
                     <span className="pos">{index + 1}</span>
-                    <span className="rank-player"><span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{row.initials}</span><span><b>{row.name}</b><small>{row.club || row.cat}</small></span></span>
+                    <span className="rank-player"><span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{row.initials}</span><span><b>{row.name}</b>{formatClubName(row.club) ? <small>{formatClubName(row.club)}</small> : null}</span></span>
                     <span className="rank-cat">{row.cat}</span>
                     <span className="tours">{row.tournaments > 0 ? row.tournaments : "—"}</span>
                     <span className="num primary">{metric === "elo" ? formatRating(row.elo) : formatNumber(row.points)}</span>

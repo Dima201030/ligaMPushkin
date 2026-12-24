@@ -4,7 +4,7 @@ import { fetchClubs } from "@/lib/api/clubs";
 import { listNews } from "@/lib/data";
 import { getHomeData } from "@/lib/data";
 import { CLUB } from "@/lib/domain";
-import { formatDate, publicCity } from "@/lib/utils";
+import { formatClubName, formatDate, plural, publicCity } from "@/lib/utils";
 import { ArrowIcon, mockPhoto } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
 
@@ -32,9 +32,9 @@ export default async function AboutPage() {
             </div>
             <div className="about-hero-foot" data-reveal data-delay="1">
               <div className="about-facts">
-                <span><b>{home.stats.players}</b> игроков</span>
-                <span><b>{home.stats.tournaments}</b> турниров</span>
-                <span><b>{String(clubs.length).padStart(2, "0")}</b> клубов</span>
+                <span><b>{home.stats.players}</b> {plural(home.stats.players, "игрок", "игрока", "игроков")}</span>
+                <span><b>{home.stats.tournaments}</b> {plural(home.stats.tournaments, "турнир", "турнира", "турниров")}</span>
+                <span><b>{clubs.length}</b> {plural(clubs.length, "клуб", "клуба", "клубов")}</span>
               </div>
               <a className="link-line" href="#join">Как попасть в лигу <ArrowIcon /></a>
             </div>
@@ -67,7 +67,7 @@ export default async function AboutPage() {
           <div className="about-clubs-head" data-reveal>
             <div className="sec-num">02 / Клубы</div>
             <h2 className="display">Площадки <em>сезона</em></h2>
-            <p>Клубы-организаторы лиги. Названия и города берутся из данных платформы.</p>
+            <p>Клубы-организаторы лиги. У каждой площадки свои корты и свои турниры сезона.</p>
           </div>
           <div className="club-cards">
             {clubs.length === 0 ? <p className="otla-empty">Клубы появятся после публикации организаторов.</p> : null}
@@ -80,7 +80,7 @@ export default async function AboutPage() {
               >
                 <OtlaImg src={mockPhoto(index)} alt="" />
                 <span className="idx">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{club.name}</h3>
+                <h3>{formatClubName(club.name)}</h3>
                 <p>{publicCity(club.city) || "Площадка лиги"}</p>
               </Link>
             ))}
@@ -100,7 +100,7 @@ export default async function AboutPage() {
               <Link className="aj-row" href={`/news/${post.slug}`} key={post.id}>
                 <span className="date">{formatDate(post.publishedAt)}</span>
                 <h3>{post.title}</h3>
-                <p>{post.excerpt}</p>
+                {post.excerpt && post.excerpt.trim() !== post.title.trim() ? <p>{post.excerpt}</p> : null}
                 <span className="cat">{post.tag || "Лига"}</span>
               </Link>
             ))}

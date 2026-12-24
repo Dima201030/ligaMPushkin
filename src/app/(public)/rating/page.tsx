@@ -13,7 +13,7 @@ export default async function RatingPage() {
   return (
     <>
       <OtlaRatingBoard rows={toRankRows(page.rows)} mode="page" tournamentCount={home.stats.completedTournaments || home.stats.tournaments} />
-      <section className="how" id="how">
+      <section className="how" id="how" style={{ scrollMarginTop: 96 }}>
         <div className="wrap">
           <div className="how-head" data-reveal>
             <div className="sec-num">Как это считается</div>

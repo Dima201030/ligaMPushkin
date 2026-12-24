@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Lock, Star, Users } from "lucide-react";
 import type { Team, TeamTie } from "@/lib/types";
 import { getPublicTeams, getPublicTies } from "@/lib/api/teams";
-import { cn, formatDateTime } from "@/lib/utils";
+import { cn, formatCourtLabel, formatDateTime } from "@/lib/utils";
 import { canSeePublicLineup } from "@/components/domain/publicLineupVisibility";
 import { hideFinishedTournamentOpenPlaque } from "@/lib/domain";
 
@@ -179,14 +179,14 @@ function PublicTie({ tie, tournamentStatus }: { tie: TeamTie; tournamentStatus?:
             )}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.62rem] text-ink-muted">
-            <span>{tie.scheduledAt ? formatDateTime(tie.scheduledAt) : "Время уточняется"}</span>
-            {tie.court ? (
-              <>
-                <span className="text-ink-faint">·</span>
-                <span>{tie.court}</span>
-              </>
-            ) : null}
-            <span className="text-ink-faint">·</span>
+            {[
+              tie.scheduledAt ? formatDateTime(tie.scheduledAt) : tournamentStatus === "completed" ? "" : "Время уточняется",
+              formatCourtLabel(tie.court),
+            ]
+              .filter(Boolean)
+              .map((item) => (
+                <span key={item}>{item}</span>
+              ))}
             <span className="inline-flex items-center gap-1">
               <Lock className="size-2.5" aria-hidden="true" />
               {lineupStatus}

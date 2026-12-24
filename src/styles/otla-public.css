@@ -44,8 +44,8 @@
   --ink-4: #0f2039;
   --ice: #f1f6ff;
   --ice-2: #b6c5e1;
-  --ice-3: #7b8eaf;
-  --ice-4: #506483;
+  --ice-3: #b7c6de;
+  --ice-4: #9aadc8;
   --blue: #2a6bff;
   --blue-deep: #1846e8;
   --cyan: #4bd8ff;
@@ -81,6 +81,7 @@
 html:has(.otla-site),
 html:has(.otla-auth-page) {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;

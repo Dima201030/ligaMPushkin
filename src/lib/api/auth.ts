@@ -219,6 +219,7 @@ export async function registerAccount(
   });
 
   if (response.status === 201 && data?.user) {
+    invalidateClientSession();
     return { ok: true, user: mapUser(data.user) };
   }
 
@@ -250,6 +251,7 @@ export async function loginAccount(email: string, password: string): Promise<Log
   });
 
   if (response.ok && data && "user" in data && data.user) {
+    invalidateClientSession();
     return { ok: true, user: mapUser(data.user) };
   }
 
@@ -286,6 +288,7 @@ export async function loginAccount(email: string, password: string): Promise<Log
 }
 
 export async function logoutAccount(): Promise<void> {
+  invalidateClientSession();
   await request("/auth/logout", { method: "POST" });
 }
 
@@ -521,6 +524,21 @@ function mapMeSession(data: MePayload): MeSession {
   };
 }
 
+let clientSessionInflight: Promise<MeSession | null> | null = null;
+let clientSessionCache: { at: number; value: MeSession | null } | null = null;
+const CLIENT_SESSION_TTL_MS = 8_000;
+
+export function invalidateClientSession() {
+  clientSessionInflight = null;
+  clientSessionCache = null;
+}
+
+async function fetchClientSession(): Promise<MeSession | null> {
+  const { response, data } = await request<MePayload>("/auth/me");
+  if (!response.ok || !data?.user) return null;
+  return mapMeSession(data);
+}
+
 export async function fetchSession(): Promise<MeSession | null> {
   if (typeof window === "undefined") {
     try {
@@ -545,9 +563,20 @@ export async function fetchSession(): Promise<MeSession | null> {
       return null;
     }
   }
-  const { response, data } = await request<MePayload>("/auth/me");
-  if (!response.ok || !data?.user) return null;
-  return mapMeSession(data);
+  if (clientSessionCache && Date.now() - clientSessionCache.at < CLIENT_SESSION_TTL_MS) {
+    return clientSessionCache.value;
+  }
+  if (!clientSessionInflight) {
+    clientSessionInflight = fetchClientSession()
+      .then((value) => {
+        clientSessionCache = { at: Date.now(), value };
+        return value;
+      })
+      .finally(() => {
+        clientSessionInflight = null;
+      });
+  }
+  return clientSessionInflight;
 }
 
 export async function updateMyNotifications(

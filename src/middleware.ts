@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   CLUB_COOKIE,
   DEFAULT_CLUB_SLUG,
+  clubHomeRedirectPath,
   isPlatformClubSlug,
   keepsClubQuery,
   stripClubPrefix,
@@ -63,6 +64,13 @@ export function middleware(request: NextRequest) {
       return withClubCookie(NextResponse.redirect(url), DEFAULT_CLUB_SLUG);
     }
     return NextResponse.next();
+  }
+
+  const clubHome = !isAdminOtlaHost(host) ? clubHomeRedirectPath(pathname) : null;
+  if (clubHome) {
+    const url = request.nextUrl.clone();
+    url.pathname = clubHome;
+    return withClubCookie(NextResponse.redirect(url, 308), clubSlug || DEFAULT_CLUB_SLUG);
   }
 
   // Public pages still ignore ?club= so a query cannot become a site-wide

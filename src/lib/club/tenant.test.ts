@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clubHomeRedirectPath,
   clubPath,
   isPlatformClubName,
   isPlatformClubSlug,
@@ -110,6 +111,19 @@ describe("isPlatformClubSlug / isPlatformClubName", () => {
     expect(isPlatformClubName("Pairly")).toBe(true);
     expect(isPlatformClubName("OTLA")).toBe(true);
     expect(isPlatformClubName("Mr. Pushkin")).toBe(false);
+  });
+});
+
+describe("clubHomeRedirectPath", () => {
+  it("sends a bare club prefix to the public club page", () => {
+    expect(clubHomeRedirectPath("/c/mr-pushkin")).toBe("/clubs/mr-pushkin");
+    expect(clubHomeRedirectPath("/c/mr-pushkin/")).toBe("/clubs/mr-pushkin");
+  });
+
+  it("leaves tournament routes and other club prefixes alone", () => {
+    expect(clubHomeRedirectPath("/c/mr-pushkin/tournaments/winter-cup")).toBeNull();
+    expect(clubHomeRedirectPath("/c/mr-pushkin/rating")).toBeNull();
+    expect(clubHomeRedirectPath("/clubs/mr-pushkin")).toBeNull();
   });
 });
 
