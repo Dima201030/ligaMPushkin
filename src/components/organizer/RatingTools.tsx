@@ -43,19 +43,21 @@ export function RecalculateRating({
           <dd className="mt-1 text-sm tabular-nums">{formatNumber(playersCount)}</dd>
         </div>
       </dl>
-      <button type="button" className="btn btn-primary mt-4 w-full" onClick={run} disabled={busy || Boolean(done)}>
-        {done ? (
-          <>
-            <CheckCircle2 className="size-4" aria-hidden="true" />
-            Готово
-          </>
-        ) : (
-          <>
-            <RefreshCw className="size-4" aria-hidden="true" />
-            {busy ? "Пересчитываем…" : "Пересчитать сезон"}
-          </>
-        )}
-      </button>
+      <div className="calc-run">
+        <button type="button" className={`abtn abtn--primary${busy ? " is-busy" : ""}`} onClick={run} disabled={busy || Boolean(done)}>
+          {done ? (
+            <>
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+              Готово
+            </>
+          ) : (
+            <>
+              <RefreshCw className="size-4" aria-hidden="true" />
+              {busy ? "Пересчитываем…" : "Пересчитать сезон"}
+            </>
+          )}
+        </button>
+      </div>
       {error && <DemoNote className="mt-3">{error}</DemoNote>}
       {done && <DemoNote className="mt-3">{done}</DemoNote>}
     </div>

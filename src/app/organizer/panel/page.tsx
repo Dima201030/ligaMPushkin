@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MonitorPlay } from "lucide-react";
 import { listOrganizerTournaments } from "@/lib/data";
 import { formatDate, formatTime } from "@/lib/utils";
-import { StatusPill } from "@/components/ui/Badges";
+import { STATUS_BY_VALUE } from "@/lib/domain";
 import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
 import { requireAnyCapabilitySession } from "@/lib/organizer-access";
 
@@ -22,10 +21,10 @@ export default async function OrganizerPanelPage() {
     <>
       <OrganizerHeader
         eyebrow="Проведение"
-        title="Панель"
-        description="Отсюда открывается проведение турнира: сетка, счёт в клетках и завершение."
+        title="Панель турнира"
+        description="Отсюда открывается проведение: сетка, счёт в клетках и завершение."
       />
-      <div className="space-y-8 px-4 py-7 md:px-8 lg:px-10">
+      <div className="org-stack">
         <TournamentRunList title="Идут сейчас" items={live} empty="Сейчас нет турниров в статусе «идёт»." />
         <TournamentRunList title="Можно проводить" items={ready} empty="Нет турниров, готовых к проведению." />
         <TournamentRunList title="Остальные турниры" items={rest} empty="Других турниров нет." />
@@ -44,31 +43,33 @@ function TournamentRunList({
   empty: string;
 }) {
   return (
-    <Panel title={title} description={`${items.length} турниров`}>
+    <Panel title={title} description={`${items.length}`}>
       {items.length === 0 ? (
-        <p className="py-6 text-sm text-ink-muted">{empty}</p>
+        <p className="org-empty">{empty}</p>
       ) : (
-        <ul className="divide-y divide-line border-y border-line">
+        <div className="tlist">
           {items.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 text-[0.95rem] font-medium text-ink">
-                  <MonitorPlay className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                  {item.title}
-                </p>
-                <p className="mt-1 text-[0.68rem] uppercase tracking-[0.14em] text-ink-muted">
-                  {formatDate(item.startsAt)} · {formatTime(item.startsAt)}
-                </p>
+            <article key={item.id} className="trow trow--run">
+              <div className="trow-main">
+                <h3 className="trow-name">{item.title}</h3>
+                <div className="trow-meta">
+                  <span>
+                    {formatDate(item.startsAt)} · {formatTime(item.startsAt)}
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusPill status={item.status} />
-                <Link href={`/organizer/tournaments/${item.id}/live`} className="btn btn-primary btn-sm">
-                  Открыть панель
-                </Link>
+              <div className="trow-status">
+                <span className={item.status === "live" ? "pill pill--live" : "pill pill--muted"}>
+                  <i />
+                  {STATUS_BY_VALUE[item.status]?.label ?? item.status}
+                </span>
               </div>
-            </li>
+              <Link href={`/organizer/tournaments/${item.id}/live`} className="abtn abtn--primary abtn--sm">
+                Открыть панель
+              </Link>
+            </article>
           ))}
-        </ul>
+        </div>
       )}
     </Panel>
   );

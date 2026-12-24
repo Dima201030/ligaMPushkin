@@ -1,37 +1,79 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarPlus,
-  CircleDot,
-  ClipboardList,
-  Newspaper,
-  Plus,
-  Trophy,
-  UserCheck,
-  UserPlus,
-  Users,
-} from "lucide-react";
 import { getOrganizerDashboard } from "@/lib/data";
 import { tournamentOccupiedCount } from "@/lib/api/tournaments";
 import { STATUS_BY_VALUE } from "@/lib/domain";
-import { cn, formatDate, formatDateShort, formatTime, timeAgo } from "@/lib/utils";
-import { CategoryBadge, StatusPill } from "@/components/ui/Badges";
-import { MatchRow } from "@/components/domain/MatchRow";
-import { OrganizerHeader, Panel, MiniLabel } from "@/components/organizer/OrganizerUI";
-import { OrgStatCount } from "@/components/organizer/OrgStatCount";
-import { RegistrationsInbox } from "@/components/organizer/RegistrationsInbox";
-import { hasPeopleAdminAccess } from "@/lib/api/auth";
+import { formatDate, formatDateShort, formatTime, plural } from "@/lib/utils";
+import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
+import { hasCapability } from "@/lib/api/auth";
 import { requireOrganizerSession } from "@/lib/organizer-access";
+import { listOrganizerApplications } from "@/lib/api/auth";
+import type { Match, MatchSide } from "@/lib/types";
+
+function sideName(side: MatchSide) {
+  const names = (side.players ?? [])
+    .map((player) => `${player.lastName ?? ""} ${player.firstName ?? ""}`.trim())
+    .filter(Boolean);
+  return names.join(" / ") || side.label || "Участник";
+}
+
+function lastSet(match: Match) {
+  const sets = match.scoreSets ?? [];
+  return sets[sets.length - 1];
+}
+
+function statusPill(status: string) {
+  if (status === "live") return "pill pill--live";
+  if (status === "registration_open" || status === "registration_soon") return "pill pill--open";
+  if (status === "draft") return "pill pill--draft";
+  if (status === "completed") return "pill pill--done";
+  return "pill pill--muted";
+}
 
 export default async function OrganizerDashboardPage() {
   const session = await requireOrganizerSession();
-  const fullAccess = hasPeopleAdminAccess(session);
+  const canApplications = hasCapability(session, "applications");
+  const canCreate = hasCapability(session, "tournaments");
   const data = await getOrganizerDashboard();
+  const applications = canApplications ? await listOrganizerApplications().catch(() => []) : [];
+  const pendingApps = applications.filter((item) => item.status === "pending").length;
   const live = data.matches.filter((match) => match.status === "live");
-  const nextTournament = data.tournaments
-    .filter((item) => new Date(item.startsAt).getTime() > Date.now())
-    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0];
+  const featured = live[0] ?? null;
+  const upcoming = data.tournaments;
+  const today = data.matches.slice(0, 6);
+  const leader = data.top[0];
+  const queue = [
+    canApplications
+      ? {
+          href: "/organizer/applications",
+          n: pendingApps,
+          title: "Заявки игроков",
+          hint: pendingApps ? "Ждут подтверждения профиля" : "Новых заявок нет",
+          tone: pendingApps ? "qrow qrow--warn" : "qrow",
+        }
+      : null,
+    {
+      href: "/organizer/matches",
+      n: data.stats.missingScores,
+      title: "Матчи без счёта",
+      hint: data.stats.missingScores ? "Нужно внести результат" : "Все завершённые матчи со счётом",
+      tone: data.stats.missingScores ? "qrow qrow--live" : "qrow",
+    },
+    {
+      href: "/organizer/tournaments",
+      n: data.stats.drafts,
+      title: "Черновики турниров",
+      hint: data.stats.drafts ? "Ещё не опубликованы" : "Черновиков нет",
+      tone: "qrow",
+    },
+    {
+      href: "/organizer/players",
+      n: data.players.filter((player) => (player.verificationStatus ?? "pending") === "pending" && !player.isPlaceholder).length,
+      title: "Профили на проверке",
+      hint: "Игроки ждут подтверждения",
+      tone: "qrow",
+    },
+  ].filter(Boolean) as { href: string; n: number; title: string; hint: string; tone: string }[];
+  const queueTotal = queue.reduce((sum, item) => sum + item.n, 0);
 
   return (
     <>
@@ -39,336 +81,302 @@ export default async function OrganizerDashboardPage() {
         eyebrow={`Оперативный штаб · ${formatDate(new Date())}`}
         title="Обзор турниров"
         description={
-          fullAccess
-            ? "Всё, что требует внимания сегодня: новые заявки, матчи на корте и турниры, которые готовятся к старту."
-            : "Ограниченный кабинет организатора турниров: сетки, матчи, заявки на турнир и состав."
-        }
-        meta={
-          <span className="inline-flex items-center gap-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink-muted">
-            <CircleDot className="size-3.5 text-positive" aria-hidden="true" />
-            Сезон {new Date().getFullYear()}
-          </span>
+          live.length
+            ? `Сейчас на корте ${live.length} ${plural(live.length, "матч", "матча", "матчей")}. Всё, что требует решения, собрано на одном экране.`
+            : "Сейчас матчей на корте нет. Заявки, ближайшие турниры и очередь решений — на одном экране."
         }
         actions={
           <>
-            {fullAccess ? (
-              <Link href="/organizer/applications" className="btn btn-secondary btn-sm">
-                <UserCheck className="size-4" aria-hidden="true" />
-                Заявки игроков
+            {canApplications ? (
+              <Link href="/organizer/applications" className="abtn">
+                Заявки
+                {pendingApps ? <span className="adm-count">{pendingApps}</span> : null}
               </Link>
             ) : null}
-            <Link href="/organizer/tournaments/new" className="btn btn-primary btn-sm">
-              <Plus className="size-4" aria-hidden="true" />
-              Создать турнир
-            </Link>
-            <Link href="/" className="btn btn-secondary btn-sm">
+            {canCreate ? (
+              <Link href="/organizer/tournaments/new" className="abtn abtn--primary">
+                Создать турнир
+              </Link>
+            ) : null}
+            <a href="https://otla.space/" className="abtn">
               На сайт
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </Link>
+            </a>
           </>
         }
       />
 
-      <div className="space-y-8 px-4 py-7 md:px-8 lg:px-10">
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
-          <OrgStatCount
-            label="Игроки"
-            value={data.stats.players}
-            hint="в базе платформы"
-            icon={<Users className="size-4" />}
-          />
-          <OrgStatCount
-            label="Активные турниры"
-            value={data.stats.activeTournaments}
-            hint={live.length > 0 ? `${live.length} матчей идут сейчас` : "Матчи не начаты"}
-            hintTone={live.length > 0 ? "negative" : "muted"}
-            icon={<Trophy className="size-4" />}
-            tone="warning"
-          />
-          <OrgStatCount
-            label="В расписании"
-            value={data.stats.upcoming}
-            hint={nextTournament ? `Ближайший старт — ${formatDateShort(nextTournament.startsAt)}` : "Даты не назначены"}
-            icon={<CalendarPlus className="size-4" />}
-            tone="neutral"
-          />
-          <OrgStatCount
-            label="Завершено матчей"
-            value={data.stats.completedMatches}
-            hint={data.stats.missingScores > 0 ? `${data.stats.missingScores} без счёта` : "Все результаты внесены"}
-            hintTone={data.stats.missingScores > 0 ? "warning" : "positive"}
-            icon={<UserPlus className="size-4" />}
-            tone="positive"
-          />
-        </div>
-
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0 space-y-8">
-            <Panel
-              title="Заявки на подтверждение"
-              description="Свежие регистрации по всем турнирам"
-              action={
-                <div className="flex flex-wrap items-center gap-3">
-                  {data.registrations.length > 0 ? (
-                    <span className="badge badge-warning">{data.registrations.length} новых</span>
-                  ) : null}
-                  <Link href="/organizer/tournaments" className="link-arrow text-xs">
-                    Все турниры
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              }
-              flush
-            >
-              {data.registrations.length > 0 ? (
-                <RegistrationsInbox
-                  items={data.registrations.map((entry) => ({
-                    id: entry.id,
-                    playerName: `${entry.player.firstName} ${entry.player.lastName}`,
-                    firstName: entry.player.firstName,
-                    lastName: entry.player.lastName,
-                    tournamentSlug: entry.tournamentSlug,
-                    tournamentTitle: entry.tournamentTitle,
-                    status: entry.status,
-                    createdAt: entry.createdAt,
-                  }))}
-                />
-              ) : (
-                <p className="px-5 py-10 text-center text-sm text-ink-muted">
-                  Новых заявок нет. Заявки на аккаунты проверяются в разделе «Заявки игроков».
-                </p>
-              )}
-            </Panel>
-
-            <div className="grid gap-8 lg:grid-cols-2">
-              <Panel
-                title="На корте"
-                description={live.length > 0 ? `${live.length} матча идут сейчас` : "Сейчас игр нет"}
-                action={
-                  <Link href="/organizer/matches" className="link-arrow text-xs">
-                    К матчам
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                }
-                flush
-              >
-                <div className="divide-y divide-line">
-                  {live.length > 0 ? (
-                    live.map((match) => <MatchRow key={match.id} match={match} showTournament={false} />)
-                  ) : (
-                    <p className="px-5 py-10 text-center text-sm text-ink-muted">Сегодня матчей не запланировано.</p>
-                  )}
-                </div>
-              </Panel>
-
-              <Panel
-                title="Ближайшие турниры"
-                description="Готовность к старту и регистрация"
-                action={
-                  <Link href="/organizer/tournaments" className="link-arrow text-xs">
-                    Все
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                }
-                flush
-              >
-                <ul className="divide-y divide-line">
-                  {data.tournaments.map((tournament) => {
-                    const occupied = tournamentOccupiedCount(tournament);
-                    return (
-                      <li key={tournament.id}>
-                        <Link
-                          href={`/organizer/tournaments/${tournament.id}`}
-                          className="block py-3 transition-colors"
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <p className="truncate text-[0.8rem] font-bold text-ink">{tournament.title}</p>
-                            <StatusPill status={tournament.status} className="shrink-0" />
-                          </div>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[0.64rem] text-ink-muted">
-                            <span>{formatDateShort(tournament.startsAt)}</span>
-                            <span className="text-ink-faint">·</span>
-                            <CategoryBadge category={tournament.category} withName={false} />
-                            <span className="text-ink-faint">·</span>
-                            <span>
-                              {occupied}/{tournament.maxParticipants} участников
-                            </span>
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Panel>
+      <div className="ov">
+        {featured ? (
+          <section className="live" aria-label="Матч на корте">
+            <div className="live-bg" aria-hidden="true" />
+            <div className="live-top">
+              <div className="live-tags">
+                <span className="pill pill--live">
+                  <i />
+                  Идёт матч
+                </span>
+                <span className="live-comp">
+                  {featured.tournamentTitle}
+                  {featured.round ? ` · ${featured.round}` : ""}
+                </span>
+              </div>
+              <span className="live-meta">{featured.court || "Корт не указан"}</span>
             </div>
-
-            <Panel
-              title="Последние результаты"
-              description="Завершённые матчи и опубликованные счёты"
-              action={
-                <Link href="/organizer/matches" className="link-arrow text-xs">
-                  Внести счёт
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
+            <div className="live-board">
+              {[featured.side1, featured.side2].map((side, index) => {
+                const set = lastSet(featured);
+                const mine = index === 0 ? set?.side1 : set?.side2;
+                const other = index === 0 ? set?.side2 : set?.side1;
+                return (
+                  <div key={index} className={`lb-row${(mine ?? 0) > (other ?? 0) ? " is-ahead" : ""}`}>
+                    <span className="lb-seed">{side.seed ? String(side.seed).padStart(2, "0") : "—"}</span>
+                    <span className="lb-name">{sideName(side)}</span>
+                    <span className="lb-sets">
+                      <b>{mine ?? "—"}</b>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="live-foot">
+              <span className="live-now">
+                <i />
+                {featured.score || "Счёт ещё не внесён"}
+              </span>
+              <div className="live-actions">
+                <Link className="abtn abtn--primary abtn--sm" href={`/organizer/matches?tournament=${featured.tournamentId}`}>
+                  Открыть счёт
                 </Link>
-              }
-              flush
-            >
-              <div className="divide-y divide-line">
-                {data.results.slice(0, 4).map((match) => (
-                  <MatchRow key={match.id} match={match} />
-                ))}
+                <Link className="abtn abtn--sm" href={`/organizer/tournaments/${featured.tournamentId}/live`}>
+                  Панель
+                </Link>
               </div>
-            </Panel>
+            </div>
+          </section>
+        ) : (
+          <section className="live" aria-label="Матч на корте">
+            <div className="live-bg is-fallback" aria-hidden="true" />
+            <div className="live-top">
+              <div className="live-tags">
+                <span className="pill pill--muted">
+                  <i />
+                  Корт свободен
+                </span>
+                <span className="live-comp">Нет live-матчей</span>
+              </div>
+            </div>
+            <div className="live-board">
+              <p className="ahead-desc">Когда матч начнётся, табло появится здесь с реальными именами и счётом.</p>
+            </div>
+            <div className="live-foot">
+              <span className="live-now">Можно открыть расписание и внести результаты</span>
+              <div className="live-actions">
+                <Link className="abtn abtn--primary abtn--sm" href="/organizer/matches">
+                  Матчи и счёт
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <aside className="pnl queue" aria-label="Требуют внимания">
+          <div className="pnl-head">
+            <div>
+              <div className="pnl-eyebrow">Очередь решений</div>
+              <h2 className="pnl-title">Требуют внимания</h2>
+            </div>
+            <span className="queue-total">{queueTotal}</span>
           </div>
+          <div className="queue-list">
+            {queue.map((item) => (
+              <Link key={item.href} className={item.tone} href={item.href}>
+                <span className="qrow-n">{item.n}</span>
+                <span className="qrow-t">
+                  <b>{item.title}</b>
+                  <small>{item.hint}</small>
+                </span>
+                <span className="qrow-a">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 6 6 6-6 6" />
+                  </svg>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </aside>
 
-          <aside className="space-y-8">
-            <Panel title="Быстрые действия">
-              <div className="grid gap-2">
-                {[
-                  {
-                    href: "/organizer/tournaments/new",
-                    icon: CalendarPlus,
-                    label: "Создать турнир",
-                    hint: "Черновик за 2 минуты",
-                  },
-                  {
-                    href: "/organizer/bracket",
-                    icon: Trophy,
-                    label: "Сгенерировать сетку",
-                    hint: "Олимпийская, группы, круги",
-                  },
-                  {
-                    href: "/organizer/matches",
-                    icon: ClipboardList,
-                    label: "Внести результаты",
-                    hint:
-                      data.stats.missingScores > 0
-                        ? `${data.stats.missingScores} матчей без счёта`
-                        : "Все счёты внесены",
-                  },
-                  ...(fullAccess
-                    ? [
-                        {
-                          href: "/organizer/content",
-                          icon: Newspaper,
-                          label: "Опубликовать новость",
-                          hint: "Новости и страницы платформы",
-                        },
-                      ]
-                    : []),
-                ].map((action) => {
-                  const Icon = action.icon;
-                  return (
-                    <Link
-                      key={action.href}
-                      href={action.href}
-                      className="group flex items-center gap-3 border-b border-line py-3 transition-colors last:border-b-0"
-                    >
-                      <span className="shrink-0 text-ink-muted">
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[0.8rem] font-medium text-ink transition-opacity group-hover:opacity-60">{action.label}</span>
-                        <span className="block text-[0.64rem] text-ink-muted">{action.hint}</span>
-                      </span>
-                      <ArrowRight className="size-3.5 shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
-                    </Link>
-                  );
-                })}
-              </div>
-            </Panel>
+        <div className="statline">
+          <div className="stat">
+            <span className="stat-k">Игроки в базе</span>
+            <span className="stat-v">{data.stats.players}</span>
+            <span className="stat-h">активные профили платформы</span>
+          </div>
+          <div className="stat">
+            <span className="stat-k">Турниров</span>
+            <span className="stat-v">{data.stats.totalTournaments}</span>
+            <span className="stat-h">
+              <em>{data.stats.activeTournaments}</em> идут · {data.stats.drafts} черновиков
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-k">Завершено матчей</span>
+            <span className="stat-v">{data.stats.completedMatches}</span>
+            <span className="stat-h">
+              {data.stats.missingScores ? <em className="live-c">{data.stats.missingScores}</em> : <em>0</em>} без счёта
+            </span>
+          </div>
+          <div className="stat">
+            <span className="stat-k">Лидер рейтинга</span>
+            <span className="stat-v">{leader ? leader.points : "—"}</span>
+            <span className="stat-h">
+              {leader ? (
+                <>
+                  <em>
+                    {leader.player.lastName} {leader.player.firstName}
+                  </em>
+                  {leader.player.city ? ` · ${leader.player.city}` : ""}
+                </>
+              ) : (
+                "Пока нет строк рейтинга"
+              )}
+            </span>
+          </div>
+        </div>
 
-            {fullAccess ? (
-              <Panel title="Движение рейтинга" description="Изменения после последних турниров" flush>
-                <ul className="divide-y divide-line">
-                  {data.ratingHistory.slice(0, 4).map((entry) => (
-                    <li key={entry.id} className="py-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-[0.78rem] font-medium text-ink">{entry.match}</p>
-                          <p className="mt-0.5 text-[0.64rem] text-ink-muted">{entry.reason}</p>
-                        </div>
-                        <span
-                          className={cn(
-                            "shrink-0 text-[0.68rem] font-medium tabular-nums",
-                            entry.delta >= 0 ? "text-positive" : "text-negative",
-                          )}
-                        >
-                          {entry.delta > 0 ? "+" : ""}
-                          {entry.delta}
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <div className="border-t border-line py-3">
-                  <Link href="/organizer/ratings" className="link-arrow text-xs">
-                    Управление рейтингом
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </Panel>
-            ) : null}
-
-            <Panel title="Журнал изменений" description="Действия организаторов" flush>
-              <ul className="divide-y divide-line">
-                {data.audit.map((entry) => (
-                  <li key={entry.id} className="py-3">
-                    <div className="flex items-start gap-2.5">
-                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center border border-line text-[0.55rem] tabular-nums text-ink-muted">
-                        {entry.actor.charAt(0)}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[0.72rem] leading-snug text-ink-soft">
-                          <span className="font-bold text-ink">{entry.actor}</span> {entry.action.toLowerCase()}
-                        </p>
-                        <p className="mt-0.5 truncate text-[0.62rem] text-ink-muted">{entry.entity}</p>
-                      </div>
-                      <span className="shrink-0 text-[0.58rem] text-ink-faint">{timeAgo(entry.createdAt)}</span>
+        <section className="pnl ov-tours" aria-label="Ближайшие турниры">
+          <div className="pnl-head">
+            <div>
+              <div className="pnl-eyebrow">Календарь</div>
+              <h2 className="pnl-title">Ближайшие турниры</h2>
+              <p className="pnl-sub">Набор открыт, идут или готовятся к публикации</p>
+            </div>
+            <Link className="pnl-link" href="/organizer/tournaments">
+              Все турниры
+            </Link>
+          </div>
+          {upcoming.length === 0 ? (
+            <p className="org-empty">Ближайших турниров нет. Завершённые смотрите в реестре.</p>
+          ) : (
+            upcoming.map((tournament) => {
+              const occupied = tournamentOccupiedCount(tournament);
+              const fill = Math.min(100, Math.round((occupied / Math.max(1, tournament.maxParticipants)) * 100));
+              return (
+                <Link key={tournament.id} className="ovt-row" href={`/organizer/tournaments/${tournament.id}`}>
+                  <div className="ovt-main">
+                    <div className="ovt-name">
+                      {tournament.title}{" "}
+                      <small>
+                        {tournament.category} · {tournament.clubName || tournament.venue?.name || "клуб не указан"}
+                      </small>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
+                    <div className="ovt-sub">
+                      {formatDateShort(tournament.startsAt)}
+                      {tournament.venue?.name ? ` · ${tournament.venue.name}` : ""}
+                    </div>
+                  </div>
+                  <div className="ovt-dates">
+                    <b>Даты</b>
+                    {formatDateShort(tournament.startsAt)}
+                  </div>
+                  <div className="occ">
+                    <div className="occ-t">
+                      <span>
+                        <b>{occupied}</b> / {tournament.maxParticipants}
+                      </span>
+                    </div>
+                    <div className="occ-bar">
+                      <i style={{ width: `${fill}%` }} />
+                    </div>
+                  </div>
+                  <div className="ovt-status">
+                    <span className={statusPill(tournament.status)}>
+                      <i />
+                      {STATUS_BY_VALUE[tournament.status]?.label ?? tournament.status}
+                    </span>
+                  </div>
+                  <span className="ovt-arrow">→</span>
+                </Link>
+              );
+            })
+          )}
+        </section>
 
-            <Panel className="pt-4">
-              <MiniLabel>Сезон {new Date().getFullYear()}</MiniLabel>
-              <dl className="mt-3 space-y-2 text-[0.72rem]">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-ink-muted">Всего турниров</dt>
-                  <dd className="tabular-nums text-ink">{data.stats.totalTournaments}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-ink-muted">Идут сейчас</dt>
-                  <dd className="tabular-nums text-ink">{data.stats.activeTournaments}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-ink-muted">Черновики</dt>
-                  <dd className="tabular-nums text-ink">{data.stats.drafts}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-ink-muted">Скрыто с сайта</dt>
-                  <dd className="tabular-nums text-ink">{data.stats.hiddenTournaments}</dd>
-                </div>
-              </dl>
-            </Panel>
-          </aside>
-        </div>
+        <section className="pnl ov-day" aria-label="Матчи">
+          <div className="pnl-head">
+            <div>
+              <div className="pnl-eyebrow">Расписание</div>
+              <h2 className="pnl-title">Матчи</h2>
+            </div>
+            <Link className="pnl-link" href="/organizer/matches">
+              Все матчи
+            </Link>
+          </div>
+          {today.length === 0 ? (
+            <p className="org-empty">Нет live или запланированных матчей.</p>
+          ) : (
+            today.map((match) => (
+              <Link
+                key={match.id}
+                className={`day-row${match.status === "live" ? " is-live" : ""}`}
+                href={`/organizer/matches?tournament=${match.tournamentId}`}
+              >
+                <span className="day-t">
+                  <b>{match.scheduledAt ? formatTime(match.scheduledAt) : "—"}</b>
+                  <small>{match.court || "корт"}</small>
+                </span>
+                <span className="day-m">
+                  <b>
+                    {sideName(match.side1)} — {sideName(match.side2)}
+                  </b>
+                  <small>
+                    {match.round || match.stage} · {match.tournamentTitle}
+                  </small>
+                </span>
+                <span className="day-r">
+                  <span className="sc">{match.score || "—"}</span>
+                  <span className={`leg ${match.status === "live" ? "leg--live" : "leg--wait"}`}>
+                    <i />
+                    {match.status === "live" ? "Идёт" : "По плану"}
+                  </span>
+                </span>
+              </Link>
+            ))
+          )}
+        </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[0.66rem] text-ink-muted">
-          <span>Данные обновлены {formatTime(new Date())}</span>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5",
-              data.stats.activeTournaments > 0 && "font-medium text-negative",
-            )}
-          >
-            <Trophy className="size-3.5" aria-hidden="true" />
-            {data.stats.activeTournaments > 0
-              ? `${STATUS_BY_VALUE.live.label}: ${data.stats.activeTournaments}`
-              : "Активных турниров нет"}
-          </span>
-        </div>
+        <section className="pnl feed" aria-label="Последние результаты">
+          <div className="pnl-head">
+            <div>
+              <div className="pnl-eyebrow">Хроника</div>
+              <h2 className="pnl-title">Последние результаты</h2>
+            </div>
+            <Link className="pnl-link" href="/organizer/audit">
+              Журнал действий
+            </Link>
+          </div>
+          {data.results.length === 0 ? (
+            <p className="org-empty">Завершённых матчей пока нет.</p>
+          ) : (
+            <div className="feed-grid">
+              {data.results.slice(0, 5).map((match) => (
+                <article key={match.id} className="feed-item feed-item--ok">
+                  <span className="feed-top">
+                    <i />
+                    {match.tournamentTitle}
+                  </span>
+                  <p>
+                    <b>
+                      {sideName(match.side1)} — {sideName(match.side2)}
+                    </b>
+                    {match.score ? ` · ${match.score}` : ""}
+                  </p>
+                  <small>{match.round || match.stage}</small>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </>
   );

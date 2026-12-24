@@ -1,0 +1,4270 @@
+/* ==========================================================================
+   OTLA — Кабинет организатора
+   "Диспетчерская турнира": тёмная консоль, табло, пульт счёта, сетка.
+   Та же палитра и шрифты, что и на публичном сайте, но плотнее и утилитарнее.
+   ========================================================================== */
+
+@font-face{
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/otla/fonts/manrope-cyr.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face{
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/otla/fonts/manrope-lat.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/otla/fonts/unbounded-cyr.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face{
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/otla/fonts/unbounded-lat.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.otla-admin{
+  --ink: #050a17;
+  --ink-2: #070f1f;
+  --ink-3: #0a162b;
+  --ink-4: #0f2039;
+  --ice: #f1f6ff;
+  --ice-2: #b6c5e1;
+  --ice-3: #7b8eaf;
+  --ice-4: #586c8d;
+  --blue: #2a6bff;
+  --blue-deep: #1846e8;
+  --cyan: #4bd8ff;
+  --grad: linear-gradient(105deg, #1a48ff 0%, #2e7bff 48%, #4fd9ff 100%);
+  --line: rgba(163, 198, 255, 0.13);
+  --line-2: rgba(163, 198, 255, 0.27);
+  --ok: #3ee0a1;
+  --ok-ink: #8bf0c6;
+  --ok-soft: rgba(62, 224, 161, 0.1);
+  --warn: #ffb454;
+  --warn-ink: #ffc878;
+  --warn-soft: rgba(255, 180, 84, 0.1);
+  --bad: #ff7b8d;
+  --bad-ink: #ff9aa8;
+  --bad-soft: rgba(255, 123, 141, 0.1);
+  --live: #4bd8ff;
+  --font-ui: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Manrope", sans-serif;
+  --sb: 256px;
+  --tb: 62px;
+  --pad: clamp(16px, 2.5vw, 36px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otla-admin, .otla-admin *, .otla-admin *::before, .otla-admin *::after{
+  box-sizing: border-box;
+}
+
+html:has(.otla-admin), html:has(.otla-admin) body{
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  background: #050a17;
+  color: #f1f6ff;
+}
+
+.otla-admin{
+  background: var(--ink);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.otla-admin a{
+  color: inherit;
+  text-decoration: none;
+}
+
+.otla-admin button{
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.otla-admin input, .otla-admin select{
+  font: inherit;
+  color: inherit;
+}
+
+.otla-admin img, .otla-admin svg{
+  display: block;
+}
+
+.otla-admin img{
+  max-width: 100%;
+}
+
+.otla-admin ul, .otla-admin ol{
+  list-style: none;
+}
+
+.otla-admin [hidden]{
+  display: none !important;
+}
+
+.otla-admin ::selection{
+  background: var(--blue);
+  color: #fff;
+}
+
+.otla-admin :focus-visible{
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+
+.otla-admin .adm{
+  display: grid;
+  grid-template-columns: var(--sb) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.otla-admin .adm-scrim{
+  display: none;
+}
+
+.otla-admin .adm-side{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background:
+    radial-gradient(360px 240px at 0% 0%, rgba(42, 107, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, #060d1d 0%, #040915 100%);
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 198, 255, 0.2) transparent;
+}
+
+.otla-admin .adm-brand{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px 18px;
+}
+
+.otla-admin .adm-logo{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+}
+
+.otla-admin .adm-logo svg{
+  width: 46px;
+  height: 28px;
+}
+
+.otla-admin .adm-logo span{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.otla-admin .adm-brand-note{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-admin .adm-brand-note::before{
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--cyan);
+}
+
+.otla-admin .adm-ctx{
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 16px;
+  margin: 0 22px 8px;
+  padding: 12px 0 14px;
+  border-block: 1px solid var(--line);
+}
+
+.otla-admin .adm-ctx div{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.otla-admin .adm-ctx .k{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .adm-ctx b{
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-admin .adm-nav{
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px 12px 24px;
+  flex: 1;
+}
+
+.otla-admin .adm-nav-group{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.otla-admin .adm-nav-label{
+  padding: 0 10px 8px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .adm-nav-link{
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ice-3);
+  transition: color 0.25s, background 0.25s;
+}
+
+.otla-admin .adm-nav-link svg{
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.otla-admin .adm-nav-link::before{
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--grad);
+  transform: scaleY(0);
+  transition: transform 0.3s var(--ease);
+}
+
+.otla-admin .adm-nav-link:hover{
+  color: var(--ice);
+  background: rgba(42, 107, 255, 0.07);
+}
+
+.otla-admin .adm-nav-link.is-active{
+  color: var(--ice);
+  background: linear-gradient(90deg, rgba(42, 107, 255, 0.2), rgba(42, 107, 255, 0.02) 80%);
+}
+
+.otla-admin .adm-nav-link.is-active::before{
+  transform: scaleY(1);
+}
+
+.otla-admin .adm-nav-link.is-active svg{
+  color: var(--cyan);
+  opacity: 1;
+}
+
+.otla-admin .adm-nav-link > span{
+  flex: 1;
+}
+
+.otla-admin .adm-count{
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  background: var(--warn);
+  color: #1a1204;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+}
+
+.otla-admin .adm-live-tag{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.5px;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: 0.16em;
+  color: var(--cyan);
+}
+
+.otla-admin .adm-live-tag i{
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 0 rgba(75, 216, 255, 0.6);
+  animation: admPulse 1.8s infinite;
+}
+
+.otla-admin .adm-side-foot{
+  padding: 16px 22px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .adm-user{
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.otla-admin .adm-ava{
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--grad);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.otla-admin .adm-ava--dark{
+  background: linear-gradient(160deg, #17325f, #0a1730);
+  border: 1px solid var(--line-2);
+  color: var(--ice-2);
+}
+
+.otla-admin .adm-ava--lg{
+  width: 52px;
+  height: 52px;
+  font-size: 15px;
+}
+
+.otla-admin .adm-ava--sm{
+  width: 32px;
+  height: 32px;
+  font-size: 10.5px;
+}
+
+.otla-admin .adm-user-t{
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.otla-admin .adm-user-t b{
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .adm-user-t small{
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .adm-site-link{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  transition: color 0.25s;
+}
+
+.otla-admin .adm-site-link svg{
+  width: 13px;
+  height: 13px;
+  transition: transform 0.3s var(--ease);
+}
+
+.otla-admin .adm-site-link:hover{
+  color: var(--ice);
+}
+
+.otla-admin .adm-site-link:hover svg{
+  transform: translate(2px, -2px);
+}
+
+.otla-admin .adm-main{
+  position: relative;
+  min-width: 0;
+  background-image:
+    radial-gradient(1000px 480px at 82% -8%, rgba(42, 107, 255, 0.2), transparent 62%),
+    linear-gradient(rgba(163, 198, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163, 198, 255, 0.028) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+}
+
+.otla-admin .adm-top{
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--tb);
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: rgba(5, 10, 23, 0.8);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.otla-admin .adm-top-l{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.otla-admin .adm-burger{
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-2);
+}
+
+.otla-admin .adm-burger span{
+  width: 16px;
+  height: 1.5px;
+  background: var(--ice);
+}
+
+.otla-admin .adm-crumb{
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .adm-crumb i{
+  font-style: normal;
+  color: var(--ice-4);
+}
+
+.otla-admin .adm-crumb b{
+  color: var(--ice);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .adm-top-r{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.otla-admin .adm-date{
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  white-space: nowrap;
+}
+
+.otla-admin .adm-livepill{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(79, 217, 255, 0.4);
+  background: rgba(79, 217, 255, 0.08);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8feaff;
+  white-space: nowrap;
+  transition: background 0.25s;
+}
+
+.otla-admin .adm-livepill:hover{
+  background: rgba(79, 217, 255, 0.16);
+}
+
+.otla-admin .adm-livepill i{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: admPulse 1.8s infinite;
+}
+
+.otla-admin .adm-livepill.is-done{
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ice-3);
+}
+
+.otla-admin .adm-livepill.is-done i{
+  background: var(--ice-4);
+  animation: none;
+}
+
+.otla-admin .adm-bell{
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--ice-2);
+  transition: color 0.25s;
+}
+
+.otla-admin .adm-bell svg{
+  width: 18px;
+  height: 18px;
+}
+
+.otla-admin .adm-bell em{
+  position: absolute;
+  top: -1px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--warn);
+  color: #1a1204;
+  font-size: 9px;
+  font-weight: 800;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.otla-admin .adm-bell:hover{
+  color: var(--ice);
+}
+
+.otla-admin .adm-content{
+  padding: 26px var(--pad) 64px;
+  max-width: 1540px;
+}
+
+@keyframes admPulse{
+  0% {
+    box-shadow: 0 0 0 0 rgba(75, 216, 255, 0.55);
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(75, 216, 255, 0);
+    opacity: 0.75;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(75, 216, 255, 0);
+    opacity: 1;
+  }
+}
+
+/* ── Page head ─────────────────────────────────────────────────────── */
+
+.otla-admin .ahead{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.otla-admin .ahead-main{
+  min-width: 0;
+}
+
+.otla-admin .ahead-eyebrow{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-admin .ahead-eyebrow::before{
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--cyan);
+  flex-shrink: 0;
+}
+
+.otla-admin .ahead-title{
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(28px, 3.3vw, 48px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.otla-admin .ahead-title em{
+  font-style: inherit;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.otla-admin .ahead-desc{
+  margin-top: 12px;
+  max-width: 66ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ice-2);
+}
+
+.otla-admin .ahead-actions{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otla-admin .ahead-back{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  transition: color 0.25s;
+}
+
+.otla-admin .ahead-back svg{
+  width: 13px;
+  height: 13px;
+  transition: transform 0.3s var(--ease);
+}
+
+.otla-admin .ahead-back:hover{
+  color: var(--ice);
+}
+
+.otla-admin .ahead-back:hover svg{
+  transform: translateX(-3px);
+}
+
+.otla-admin .ahead-tags{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin-top: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+/* ── Buttons, pills, tags ──────────────────────────────────────────── */
+
+.otla-admin .abtn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  background: rgba(7, 15, 31, 0.35);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s, transform 0.3s var(--ease);
+}
+
+.otla-admin .abtn svg{
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.otla-admin .abtn:hover{
+  border-color: rgba(163, 198, 255, 0.55);
+  background: rgba(42, 107, 255, 0.12);
+}
+
+.otla-admin .abtn:active{
+  transform: translateY(1px);
+}
+
+.otla-admin .abtn:disabled{
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.otla-admin .abtn--primary{
+  border-color: transparent;
+  background: var(--grad);
+  color: #fff;
+  padding: 0 18px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
+.otla-admin .abtn--primary:hover{
+  background: var(--grad);
+  filter: brightness(1.1);
+}
+
+.otla-admin .abtn--ok{
+  border-color: rgba(62, 224, 161, 0.42);
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+
+.otla-admin .abtn--ok:hover{
+  border-color: rgba(62, 224, 161, 0.7);
+  background: rgba(62, 224, 161, 0.18);
+}
+
+.otla-admin .abtn--bad{
+  border-color: rgba(255, 123, 141, 0.32);
+  background: transparent;
+  color: var(--bad-ink);
+}
+
+.otla-admin .abtn--bad:hover{
+  border-color: rgba(255, 123, 141, 0.6);
+  background: var(--bad-soft);
+}
+
+.otla-admin .abtn--sm{
+  height: 32px;
+  padding: 0 12px;
+  font-size: 9.5px;
+  gap: 6px;
+}
+
+.otla-admin .abtn--sm svg{
+  width: 12px;
+  height: 12px;
+}
+
+.otla-admin .abtn--lg{
+  height: 46px;
+  padding: 0 22px;
+  font-size: 11px;
+}
+
+.otla-admin .abtn--square{
+  width: 38px;
+  padding: 0;
+}
+
+.otla-admin .abtn--sm.abtn--square{
+  width: 32px;
+}
+
+.otla-admin .pill{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-2);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ice-2);
+}
+
+.otla-admin .pill i{
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.otla-admin .pill--live{
+  color: #8feaff;
+  border-color: rgba(79, 217, 255, 0.5);
+  background: rgba(79, 217, 255, 0.1);
+}
+
+.otla-admin .pill--live i{
+  animation: admPulse 1.8s infinite;
+}
+
+.otla-admin .pill--open{
+  color: var(--ok-ink);
+  border-color: rgba(62, 224, 161, 0.36);
+  background: var(--ok-soft);
+}
+
+.otla-admin .pill--warn{
+  color: var(--warn-ink);
+  border-color: rgba(255, 180, 84, 0.4);
+  background: var(--warn-soft);
+}
+
+.otla-admin .pill--bad{
+  color: var(--bad-ink);
+  border-color: rgba(255, 123, 141, 0.36);
+  background: var(--bad-soft);
+}
+
+.otla-admin .pill--muted{
+  color: var(--ice-3);
+  border-color: var(--line);
+}
+
+.otla-admin .pill--draft{
+  color: var(--ice-3);
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: transparent;
+}
+
+.otla-admin .pill--done{
+  color: var(--ice-2);
+  border-color: var(--line);
+  background: rgba(7, 15, 31, 0.5);
+}
+
+.otla-admin .pill--solid{
+  border-color: transparent;
+  background: var(--ice);
+  color: #06122b;
+}
+
+.otla-admin .cat{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-admin .cat::before{
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--ice-3);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.otla-admin .cat[data-cat="masters"]::before{ background: #5adcff; }
+.otla-admin .cat[data-cat="challenger"]::before{ background: #7c9dff; }
+.otla-admin .cat[data-cat="futures"]::before{ background: #a29bff; }
+.otla-admin .cat[data-cat="rookies"]::before{ background: #5fe3b5; }
+.otla-admin .cat[data-cat="beginners"]::before{ background: #ffb454; }
+.otla-admin .cat[data-cat="newcomers"]::before{ background: #b6c5e1; }
+
+.otla-admin .live-dot{
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: admPulse 1.8s infinite;
+}
+
+/* ── Panels ────────────────────────────────────────────────────────── */
+
+.otla-admin .pnl{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(11, 25, 50, 0.72) 0%, rgba(7, 15, 31, 0.62) 100%);
+}
+
+.otla-admin .pnl--cut{
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+
+.otla-admin .pnl-head{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .pnl-eyebrow{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 7px;
+}
+
+.otla-admin .pnl-title{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-admin .pnl-sub{
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ice-3);
+}
+
+.otla-admin .pnl-body{
+  padding: 20px 22px;
+}
+
+.otla-admin .pnl-body--flush{
+  padding: 0;
+}
+
+.otla-admin .pnl-link{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+
+.otla-admin .pnl-link svg{
+  width: 12px;
+  height: 12px;
+  transition: transform 0.3s var(--ease);
+}
+
+.otla-admin .pnl-link:hover{
+  color: var(--cyan);
+}
+
+.otla-admin .pnl-link:hover svg{
+  transform: translateX(3px);
+}
+
+.otla-admin .leg{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  white-space: nowrap;
+}
+
+.otla-admin .leg i{
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ice-4);
+}
+
+.otla-admin .leg--live i{ background: var(--cyan); animation: admPulse 1.8s infinite; }
+.otla-admin .leg--done i{ background: var(--ice-3); }
+.otla-admin .leg--wait i{ background: transparent; border: 1px solid var(--ice-3); }
+
+/* ── Toast ─────────────────────────────────────────────────────────── */
+
+.otla-admin .atoast{
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 400;
+  transform: translate(-50%, 24px);
+  max-width: min(92vw, 520px);
+  padding: 13px 18px;
+  border: 1px solid rgba(79, 217, 255, 0.4);
+  background: #0a1730;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ice);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.4s var(--ease);
+}
+
+.otla-admin .atoast.is-on{
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Overview
+   ========================================================================== */
+
+.otla-admin .ov{
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Live match hero */
+.otla-admin .live{
+  grid-column: span 8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 344px;
+  padding: 22px 24px 20px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(79, 217, 255, 0.32);
+}
+
+.otla-admin .live-bg{
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("/otla/img/serve-duo.webp") 50% 24% / cover no-repeat;
+  filter: saturate(1.05);
+  transform: scale(1.02);
+}
+
+.otla-admin .live::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(4, 9, 22, 0.97) 0%, rgba(4, 9, 22, 0.86) 40%, rgba(4, 9, 22, 0.34) 100%),
+    linear-gradient(0deg, rgba(4, 9, 22, 0.9) 0%, rgba(4, 9, 22, 0.04) 52%),
+    radial-gradient(420px 260px at 88% 12%, rgba(79, 217, 255, 0.2), transparent 70%);
+}
+
+.otla-admin .live-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.otla-admin .live-tags{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.otla-admin .live-comp{
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-admin .live-meta{
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-admin .live-board{
+  margin-block: auto;
+  padding-block: 18px 14px;
+  max-width: 620px;
+}
+
+.otla-admin .lb-row{
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(163, 198, 255, 0.16);
+}
+
+.otla-admin .lb-row:first-child{
+  border-top: 1px solid rgba(163, 198, 255, 0.16);
+}
+
+.otla-admin .lb-seed{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ice-3);
+}
+
+.otla-admin .lb-name{
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: clamp(18px, 1.9vw, 26px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  transition: color 0.3s;
+}
+
+.otla-admin .lb-name em{
+  font-style: inherit;
+  font-size: 0.62em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ice-3);
+}
+
+.otla-admin .lb-row.is-ahead .lb-name, .otla-admin .lb-row.is-serving .lb-name{
+  color: var(--ice);
+}
+
+.otla-admin .lb-row.is-serving .lb-name::before{
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  align-self: center;
+  box-shadow: 0 0 12px rgba(75, 216, 255, 0.8);
+  flex-shrink: 0;
+}
+
+.otla-admin .lb-sets{
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.otla-admin .lb-sets i{
+  font-style: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ice-4);
+}
+
+.otla-admin .lb-row.is-ahead .lb-sets i{
+  color: var(--ice);
+}
+
+.otla-admin .lb-sets b{
+  font-size: 42px;
+  font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-left: 2px;
+}
+
+.otla-admin .live-foot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid rgba(163, 198, 255, 0.16);
+}
+
+.otla-admin .live-now{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ice-2);
+}
+
+.otla-admin .live-now i{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: admPulse 1.8s infinite;
+  flex-shrink: 0;
+}
+
+.otla-admin .live-actions{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Attention queue */
+.otla-admin .queue{
+  grid-column: span 4;
+}
+
+.otla-admin .queue-total{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(163, 198, 255, 0.5);
+}
+
+.otla-admin .queue-list{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.otla-admin .qrow{
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.25s, padding-left 0.35s var(--ease);
+}
+
+.otla-admin .qrow:last-child{
+  border-bottom: 0;
+}
+
+.otla-admin .qrow:hover{
+  background: rgba(42, 107, 255, 0.09);
+  padding-left: 26px;
+}
+
+.otla-admin .qrow-n{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ice-3);
+}
+
+.otla-admin .qrow--warn .qrow-n{
+  color: var(--warn);
+}
+
+.otla-admin .qrow--live .qrow-n{
+  color: var(--cyan);
+}
+
+.otla-admin .qrow-t{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.otla-admin .qrow-t b{
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.otla-admin .qrow-t small{
+  font-size: 11px;
+  color: var(--ice-3);
+  line-height: 1.4;
+}
+
+.otla-admin .qrow-a{
+  color: var(--ice-4);
+  transition: color 0.25s, transform 0.3s var(--ease);
+}
+
+.otla-admin .qrow-a svg{
+  width: 14px;
+  height: 14px;
+}
+
+.otla-admin .qrow:hover .qrow-a{
+  color: var(--cyan);
+  transform: translateX(3px);
+}
+
+/* Stats strip */
+.otla-admin .statline{
+  grid-column: span 12;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  margin-block: 2px;
+}
+
+.otla-admin .stat{
+  position: relative;
+  padding: 20px 22px 18px;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.otla-admin .stat:first-child{
+  border-left: 0;
+  padding-left: 0;
+}
+
+.otla-admin .stat-k{
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .stat-v{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(34px, 3.6vw, 54px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff 14%, #93b5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.otla-admin .stat-h{
+  font-size: 11px;
+  color: var(--ice-3);
+  line-height: 1.4;
+}
+
+.otla-admin .stat-h em{
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ice-2);
+}
+
+.otla-admin .stat-h em.up{
+  color: var(--ok-ink);
+}
+
+.otla-admin .stat-h em.live-c{
+  color: var(--cyan);
+}
+
+/* Overview tournaments */
+.otla-admin .ov-tours{
+  grid-column: span 8;
+}
+
+.otla-admin .ovt-row{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px 148px 132px 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.25s;
+}
+
+.otla-admin .ovt-row:last-child{
+  border-bottom: 0;
+}
+
+.otla-admin .ovt-row:hover{
+  background: rgba(42, 107, 255, 0.07);
+}
+
+.otla-admin .ovt-main{
+  min-width: 0;
+}
+
+.otla-admin .ovt-name{
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.otla-admin .ovt-name small{
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .ovt-sub{
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .ovt-dates{
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ice-2);
+  line-height: 1.35;
+}
+
+.otla-admin .ovt-dates b{
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+  margin-bottom: 2px;
+}
+
+.otla-admin .occ{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.otla-admin .occ-t{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ice-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.otla-admin .occ-t b{
+  color: var(--ice);
+  font-weight: 700;
+}
+
+.otla-admin .occ-bar{
+  height: 3px;
+  background: rgba(163, 198, 255, 0.14);
+  overflow: hidden;
+}
+
+.otla-admin .occ-bar i{
+  display: block;
+  height: 100%;
+  background: var(--grad);
+}
+
+.otla-admin .occ-bar.is-full i{
+  background: linear-gradient(105deg, #1a48ff, #4fd9ff);
+}
+
+.otla-admin .ovt-arrow{
+  color: var(--ice-4);
+  justify-self: end;
+  transition: color 0.25s, transform 0.3s var(--ease);
+}
+
+.otla-admin .ovt-arrow svg{
+  width: 15px;
+  height: 15px;
+}
+
+.otla-admin .ovt-row:hover .ovt-arrow{
+  color: var(--cyan);
+  transform: translateX(3px);
+}
+
+/* Today list */
+.otla-admin .ov-day{
+  grid-column: span 4;
+}
+
+.otla-admin .day-row{
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.25s;
+}
+
+.otla-admin .day-row:last-child{
+  border-bottom: 0;
+}
+
+.otla-admin .day-row:hover{
+  background: rgba(42, 107, 255, 0.07);
+}
+
+.otla-admin .day-row.is-live{
+  background: linear-gradient(90deg, rgba(42, 107, 255, 0.16), rgba(42, 107, 255, 0) 80%);
+}
+
+.otla-admin .day-t{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.otla-admin .day-t b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.otla-admin .day-t small{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .day-m{
+  min-width: 0;
+}
+
+.otla-admin .day-m b{
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .day-m small{
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .day-r{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.otla-admin .day-r .sc{
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ice-2);
+  white-space: nowrap;
+}
+
+.otla-admin .day-row.is-live .day-r .sc{
+  color: var(--cyan);
+}
+
+.otla-admin .day-r .leg{
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+/* Feed */
+.otla-admin .feed{
+  grid-column: span 12;
+}
+
+.otla-admin .feed-grid{
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.otla-admin .feed-item{
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 22px 20px;
+  border-left: 1px solid var(--line);
+  min-width: 0;
+}
+
+.otla-admin .feed-item:first-child{
+  border-left: 0;
+}
+
+.otla-admin .feed-top{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .feed-top i{
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ice-4);
+  flex-shrink: 0;
+}
+
+.otla-admin .feed-item--live .feed-top{ color: var(--cyan); }
+.otla-admin .feed-item--live .feed-top i{ background: var(--cyan); animation: admPulse 1.8s infinite; }
+.otla-admin .feed-item--warn .feed-top i{ background: var(--warn); }
+.otla-admin .feed-item--ok .feed-top i{ background: var(--ok); }
+
+.otla-admin .feed-item p{
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ice-2);
+}
+
+.otla-admin .feed-item p b{
+  color: var(--ice);
+  font-weight: 700;
+}
+
+.otla-admin .feed-item small{
+  font-size: 10.5px;
+  color: var(--ice-4);
+}
+
+/* ==========================================================================
+   Applications
+   ========================================================================== */
+
+.otla-admin .apps{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 284px;
+  gap: 16px;
+  align-items: start;
+}
+
+.otla-admin .apptabs{
+  display: flex;
+  align-items: center;
+  gap: 4px 26px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.otla-admin .apptab{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 14px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  transition: color 0.25s;
+}
+
+.otla-admin .apptab b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  color: var(--ice-4);
+  transition: color 0.25s;
+}
+
+.otla-admin .apptab::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+
+.otla-admin .apptab:hover{
+  color: var(--ice);
+}
+
+.otla-admin .apptab.is-active{
+  color: var(--ice);
+}
+
+.otla-admin .apptab.is-active b{
+  color: var(--cyan);
+}
+
+.otla-admin .apptab.is-active::after{
+  transform: scaleX(1);
+}
+
+.otla-admin .apptab--warn b{
+  color: var(--warn);
+}
+
+.otla-admin .arow{
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 196px 138px;
+  align-items: start;
+  gap: 16px 16px;
+  padding: 20px 18px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  background: linear-gradient(180deg, rgba(11, 25, 50, 0.66) 0%, rgba(7, 15, 31, 0.58) 100%);
+  transition: background 0.3s, opacity 0.4s, transform 0.4s var(--ease);
+}
+
+.otla-admin .applist > .arow:first-child{
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .arow:hover{
+  background: linear-gradient(180deg, rgba(14, 32, 64, 0.72) 0%, rgba(7, 15, 31, 0.62) 100%);
+}
+
+.otla-admin .arow.is-leaving{
+  opacity: 0;
+  transform: translateX(18px);
+}
+
+.otla-admin .arow.is-queued{
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .arow-ava{
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #1c3a72, #0a1730);
+  border: 1px solid var(--line-2);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ice);
+  letter-spacing: 0.02em;
+}
+
+.otla-admin .arow--fresh .arow-ava{
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.otla-admin .arow-main{
+  min-width: 0;
+}
+
+.otla-admin .arow-name{
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+}
+
+.otla-admin .arow-name b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-admin .arow-contacts{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ice-2);
+}
+
+.otla-admin .arow-contacts a{
+  color: var(--cyan);
+  border-bottom: 1px solid rgba(79, 217, 255, 0.28);
+  transition: border-color 0.25s;
+}
+
+.otla-admin .arow-contacts a:hover{
+  border-color: var(--cyan);
+}
+
+.otla-admin .arow-meta{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ice-3);
+}
+
+.otla-admin .arow-meta b{
+  color: var(--ice-2);
+  font-weight: 600;
+}
+
+.otla-admin .arow-note{
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-left: 2px solid var(--cyan);
+  background: rgba(79, 217, 255, 0.06);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ice-2);
+  max-width: 56ch;
+}
+
+.otla-admin .arow-note b{
+  color: var(--ice);
+  font-weight: 700;
+}
+
+.otla-admin .arow-level{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.otla-admin .arow-level label{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .a-select{
+  position: relative;
+}
+
+.otla-admin .a-select select{
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 38px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: rgba(5, 10, 23, 0.6);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ice);
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+
+.otla-admin .a-select select:hover{
+  border-color: rgba(163, 198, 255, 0.55);
+}
+
+.otla-admin .a-select::after{
+  content: "";
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--ice-2);
+  border-bottom: 1.5px solid var(--ice-2);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.otla-admin .arow-level small{
+  font-size: 10.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .arow-level small b{
+  color: var(--ice-2);
+  font-weight: 700;
+}
+
+.otla-admin .arow-actions{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.otla-admin .arow-stamp{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 7px 11px;
+  border: 1px solid currentColor;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ok-ink);
+}
+
+.otla-admin .arow-stamp svg{
+  width: 12px;
+  height: 12px;
+}
+
+.otla-admin .arow-stamp--bad{
+  color: var(--bad-ink);
+}
+
+.otla-admin .arow-level-ro{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .arow-level-ro b{
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ice);
+}
+
+.otla-admin .app-foot-note{
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  font-size: 11.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .apps-side{
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.otla-admin .checks{
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.otla-admin .checks li{
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .checks li:first-child{
+  padding-top: 0;
+}
+
+.otla-admin .checks li:last-child{
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.otla-admin .checks b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  color: var(--cyan);
+  line-height: 1.3;
+}
+
+.otla-admin .checks span{
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ice-2);
+}
+
+.otla-admin .checks span strong{
+  color: var(--ice);
+  font-weight: 700;
+}
+
+.otla-admin .wk{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.otla-admin .wk div{
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .wk div:nth-child(odd){
+  border-right: 1px solid var(--line);
+  padding-right: 14px;
+}
+
+.otla-admin .wk div:nth-child(even){
+  padding-left: 16px;
+}
+
+.otla-admin .wk div:nth-last-child(-n + 2){
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.otla-admin .wk b{
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.otla-admin .wk b.is-ok{ color: var(--ok-ink); }
+.otla-admin .wk b.is-warn{ color: var(--warn-ink); }
+.otla-admin .wk b.is-cyan{ color: var(--cyan); }
+
+.otla-admin .wk span{
+  display: block;
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+/* ==========================================================================
+   Tournaments registry
+   ========================================================================== */
+
+.otla-admin .ttabs{
+  display: flex;
+  align-items: center;
+  gap: 4px 26px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+}
+
+.otla-admin .ttab{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 14px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  transition: color 0.25s;
+}
+
+.otla-admin .ttab b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  color: var(--ice-4);
+  transition: color 0.25s;
+}
+
+.otla-admin .ttab::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+
+.otla-admin .ttab:hover{
+  color: var(--ice);
+}
+
+.otla-admin .ttab.is-active{
+  color: var(--ice);
+}
+
+.otla-admin .ttab.is-active b{
+  color: var(--cyan);
+}
+
+.otla-admin .ttab.is-active::after{
+  transform: scaleX(1);
+}
+
+.otla-admin .tlist{
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .trow{
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 170px 172px 38px;
+  align-items: center;
+  gap: 18px 22px;
+  padding: 22px 4px 22px 0;
+  border-bottom: 1px solid var(--line);
+  transition: opacity 0.35s, transform 0.4s var(--ease);
+}
+
+.otla-admin .trow.is-gone{
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.otla-admin .tdate{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding-left: 4px;
+}
+
+.otla-admin .tdate b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: clamp(32px, 3vw, 42px);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+
+.otla-admin .tdate span{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.otla-admin .trow-main{
+  min-width: 0;
+}
+
+.otla-admin .trow-top{
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .trow-name{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: clamp(17px, 1.7vw, 22px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.otla-admin .trow-name a:hover{
+  color: var(--cyan);
+}
+
+.otla-admin .trow-meta{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .trow-meta b{
+  color: var(--ice-2);
+  font-weight: 600;
+}
+
+.otla-admin .trow-occ{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.otla-admin .trow-status{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.otla-admin .trow-status small{
+  font-size: 10.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .trow-arrow{
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  color: var(--ice-2);
+  transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.4s var(--ease);
+}
+
+.otla-admin .trow-arrow svg{
+  width: 13px;
+  height: 13px;
+}
+
+.otla-admin .trow:hover .trow-arrow{
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+.otla-admin .trow-pill-m{
+  display: none;
+}
+
+/* Featured (live) tournament row */
+.otla-admin .trow--feat{
+  grid-template-columns: 250px minmax(0, 1fr) 232px;
+  align-items: stretch;
+  gap: 22px 26px;
+  padding: 24px 0;
+}
+
+.otla-admin .trow-thumb{
+  position: relative;
+  display: block;
+  min-height: 190px;
+  overflow: hidden;
+  background: var(--ink-3);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+
+.otla-admin .trow-thumb img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease);
+}
+
+.otla-admin .trow-thumb::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(4, 9, 22, 0.9) 0%, rgba(4, 9, 22, 0.12) 55%);
+}
+
+.otla-admin .trow-thumb .pill{
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  bottom: 14px;
+}
+
+.otla-admin .trow--feat:hover .trow-thumb img{
+  transform: scale(1.05);
+}
+
+.otla-admin .trow--feat .trow-main{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.otla-admin .trow--feat .trow-name{
+  font-size: clamp(22px, 2.4vw, 32px);
+}
+
+.otla-admin .trow-act{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+
+.otla-admin .trow-act .abtn{
+  justify-content: space-between;
+  width: 100%;
+}
+
+.otla-admin .trow-act .abtn--primary{
+  justify-content: center;
+}
+
+.otla-admin .tr-empty{
+  padding: 46px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ice-3);
+}
+
+/* New tournament strip */
+.otla-admin .newt{
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.45fr) auto;
+  align-items: center;
+  gap: 22px 34px;
+  margin-top: 30px;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(420px 200px at 100% 0%, rgba(42, 107, 255, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(11, 25, 50, 0.7), rgba(7, 15, 31, 0.6));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+}
+
+.otla-admin .newt h2{
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.otla-admin .newt p{
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ice-2);
+  max-width: 40ch;
+}
+
+.otla-admin .newt-steps{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+.otla-admin .newt-steps li{
+  padding: 0 14px;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.otla-admin .newt-steps li:first-child{
+  border-left: 0;
+  padding-left: 0;
+}
+
+.otla-admin .newt-steps b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(163, 198, 255, 0.55);
+}
+
+.otla-admin .newt-steps span{
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ice-2);
+}
+
+/* ==========================================================================
+   Tournament desk (bracket + score console + schedule board)
+   ========================================================================== */
+
+.otla-admin .desk{
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.otla-admin .desk-bracket{
+  grid-column: span 8;
+}
+
+.otla-admin .desk-score{
+  grid-column: span 4;
+}
+
+.otla-admin .desk-board{
+  grid-column: 1 / -1;
+}
+
+.otla-admin .statline--desk .stat{
+  padding: 15px 20px 14px;
+  gap: 5px;
+}
+
+.otla-admin .statline--desk .stat:first-child{
+  padding-left: 0;
+}
+
+.otla-admin .statline--desk .stat-v{
+  font-size: clamp(28px, 2.6vw, 40px);
+}
+
+.otla-admin .statline--desk .stat-v small{
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ice-3);
+  -webkit-text-fill-color: var(--ice-3);
+}
+
+/* Bracket */
+.otla-admin .bracket-scroll{
+  overflow-x: auto;
+  padding: 26px 22px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 198, 255, 0.25) transparent;
+}
+
+.otla-admin .bracket{
+  position: relative;
+  width: 680px;
+  height: 436px;
+  margin-inline: auto;
+}
+
+.otla-admin .brk-lbl{
+  position: absolute;
+  top: 0;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  white-space: nowrap;
+}
+
+.otla-admin .brk-lbl b{
+  color: var(--ice-4);
+  font-weight: 800;
+}
+
+.otla-admin .brk-lines{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.otla-admin .brk-lines .ln{
+  fill: none;
+  stroke: rgba(163, 198, 255, 0.2);
+  stroke-width: 1;
+}
+
+.otla-admin .brk-lines .ln-on{
+  stroke: url(#brkGrad);
+  stroke-width: 1.5;
+  opacity: 0.9;
+}
+
+.otla-admin .brk-lines .ln-live{
+  stroke: rgba(79, 217, 255, 0.55);
+  stroke-dasharray: 4 4;
+}
+
+.otla-admin .bm{
+  position: absolute;
+  width: 140px;
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--line-2);
+  background: rgba(7, 15, 31, 0.78);
+}
+
+.otla-admin .bm-p{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.otla-admin .bm-n{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ice-3);
+  font-weight: 600;
+}
+
+.otla-admin .bm-n i{
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--ice-4);
+  margin-left: 2px;
+}
+
+.otla-admin .bm-s{
+  display: flex;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ice-4);
+}
+
+.otla-admin .bm-p.is-win .bm-n{
+  color: var(--ice);
+  font-weight: 700;
+}
+
+.otla-admin .bm-p.is-win .bm-s{
+  color: var(--cyan);
+}
+
+.otla-admin .bm-p.is-tbd .bm-n{
+  font-style: italic;
+  font-weight: 500;
+  color: var(--ice-4);
+}
+
+.otla-admin .bm-p.is-tbd .bm-s{
+  color: var(--ice-4);
+}
+
+.otla-admin .bm--live{
+  border-color: rgba(79, 217, 255, 0.62);
+  background: linear-gradient(135deg, rgba(20, 60, 140, 0.55), rgba(7, 15, 31, 0.92));
+  box-shadow: 0 0 0 1px rgba(79, 217, 255, 0.16), 0 14px 40px rgba(10, 40, 120, 0.5);
+}
+
+.otla-admin .bm--live .bm-n{
+  color: var(--ice-2);
+}
+
+.otla-admin .bm--live .bm-p.is-cur .bm-n{
+  color: var(--ice);
+}
+.otla-admin .bm--live .bm-p.is-cur .bm-s{
+  color: var(--ice);
+}
+
+.otla-admin .bm--wait{
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: rgba(7, 15, 31, 0.36);
+}
+
+.otla-admin .bm-live{
+  position: absolute;
+  top: -8px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: #050a17;
+  color: var(--cyan);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+}
+
+.otla-admin .bm-live i{
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: admPulse 1.8s infinite;
+}
+
+.otla-admin .bchamp{
+  position: absolute;
+  width: 136px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed rgba(163, 198, 255, 0.32);
+  background: linear-gradient(180deg, rgba(15, 36, 80, 0.4), rgba(7, 15, 31, 0.3));
+  text-align: center;
+}
+
+.otla-admin .bchamp-k{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-admin .bchamp-q{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(163, 198, 255, 0.55);
+}
+
+.otla-admin .bchamp-s{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .brk-foot{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 22px 15px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ice-3);
+}
+
+.otla-admin .pnl-linkbtn{
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  border-bottom: 1px solid rgba(79, 217, 255, 0.35);
+  padding-bottom: 1px;
+  transition: border-color 0.25s;
+}
+
+.otla-admin .pnl-linkbtn:hover{
+  border-color: var(--cyan);
+}
+
+/* Score console */
+.otla-admin .sd-body{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 22px 18px;
+  flex: 1;
+}
+
+.otla-admin .sd-meta{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .sd-meta span + span::before{
+  content: "·";
+  margin: 0 9px;
+  color: var(--ice-4);
+}
+
+.otla-admin .sd-table{
+  display: flex;
+  flex-direction: column;
+}
+
+.otla-admin .sd-cols, .otla-admin .sd-row{
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.otla-admin .sd-cols{
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .sd-setl{
+  display: flex;
+  gap: 6px;
+}
+
+.otla-admin .sd-cols .sd-setl span{
+  width: 30px;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .sd-row{
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .sd-serve{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.otla-admin .sd-row.is-serving .sd-serve{
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(75, 216, 255, 0.8);
+}
+
+.otla-admin .sd-name b{
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-admin .sd-row.is-ahead .sd-name b{
+  color: var(--ice);
+}
+
+.otla-admin .sd-name small{
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--ice-3);
+}
+
+.otla-admin .sd-sets{
+  display: flex;
+  gap: 6px;
+}
+
+.otla-admin .sd-sets i{
+  width: 30px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ice-3);
+  background: rgba(5, 10, 23, 0.45);
+  border: 1px solid var(--line);
+}
+
+.otla-admin .sd-sets i.won{
+  color: var(--ice);
+  border-color: var(--line-2);
+}
+
+.otla-admin .sd-sets i.lost{
+  color: var(--ice-4);
+}
+
+.otla-admin .sd-sets i.is-cur{
+  border-color: rgba(79, 217, 255, 0.65);
+  color: var(--cyan);
+  background: rgba(79, 217, 255, 0.09);
+  font-size: 20px;
+  box-shadow: 0 0 18px rgba(42, 107, 255, 0.3);
+}
+
+.otla-admin .sd-note{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  background: rgba(5, 10, 23, 0.45);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ice-2);
+}
+
+.otla-admin .sd-note::before{
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: admPulse 1.8s infinite;
+  flex-shrink: 0;
+}
+
+.otla-admin .sd-note.is-done{
+  border-color: rgba(62, 224, 161, 0.35);
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+
+.otla-admin .sd-note.is-done::before{
+  background: var(--ok);
+  animation: none;
+}
+
+.otla-admin .sd-ctrl{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.otla-admin .sd-pt{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  height: 58px;
+  padding: 0 13px;
+  border: 1px solid var(--line-2);
+  background: rgba(7, 15, 31, 0.5);
+  text-align: left;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+}
+
+.otla-admin .sd-pt small{
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.otla-admin .sd-pt b{
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.otla-admin .sd-pt:hover{
+  border-color: rgba(79, 217, 255, 0.55);
+  background: rgba(42, 107, 255, 0.18);
+}
+
+.otla-admin .sd-pt:active{
+  transform: scale(0.985);
+}
+
+.otla-admin .sd-pt:disabled{
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.otla-admin .sd-sub{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otla-admin .sd-sub .abtn{
+  flex: 1 1 auto;
+}
+
+.otla-admin .sd-hint{
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ice-4);
+}
+
+/* Schedule board */
+.otla-admin .board-scroll{
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 198, 255, 0.25) transparent;
+}
+
+.otla-admin .board{
+  display: grid;
+  grid-template-columns: 78px repeat(4, minmax(150px, 1fr));
+  min-width: 720px;
+}
+
+.otla-admin .bd-corner, .otla-admin .bd-ch{
+  padding: 13px 14px 11px;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: rgba(5, 10, 23, 0.35);
+}
+
+.otla-admin .bd-corner{
+  border-left: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 22px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .bd-ch b{
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.otla-admin .bd-ch small{
+  display: block;
+  margin-top: 2px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .bd-time{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px 14px 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .bd-time b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.otla-admin .bd-time small{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .bd-cell{
+  display: flex;
+  min-height: 106px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.otla-admin .board > :nth-last-child(-n + 5){
+  border-bottom: 0;
+}
+
+.otla-admin .bd-cell--empty{
+  align-items: center;
+  justify-content: center;
+  background-image: repeating-linear-gradient(135deg, rgba(163, 198, 255, 0.04) 0 1px, transparent 1px 9px);
+}
+
+.otla-admin .bd-cell--empty span{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+  opacity: 0.6;
+}
+
+.otla-admin .bb{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  background: rgba(7, 15, 31, 0.62);
+  transition: border-color 0.25s, background 0.25s, transform 0.3s var(--ease);
+}
+
+.otla-admin a.bb:hover{
+  transform: translateY(-2px);
+  border-color: var(--line-2);
+  background: rgba(12, 28, 58, 0.72);
+}
+
+.otla-admin .bb-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  white-space: nowrap;
+}
+
+.otla-admin .bb-tag{
+  color: var(--ice-4);
+}
+
+.otla-admin .bb-live{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cyan);
+}
+
+.otla-admin .bb-live i{
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: admPulse 1.8s infinite;
+}
+
+.otla-admin .bb-players{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: auto;
+}
+
+.otla-admin .bb-players b{
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .bb-players b i{
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ice-4);
+  margin-left: 2px;
+}
+
+.otla-admin .bb-players b.tbd{
+  font-style: italic;
+  font-weight: 500;
+  color: var(--ice-4);
+}
+
+.otla-admin .bb-score{
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ice-3);
+  white-space: nowrap;
+}
+
+.otla-admin .bb--done{
+  background: rgba(6, 13, 27, 0.46);
+}
+
+.otla-admin .bb--done .bb-players b{
+  color: var(--ice-2);
+}
+
+.otla-admin .bb--live{
+  border-color: rgba(79, 217, 255, 0.6);
+  background: linear-gradient(150deg, rgba(20, 60, 140, 0.55), rgba(7, 15, 31, 0.86));
+  box-shadow: 0 10px 30px rgba(10, 40, 120, 0.35);
+}
+
+.otla-admin .bb--live .bb-score{
+  color: var(--cyan);
+}
+
+.otla-admin .bb--wait{
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: rgba(7, 15, 31, 0.3);
+}
+
+.otla-admin .bb--wait .bb-score{
+  color: var(--ice-4);
+}
+
+.otla-admin .bb--note{
+  justify-content: center;
+  gap: 5px;
+  border-color: rgba(255, 180, 84, 0.32);
+  background: rgba(255, 180, 84, 0.05);
+}
+
+.otla-admin .bb--note b{
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.otla-admin .bb--note small{
+  font-size: 10.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .scroll-hint{
+  display: none;
+  padding: 10px 22px 0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+/* ==========================================================================
+   Players registry
+   ========================================================================== */
+
+.otla-admin .pfilter{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .pfilter-cats{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+.otla-admin .pfilter-cats button{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.otla-admin .pfilter-cats button b{
+  font-weight: 800;
+  font-size: 9px;
+  color: var(--ice-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.otla-admin .pfilter-cats button:hover{
+  color: var(--ice);
+}
+
+.otla-admin .pfilter-cats button.is-active{
+  color: var(--ice);
+  border-bottom-color: var(--cyan);
+}
+
+.otla-admin .pfilter-cats button.is-active b{
+  color: var(--cyan);
+}
+
+.otla-admin .psearch{
+  position: relative;
+}
+
+.otla-admin .psearch svg{
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--ice-3);
+  pointer-events: none;
+}
+
+.otla-admin .psearch input{
+  width: 250px;
+  height: 36px;
+  padding: 0 12px 0 33px;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: rgba(5, 10, 23, 0.5);
+  font-size: 12.5px;
+  color: var(--ice);
+  transition: border-color 0.25s;
+}
+
+.otla-admin .psearch input::placeholder{
+  color: var(--ice-4);
+}
+
+.otla-admin .psearch input:focus{
+  outline: none;
+  border-color: rgba(79, 217, 255, 0.6);
+}
+
+.otla-admin .pth, .otla-admin .ptr{
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1.7fr) minmax(0, 1fr) 112px 56px 70px 54px 28px;
+  align-items: center;
+  gap: 14px;
+}
+
+.otla-admin .pth{
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice-4);
+}
+
+.otla-admin .pth span:nth-child(n + 5), .otla-admin .ptr .num{
+  text-align: right;
+}
+
+.otla-admin .ptr{
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.25s, padding-left 0.3s var(--ease);
+}
+
+.otla-admin .ptr:hover{
+  background: rgba(42, 107, 255, 0.07);
+  padding-left: 10px;
+}
+
+.otla-admin .ptr .pt-pos{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  color: var(--ice-3);
+}
+
+.otla-admin .ptr .pt-player{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.otla-admin .pt-player b{
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .pt-player small{
+  display: block;
+  font-size: 10.5px;
+  color: var(--ice-3);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .pt-club{
+  font-size: 11.5px;
+  color: var(--ice-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otla-admin .ptr .num{
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.otla-admin .ptr .num.primary{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.otla-admin .ptr .pt-arrow{
+  justify-self: end;
+  color: var(--ice-4);
+  transition: color 0.25s, transform 0.3s var(--ease);
+}
+
+.otla-admin .ptr .pt-arrow svg{
+  width: 14px;
+  height: 14px;
+}
+
+.otla-admin .ptr:hover .pt-arrow{
+  color: var(--cyan);
+  transform: translateX(3px);
+}
+
+.otla-admin .pempty{
+  padding: 40px 10px;
+  font-size: 13px;
+  color: var(--ice-3);
+}
+
+.otla-admin .pmeta-row{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  font-size: 11.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .pscroll{
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 198, 255, 0.25) transparent;
+}
+
+.otla-admin .ptable{
+  min-width: 760px;
+}
+
+/* ==========================================================================
+   Modal (new tournament / invite)
+   ========================================================================== */
+
+.otla-admin .amodal{
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.otla-admin .amodal-backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 15, 0.8);
+  backdrop-filter: blur(6px);
+}
+
+.otla-admin .amodal-card{
+  position: relative;
+  width: min(100%, 580px);
+  margin: auto;
+  padding: 26px 28px 26px;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(42, 107, 255, 0.22), transparent 70%),
+    linear-gradient(165deg, #0d2144 0%, #060d1c 74%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
+}
+
+.otla-admin .amodal-close{
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  color: var(--ice-2);
+  font-size: 20px;
+  line-height: 1;
+  transition: border-color 0.25s, color 0.25s;
+}
+
+.otla-admin .amodal-close:hover{
+  border-color: rgba(163, 198, 255, 0.6);
+  color: var(--ice);
+}
+
+.otla-admin .amodal-card .ahead-eyebrow{
+  margin-bottom: 12px;
+}
+
+.otla-admin .amodal-title{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  padding-right: 40px;
+}
+
+.otla-admin .amodal-sub{
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ice-2);
+}
+
+.otla-admin .aform{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.otla-admin .aform-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.otla-admin .afield{
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.otla-admin .afield--full{
+  grid-column: 1 / -1;
+}
+
+.otla-admin .afield label{
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-admin .afield input, .otla-admin .afield select, .otla-admin .afield textarea{
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 0;
+  background: rgba(5, 10, 23, 0.6);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ice);
+  transition: border-color 0.25s;
+}
+
+.otla-admin .afield select{
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ice-2) 50%), linear-gradient(135deg, var(--ice-2) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 17px, calc(100% - 12px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+.otla-admin .afield textarea{
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.otla-admin .afield input::placeholder, .otla-admin .afield textarea::placeholder{
+  color: var(--ice-4);
+}
+
+.otla-admin .afield input:focus, .otla-admin .afield select:focus, .otla-admin .afield textarea:focus{
+  outline: none;
+  border-color: rgba(79, 217, 255, 0.6);
+}
+
+.otla-admin .aform-foot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .aform-foot small{
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ice-3);
+  max-width: 30ch;
+}
+
+.otla-admin .aform-note{
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ice-4);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1320px){
+  .otla-admin .ovt-row{
+    grid-template-columns: minmax(0, 1fr) 132px 118px 24px;
+  }
+
+  .otla-admin .ovt-dates{
+    display: none;
+  }
+}
+
+@media (max-width: 1180px){
+  .otla-admin .trow:not(.trow--feat){
+    grid-template-columns: 64px minmax(0, 1fr) 150px 148px 36px;
+    gap: 16px 18px;
+  }
+
+  .otla-admin .trow--feat{
+    grid-template-columns: 210px minmax(0, 1fr) 204px;
+    gap: 18px 20px;
+  }
+
+  .otla-admin .feed-grid{
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .otla-admin .feed-item:nth-child(4){
+    border-left: 0;
+  }
+
+  .otla-admin .feed-item:nth-child(n + 4){
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 1080px){
+  .otla-admin .adm{
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otla-admin .adm-side{
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    height: 100vh;
+    transform: translateX(-102%);
+    transition: transform 0.42s var(--ease);
+    box-shadow: 30px 0 80px rgba(0, 0, 0, 0.55);
+  }
+
+  .otla-admin .adm.is-nav-open .adm-side{
+    transform: none;
+  }
+
+  .otla-admin .adm-scrim{
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    background: rgba(2, 6, 15, 0.72);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .otla-admin .adm.is-nav-open .adm-scrim{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .otla-admin .adm-burger{
+    display: inline-flex;
+  }
+
+  .otla-admin .live, .otla-admin .queue, .otla-admin .ov-tours, .otla-admin .ov-day{
+    grid-column: span 12;
+  }
+
+  .otla-admin .live{
+    min-height: 320px;
+  }
+
+  .otla-admin .queue-list{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .otla-admin .qrow:nth-last-child(2){
+    border-bottom: 0;
+  }
+
+  .otla-admin .qrow:nth-child(odd){
+    border-right: 1px solid var(--line);
+  }
+
+  .otla-admin .ovt-row{
+    grid-template-columns: minmax(0, 1fr) 140px 124px 24px;
+  }
+
+  .otla-admin .apps{
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otla-admin .apps-side{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .otla-admin .desk-bracket, .otla-admin .desk-score{
+    grid-column: 1 / -1;
+  }
+
+  .otla-admin .sd-ctrl{
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+
+  .otla-admin .scroll-hint{
+    display: block;
+  }
+
+  .otla-admin .newt{
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otla-admin .newt p{
+    max-width: 56ch;
+  }
+}
+
+@media (max-width: 860px){
+  .otla-admin .statline{
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .otla-admin .stat{
+    padding: 16px 18px 15px;
+  }
+
+  .otla-admin .stat:nth-child(odd){
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .otla-admin .stat:nth-child(n + 3){
+    border-top: 1px solid var(--line);
+  }
+
+  .otla-admin .arow{
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 14px 16px;
+    padding: 18px 16px;
+  }
+
+  .otla-admin .arow-ava{
+    width: 46px;
+    height: 46px;
+    font-size: 13px;
+  }
+
+  .otla-admin .arow-level, .otla-admin .arow-actions{
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .otla-admin .arow-actions{
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .otla-admin .arow-actions .abtn{
+    flex: 1 1 130px;
+  }
+
+  .otla-admin .arow-level .a-select{
+    max-width: 320px;
+  }
+
+  .otla-admin .trow:not(.trow--feat){
+    grid-template-columns: 56px minmax(0, 1fr) 36px;
+    gap: 12px 16px;
+    padding: 18px 0;
+  }
+
+  .otla-admin .trow-occ, .otla-admin .trow-status{
+    grid-column: 2;
+  }
+
+  .otla-admin .trow-arrow{
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .otla-admin .trow--feat{
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .otla-admin .trow--feat .trow-thumb{
+    min-height: 180px;
+  }
+
+  .otla-admin .trow--feat .trow-occ, .otla-admin .trow--feat .trow-status, .otla-admin .trow--feat .trow-main, .otla-admin .trow--feat .trow-act{
+    grid-column: 1;
+  }
+
+  .otla-admin .trow-act{
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .otla-admin .trow-act .abtn{
+    width: auto;
+    flex: 1 1 180px;
+  }
+
+  .otla-admin .trow--feat .trow-arrow{
+    display: none;
+  }
+
+  .otla-admin .day-row{
+    padding: 13px 18px;
+  }
+
+  .otla-admin .feed-grid{
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .otla-admin .feed-item{
+    padding: 16px 18px;
+  }
+
+  .otla-admin .feed-item:nth-child(odd){
+    border-left: 0;
+  }
+
+  .otla-admin .feed-item:nth-child(3){
+    border-top: 1px solid var(--line);
+  }
+
+  .otla-admin .feed-item:nth-child(4){
+    border-left: 1px solid var(--line);
+  }
+
+  .otla-admin .pnl-head{
+    padding: 16px 18px 14px;
+  }
+
+  .otla-admin .pnl-body{
+    padding: 18px;
+  }
+
+  .otla-admin .qrow{
+    padding: 12px 18px;
+  }
+
+  .otla-admin .ovt-row{
+    grid-template-columns: minmax(0, 1fr) 104px 24px;
+    gap: 10px 14px;
+    padding: 14px 18px;
+  }
+
+  .otla-admin .ovt-main{
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .otla-admin .ovt-status{
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .otla-admin .ovt-occ{
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .otla-admin .ovt-arrow{
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .otla-admin .newt{
+    padding: 22px 20px;
+  }
+
+  .otla-admin .newt-steps{
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 0;
+  }
+
+  .otla-admin .newt-steps li:nth-child(3){
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .otla-admin .ahead-title{
+    font-size: clamp(28px, 6vw, 40px);
+  }
+}
+
+@media (max-width: 620px){
+  .otla-admin .adm-date{
+    display: none;
+  }
+
+  .otla-admin .adm-crumb > span, .otla-admin .adm-crumb > i{
+    display: none;
+  }
+
+  .otla-admin .adm-top-r{
+    gap: 8px;
+  }
+
+  .otla-admin .adm-livepill{
+    padding: 0 9px;
+    letter-spacing: 0.09em;
+  }
+
+  .otla-admin .adm-content{
+    padding-top: 20px;
+  }
+
+  .otla-admin .queue-list{
+    grid-template-columns: 1fr;
+  }
+
+  .otla-admin .qrow:nth-child(odd){
+    border-right: 0;
+  }
+
+  .otla-admin .qrow:nth-last-child(2){
+    border-bottom: 1px solid var(--line);
+  }
+
+  .otla-admin .stat-v{
+    font-size: 36px;
+  }
+
+  .otla-admin .apps-side{
+    grid-template-columns: 1fr;
+  }
+
+  .otla-admin .apptab, .otla-admin .ttab{
+    gap: 6px;
+  }
+
+  .otla-admin .apptab, .otla-admin .ttab{
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .otla-admin .arow-name b{
+    font-size: 18px;
+  }
+
+  .otla-admin .feed-grid{
+    grid-template-columns: 1fr;
+  }
+
+  .otla-admin .feed-item, .otla-admin .feed-item:nth-child(4){
+    border-left: 0;
+  }
+
+  .otla-admin .feed-item:nth-child(n + 2){
+    border-top: 1px solid var(--line);
+  }
+
+  .otla-admin .newt-steps{
+    grid-template-columns: 1fr;
+  }
+
+  .otla-admin .newt-steps li{
+    border-left: 0;
+    padding-left: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .otla-admin .live{
+    padding: 18px 16px 16px;
+    min-height: 300px;
+  }
+
+  .otla-admin .lb-row{
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .otla-admin .lb-sets{
+    gap: 8px;
+  }
+
+  .otla-admin .lb-sets i{
+    font-size: 18px;
+  }
+
+  .otla-admin .lb-sets b{
+    font-size: 32px;
+  }
+
+  .otla-admin .sd-ctrl{
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .otla-admin .sd-body{
+    padding: 14px 16px 16px;
+  }
+
+  .otla-admin .bracket-scroll{
+    padding: 20px 16px 6px;
+  }
+
+  .otla-admin .brk-foot{
+    padding: 12px 16px 14px;
+  }
+
+  .otla-admin .psearch{
+    width: 100%;
+  }
+
+  .otla-admin .psearch input{
+    width: 100%;
+  }
+
+  .otla-admin .aform-grid{
+    grid-template-columns: 1fr;
+  }
+
+  .otla-admin .amodal-card{
+    padding: 22px 18px 22px;
+  }
+
+  .otla-admin .ahead-actions{
+    width: 100%;
+  }
+
+  .otla-admin .ahead-actions .abtn{
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 420px){
+  .otla-admin .statline{
+    grid-template-columns: 1fr;
+  }
+
+  .otla-admin .stat, .otla-admin .stat:nth-child(odd){
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .otla-admin .stat:nth-child(n + 2){
+    border-top: 1px solid var(--line);
+  }
+
+  .otla-admin .live-actions .abtn{
+    flex: 1 1 auto;
+  }
+
+  .otla-admin .abtn{
+    padding: 0 13px;
+  }
+
+  .otla-admin .pill{
+    padding: 4px 7px;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .otla-admin, .otla-admin *, .otla-admin *::before, .otla-admin *::after{
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==========================================================================
+   Extras
+   ========================================================================== */
+
+.otla-admin .lb-row:not(.is-ahead) .lb-sets b{
+  background: none;
+  color: var(--ice-3);
+  -webkit-text-fill-color: var(--ice-3);
+}
+
+.otla-admin .stat-v small{
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 0.36em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ice-3);
+  -webkit-text-fill-color: var(--ice-3);
+}
+
+.otla-admin .app-empty{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 44px 22px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  font-size: 12.5px;
+  color: var(--ice-3);
+}
+
+.otla-admin .app-empty b{
+  font-family: var(--font-display);
+  font-style: italic;
+  font-synthesis: style;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.otla-admin .applist.is-empty .app-empty{
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .pscroll{
+  padding-inline: 22px;
+  padding-bottom: 4px;
+}
+
+.otla-admin .psearch{
+  display: block;
+}
+
+/* Match live card: id spans inside .bb */
+.otla-admin .bb-id{
+  letter-spacing: 0.13em;
+}
+
+@media (max-width: 620px){
+  .otla-admin .pscroll{
+    padding-inline: 16px;
+  }
+
+  .otla-admin .pth, .otla-admin .ptr{
+    gap: 10px;
+  }
+}

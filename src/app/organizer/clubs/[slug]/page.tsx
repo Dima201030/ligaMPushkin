@@ -9,7 +9,6 @@ import { fetchClubMembers } from "@/lib/api/club-members";
 import { fetchOrganizerCourts } from "@/lib/api/club-courts";
 import { fetchClubBySlug, fetchOrganizerClub } from "@/lib/api/clubs";
 import { hasCapability, hasWipeAccess } from "@/lib/api/auth";
-import { CLUB } from "@/lib/domain";
 import { requireAnyCapabilitySession } from "@/lib/organizer-access";
 
 export const dynamic = "force-dynamic";
@@ -57,36 +56,74 @@ export default async function OrganizerClubDetailPage({
   return (
     <>
       <OrganizerHeader
-        eyebrow={CLUB.productName}
+        eyebrow={publicClub.city || clubSlug}
         title={publicClub.name}
-        description="Настройки, корты и участники этого клуба."
+        description="Настройки, корты и участники этого клуба. Отдельных пунктов «Настройки» и «Участники» в меню нет."
         actions={
-          <Link href="/organizer/clubs" className="btn btn-secondary btn-sm">
+          <Link href="/organizer/clubs" className="abtn">
             Все клубы
           </Link>
         }
       />
 
-      <div className="space-y-10 px-4 py-7 md:px-8 lg:px-10">
-        {canSettings ? (
-          club ? (
-            <>
-              <ClubSettingsForm club={club} />
-              <ClubCourtsPanel clubSlug={clubSlug} courts={courts} />
-            </>
-          ) : (
-            <Panel title="Настройки недоступны" description={settingsError ?? "Нет данных клуба."}>
-              <p className="py-4 text-sm text-ink-muted">Не удалось открыть настройки этого клуба.</p>
-            </Panel>
-          )
-        ) : null}
+      <div className="set-layout">
+        <nav className="set-nav" aria-label="Разделы клуба">
+          {canSettings ? <a href="#profile">01 · Паспорт</a> : null}
+          {canSettings ? <a href="#courts">02 · Корты</a> : null}
+          {canMembers ? <a href="#members">03 · Участники</a> : null}
+        </nav>
+        <div className="set-form adm-legacy org-stack">
+          {canSettings ? (
+            club ? (
+              <>
+                <section className="set-sec" id="profile">
+                  <div className="set-sec-head">
+                    <span className="set-num">01</span>
+                    <div>
+                      <h2>Паспорт клуба</h2>
+                      <p>Имя, город и контакты берутся из данных клуба.</p>
+                    </div>
+                  </div>
+                  <div className="set-body">
+                    <ClubSettingsForm club={club} />
+                  </div>
+                </section>
+                <section className="set-sec" id="courts">
+                  <div className="set-sec-head">
+                    <span className="set-num">02</span>
+                    <div>
+                      <h2>Корты</h2>
+                      <p>Площадки этого клуба для расписания турниров.</p>
+                    </div>
+                  </div>
+                  <div className="set-body">
+                    <ClubCourtsPanel clubSlug={clubSlug} courts={courts} />
+                  </div>
+                </section>
+              </>
+            ) : (
+              <Panel title="Настройки недоступны" description={settingsError ?? "Нет данных клуба."}>
+                <p className="org-empty">Не удалось открыть настройки этого клуба.</p>
+              </Panel>
+            )
+          ) : null}
 
-        {canMembers ? (
-          <>
-            <InviteMemberForm clubSlug={clubSlug} />
-            <MembersTable members={members} clubSlug={clubSlug} canEraseAccounts={hasWipeAccess(session)} />
-          </>
-        ) : null}
+          {canMembers ? (
+            <section className="set-sec" id="members">
+              <div className="set-sec-head">
+                <span className="set-num">03</span>
+                <div>
+                  <h2>Участники</h2>
+                  <p>Приглашения и состав клуба.</p>
+                </div>
+              </div>
+              <div className="set-body">
+                <InviteMemberForm clubSlug={clubSlug} />
+                <MembersTable members={members} clubSlug={clubSlug} canEraseAccounts={hasWipeAccess(session)} />
+              </div>
+            </section>
+          ) : null}
+        </div>
       </div>
     </>
   );

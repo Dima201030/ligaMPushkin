@@ -34,7 +34,32 @@ export default async function NewTournamentPage() {
         title="Новый турнир"
         description="Клуб выбирается на карточке турнира. Глобальный «текущий клуб» не нужен — владельцы видят свой клуб по умолчанию, организаторы выбирают клуб при публикации."
       />
-      <div className="px-4 py-7 md:px-8 lg:px-10">
+      <section className="newt">
+        <div>
+          <div className="ahead-eyebrow">Мастер</div>
+          <h2>Четыре шага до карточки</h2>
+          <p>Основное, формат, заявки и публикация. Сетка и счёт остаются в существующих разделах.</p>
+        </div>
+        <ol className="newt-steps">
+          <li>
+            <b>01</b>
+            <span>Основное</span>
+          </li>
+          <li>
+            <b>02</b>
+            <span>Формат</span>
+          </li>
+          <li>
+            <b>03</b>
+            <span>Заявки</span>
+          </li>
+          <li>
+            <b>04</b>
+            <span>Публикация</span>
+          </li>
+        </ol>
+      </section>
+      <div className="adm-legacy">
         <TournamentWizard
           venues={CLUB_VENUES}
           clubs={clubs}

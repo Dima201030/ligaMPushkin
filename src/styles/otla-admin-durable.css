@@ -1,0 +1,319 @@
+/* Durability layer for the organizer cabinet.
+   Same mock tokens. Survives long names, empty data, missing images,
+   leftover desk controls, and narrow screens. */
+
+.otla-admin .adm {
+  min-height: 100dvh;
+}
+
+.otla-admin .adm-side {
+  height: 100dvh;
+}
+
+.otla-admin .ahead-title,
+.otla-admin .pnl-title,
+.otla-admin .trow-name,
+.otla-admin .club-feat-name,
+.otla-admin .lb-name,
+.otla-admin .arow-name b,
+.otla-admin .ovt-name,
+.otla-admin .jr-top b,
+.otla-admin .day-m b,
+.otla-admin .pt-player b,
+.otla-admin .rr-player b,
+.otla-admin .feed-item p,
+.otla-admin .club-main b {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+  white-space: normal;
+  text-overflow: unset;
+}
+
+.otla-admin .ahead-title {
+  max-width: 18ch;
+}
+
+.otla-admin .ovt-name,
+.otla-admin .trow-name,
+.otla-admin .pt-player b,
+.otla-admin .day-m b,
+.otla-admin .club-main b {
+  min-width: 0;
+}
+
+.otla-admin .stat-h,
+.otla-admin .ahead-desc,
+.otla-admin .qrow-t small,
+.otla-admin .feed-item p {
+  overflow-wrap: break-word;
+}
+
+.otla-admin .adm-ctx b,
+.otla-admin .adm-user-t b,
+.otla-admin .adm-crumb b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 18ch;
+}
+
+.otla-admin .live-bg.is-fallback,
+.otla-admin .trow-thumb.is-fallback,
+.otla-admin .club-feat-media.is-fallback {
+  background: #071226 url("/otla/img/court-net.webp") 50% 40% / cover no-repeat;
+}
+
+.otla-admin .trow-thumb img[src=""],
+.otla-admin .club-feat-media img[src=""] {
+  display: none;
+}
+
+.otla-admin .app-empty,
+.otla-admin .pempty,
+.otla-admin .tr-empty,
+.otla-admin .jr-empty {
+  min-height: 120px;
+}
+
+.otla-admin .adm-legacy {
+  color: var(--ice);
+}
+
+.otla-admin .adm-legacy .btn,
+.otla-admin .adm-legacy button.btn {
+  background: unset;
+  border: unset;
+  color: unset;
+  font: unset;
+}
+
+.otla-admin .adm-legacy .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  background: rgba(7, 15, 31, 0.35);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.otla-admin .adm-legacy .btn-primary {
+  border-color: transparent;
+  background: var(--grad);
+  color: #fff;
+}
+
+.otla-admin .adm-legacy .field,
+.otla-admin .adm-legacy input,
+.otla-admin .adm-legacy select,
+.otla-admin .adm-legacy textarea {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  background: rgba(5, 10, 23, 0.6);
+  color: var(--ice);
+}
+
+.otla-admin .adm-legacy table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.otla-admin .adm-content > .adm-page {
+  min-width: 0;
+}
+
+.otla-admin .statline {
+  margin-bottom: 18px;
+}
+
+.otla-admin .org-empty {
+  padding: 28px 8px;
+  color: var(--ice-3);
+  font-size: 13px;
+}
+
+.otla-admin .org-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.otla-admin button.ptr,
+.otla-admin button.rr {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.otla-admin .print-sheet-page {
+  background: #f4f5ef;
+  color: #23250f;
+}
+
+.otla-admin .print-sheet-page .btn,
+.otla-admin .print-sheet-page button {
+  color: inherit;
+}
+
+@media print {
+  .otla-admin .adm-side,
+  .otla-admin .adm-top,
+  .otla-admin .adm-scrim,
+  .otla-admin .adm-burger {
+    display: none !important;
+  }
+
+  .otla-admin .adm-main {
+    margin: 0;
+  }
+
+  .otla-admin .adm-content {
+    padding: 0;
+    max-width: none;
+  }
+}
+
+.otla-admin .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.otla-admin {
+  --sb: 280px;
+}
+
+.otla-admin .adm-nav-link span {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.otla-admin .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  background: rgba(7, 15, 31, 0.35);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.otla-admin .btn-primary {
+  border-color: transparent;
+  background: var(--grad);
+  color: #fff;
+}
+
+.otla-admin .field,
+.otla-admin input.field,
+.otla-admin select.field,
+.otla-admin textarea.field {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  background: rgba(5, 10, 23, 0.6);
+  color: var(--ice);
+}
+
+.otla-admin .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ice);
+}
+
+.otla-admin .data-table th,
+.otla-admin .data-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.otla-admin .text-ink,
+.otla-admin .text-ink-soft {
+  color: var(--ice);
+}
+
+.otla-admin .text-ink-muted,
+.otla-admin .text-ink-faint {
+  color: var(--ice-3);
+}
+
+.otla-admin .trow.trow--run {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px 18px;
+}
+
+.otla-admin .trow.trow--run .trow-status {
+  grid-column: auto;
+}
+
+.otla-admin .content-recent {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.otla-admin .content-recent li {
+  min-width: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.otla-admin .content-recent a {
+  display: block;
+  color: var(--ice);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.otla-admin .content-recent .ahead-desc {
+  margin-top: 4px;
+}
+
+.otla-admin .an-panel {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+@media (max-width: 860px) {
+  .otla-admin .trow.trow--run {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .otla-admin .an-bars {
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .otla-admin .ahead-title {
+    max-width: none;
+    font-size: clamp(26px, 8vw, 36px);
+  }
+
+  .otla-admin .adm-livepill {
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

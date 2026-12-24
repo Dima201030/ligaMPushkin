@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Printer } from "lucide-react";
 import { getOrganizerLiveDesk } from "@/lib/data";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { LiveTournamentDesk } from "@/components/organizer/LiveTournamentDesk";
-import { StatusPill } from "@/components/ui/Badges";
+import { STATUS_BY_VALUE } from "@/lib/domain";
 import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export async function generateMetadata({
@@ -48,21 +47,24 @@ export default async function OrganizerTournamentLivePage({
         eyebrow="Турнир · проведение"
         title={tournament.title}
         description="Рабочая сетка на время турнира: группы, ручной выбор игроков плей-офф, финал и завершение. Счёт вносится прямо в клетке или матче."
-        meta={<StatusPill status={tournament.status} />}
+        meta={
+          <span className={tournament.status === "live" ? "pill pill--live" : "pill pill--muted"}>
+            <i />
+            {STATUS_BY_VALUE[tournament.status]?.label ?? tournament.status}
+          </span>
+        }
         actions={
           <>
-            <Link href={`/organizer/tournaments/${tournament.id}`} className="btn btn-secondary btn-sm">
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <Link href={`/organizer/tournaments/${tournament.id}`} className="abtn">
               Карточка
             </Link>
-            <Link href={`/organizer/tournaments/${tournament.id}/print`} className="btn btn-secondary btn-sm">
-              <Printer className="size-3.5" aria-hidden="true" />
+            <Link href={`/organizer/tournaments/${tournament.id}/print`} className="abtn">
               Печать
             </Link>
           </>
         }
       />
-      <div className="px-4 py-7 md:px-8 lg:px-10">
+      <div className="adm-legacy">
         <LiveTournamentDesk
           tournament={{
             id: tournament.id,
