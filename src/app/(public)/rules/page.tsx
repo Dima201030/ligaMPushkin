@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Info } from "lucide-react";
-import { getCmsPage } from "@/lib/data";
+import { getCmsPage, loadPublicCategories } from "@/lib/data";
 import { FORMAT_GUIDES, HANDBOOK_SECTIONS, HANDBOOK_TOC } from "@/lib/handbook";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { CmsBody } from "@/components/domain/CmsBody";
 import { HandbookSectionView } from "@/components/domain/HandbookBody";
 import { FormatDiagram } from "@/components/domain/FormatDiagrams";
-import { CATEGORIES } from "@/lib/domain";
 
 export const metadata: Metadata = {
   title: "Справочник: регламент и правила",
@@ -38,7 +37,7 @@ function FormatTopic({
 }
 
 export default async function RulesPage() {
-  const page = await getCmsPage("rules");
+  const [page, categories] = await Promise.all([getCmsPage("rules"), loadPublicCategories()]);
   const overview = HANDBOOK_SECTIONS.find((section) => section.id === "overview")!;
   const formats = HANDBOOK_SECTIONS.find((section) => section.id === "formats")!;
   const rest = HANDBOOK_SECTIONS.filter(
@@ -174,7 +173,7 @@ export default async function RulesPage() {
                   section={section}
                   childrenBefore={
                     <div className="grid gap-x-8 sm:grid-cols-2">
-                      {CATEGORIES.map((category) => (
+                      {categories.map((category) => (
                         <div
                           key={category.slug}
                           className="flex items-center justify-between gap-3 border-b border-line py-4"

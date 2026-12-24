@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listPlayersWithRank } from "@/lib/data";
+import { listPlayersWithRank, loadPublicCategories } from "@/lib/data";
 import { categoryName, playerInitials } from "@/components/otla/helpers";
 import { formatNumber, formatRating, publicCity, publicPlayerName } from "@/lib/utils";
 import { ArrowIcon } from "@/components/otla/icons";
-import { CATEGORIES } from "@/lib/domain";
 
 export const metadata: Metadata = {
   title: "Игроки",
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PlayersPage() {
-  const rows = await listPlayersWithRank();
+  const [rows, categories] = await Promise.all([listPlayersWithRank(), loadPublicCategories()]);
 
   return (
     <>
@@ -24,7 +23,7 @@ export default async function PlayersPage() {
             <p>Все участники турниров: рейтинг, категория и история матчей.</p>
             <div className="facts">
               <span><b>{rows.length}</b> в каталоге</span>
-              <span><b>{CATEGORIES.length}</b> категорий</span>
+              <span><b>{categories.length}</b> категорий</span>
             </div>
           </div>
         </div>

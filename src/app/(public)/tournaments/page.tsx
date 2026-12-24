@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { listTournamentsChecked } from "@/lib/data";
+import { listTournamentsChecked, loadPublicCategories } from "@/lib/data";
 import { fetchClubs } from "@/lib/api/clubs";
 import type { Tournament } from "@/lib/types";
 import { OtlaTournamentsBoard } from "@/components/otla/OtlaTournamentsBoard";
@@ -17,10 +17,11 @@ export default async function TournamentsPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   const params = await searchParams;
-  const [upcoming, completed, clubs] = await Promise.all([
+  const [upcoming, completed, clubs, categories] = await Promise.all([
     listTournamentsChecked({ status: "upcoming" }),
     listTournamentsChecked({ status: "completed" }),
     fetchClubs({ absolute: true }).catch(() => []),
+    loadPublicCategories(),
   ]);
   const tournaments = upcoming.items as Tournament[];
   const finished = completed.items as Tournament[];
@@ -47,6 +48,7 @@ export default async function TournamentsPage({
         upcoming={tournaments}
         completed={finished}
         initialView={params.view === "completed" ? "completed" : undefined}
+        categories={categories}
       />
     </>
   );

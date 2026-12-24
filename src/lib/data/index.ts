@@ -10,7 +10,7 @@ import type {
   TournamentType,
   Venue,
 } from "@/lib/types";
-import { CLUB, collectedEntryFees } from "@/lib/domain";
+import { CLUB, collectedEntryFees, publicCategories } from "@/lib/domain";
 import { publicCity } from "@/lib/utils";
 import {
   fetchOrganizerTournament,
@@ -295,6 +295,18 @@ export async function getTournamentPage(slug: string, opts?: { clubSlug?: string
   } catch {
     return null;
   }
+}
+
+export async function loadPublicCategories() {
+  const cookie = await requestCookieHeader();
+  const [players, tournaments] = await Promise.all([
+    fetchAllPlayers({}, { cookie }).catch(() => [] as Player[]),
+    fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
+  ]);
+  return publicCategories([
+    ...players.map((player) => player.category),
+    ...tournaments.map((tournament) => tournament.category),
+  ]);
 }
 
 export async function listPlayers(filters: { category?: CategorySlug; query?: string } = {}) {

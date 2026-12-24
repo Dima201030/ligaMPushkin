@@ -46,17 +46,41 @@ export const CATEGORY_BY_SLUG = Object.fromEntries(
 ) as Record<CategorySlug, Category>;
 
 /** Public-site category labels. Organizer cabinet keeps the English ladder names. */
-export const PUBLIC_CATEGORY_NAME: Record<CategorySlug, string> = {
-  masters: "Мастерс",
-  challenger: "Челленджер",
-  futures: "Фьючерс",
-  rookies: "Рукис",
-  beginners: "Начинающие",
-  newcomers: "Новички",
+export const PUBLIC_CATEGORY_NAME: Partial<Record<CategorySlug, string>> = {
+  masters: "2 категория",
+  challenger: "3 категория",
+  futures: "4 категория",
+  rookies: "5 категория",
 };
 
+const PUBLIC_NUMBERED_CATEGORY_SLUGS: CategorySlug[] = [
+  "masters",
+  "challenger",
+  "futures",
+  "rookies",
+];
+
+/**
+ * Visitors see the approved numbers. A stored category without a number keeps
+ * its slug so a later beginner or newcomer record is visible instead of renamed.
+ */
 export function publicCategoryName(slug: CategorySlug | string) {
-  return PUBLIC_CATEGORY_NAME[slug as CategorySlug] ?? CATEGORY_BY_SLUG[slug as CategorySlug]?.name ?? slug;
+  return PUBLIC_CATEGORY_NAME[slug as CategorySlug] ?? slug;
+}
+
+/** Numbered public categories, plus beginners or newcomers only when live data uses them. */
+export function publicCategories(usedSlugs: Iterable<string> = []) {
+  const used = new Set(usedSlugs);
+  return CATEGORIES.filter(
+    (category) =>
+      PUBLIC_NUMBERED_CATEGORY_SLUGS.includes(category.slug) || used.has(category.slug),
+  );
+}
+
+export function unnumberedPublicCategories(usedSlugs: Iterable<string>) {
+  return [...new Set(usedSlugs)].filter(
+    (slug) => slug in CATEGORY_BY_SLUG && !(slug in PUBLIC_CATEGORY_NAME),
+  );
 }
 
 export const TOURNAMENT_TYPES: { value: TournamentType; label: string; short: string }[] = [

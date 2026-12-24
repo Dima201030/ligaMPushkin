@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CATEGORIES, publicCategoryName } from "@/lib/domain";
+import { publicCategories, publicCategoryName } from "@/lib/domain";
+import type { Category } from "@/lib/types";
 import { formatClubName, formatNumber, formatRating, plural } from "@/lib/utils";
 import { ArrowIcon, TrendDown, TrendFlat, TrendUp } from "./icons";
 import { CLUB } from "@/lib/domain";
@@ -41,10 +42,12 @@ export function OtlaRatingBoard({
   rows,
   mode,
   tournamentCount,
+  categories = publicCategories(),
 }: {
   rows: OtlaRankRow[];
   mode: "home" | "page";
   tournamentCount?: number;
+  categories?: Category[];
 }) {
   const [metric, setMetric] = useState<"points" | "elo">("points");
   const [cat, setCat] = useState("all");
@@ -199,7 +202,7 @@ export function OtlaRatingBoard({
             <div className="rating-tabs">
               <div className="cat-filters" role="group" aria-label="Категория игроков">
                 <button type="button" className={cat === "all" ? "is-active" : undefined} onClick={() => setCat("all")}>Все игроки</button>
-                {CATEGORIES.map((item) => (
+                {categories.map((item) => (
                   <button key={item.slug} type="button" className={cat === item.slug ? "is-active" : undefined} onClick={() => setCat(item.slug)}>
                     {publicCategoryName(item.slug)}
                   </button>

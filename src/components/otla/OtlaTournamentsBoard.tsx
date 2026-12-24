@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CATEGORIES, publicCategoryName } from "@/lib/domain";
-import type { Tournament } from "@/lib/types";
+import { publicCategories, publicCategoryName } from "@/lib/domain";
+import type { Category, Tournament } from "@/lib/types";
 import { tournamentPath } from "@/lib/club/tenant";
 import {
   capacityLabel,
@@ -28,10 +28,12 @@ export function OtlaTournamentsBoard({
   upcoming,
   completed,
   initialView,
+  categories = publicCategories(),
 }: {
   upcoming: Tournament[];
   completed: Tournament[];
   initialView?: "completed";
+  categories?: Category[];
 }) {
   const [status, setStatus] = useState<"upcoming" | "done">(initialView === "completed" ? "done" : "upcoming");
   const [cat, setCat] = useState("all");
@@ -51,7 +53,7 @@ export function OtlaTournamentsBoard({
           </div>
           <div className="cat-filters" role="group" aria-label="Категория">
             <button type="button" className={cat === "all" ? "is-active" : undefined} onClick={() => setCat("all")}>Все</button>
-            {CATEGORIES.map((item) => (
+            {categories.map((item) => (
               <button key={item.slug} type="button" className={cat === item.slug ? "is-active" : undefined} onClick={() => setCat(item.slug)}>
                 {publicCategoryName(item.slug)}
               </button>
