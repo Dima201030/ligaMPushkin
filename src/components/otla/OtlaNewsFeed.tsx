@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 import type { HomeNewsFeedItem } from "@/lib/home-news-feed";
 import { OtlaImg } from "@/components/otla/OtlaImg";
+import { NewsFeedList } from "@/components/otla/NewsFeedList";
 
 export function OtlaNewsFeed({ items }: { items: HomeNewsFeedItem[] }) {
   if (items.length === 0) {
@@ -9,7 +10,7 @@ export function OtlaNewsFeed({ items }: { items: HomeNewsFeedItem[] }) {
   }
 
   return (
-    <ol className="news-feed">
+    <NewsFeedList>
       {items.map((item) => (
         <li className="news-feed-card" key={item.id}>
           <Link href={item.href}>
@@ -29,6 +30,6 @@ export function OtlaNewsFeed({ items }: { items: HomeNewsFeedItem[] }) {
           </Link>
         </li>
       ))}
-    </ol>
+    </NewsFeedList>
   );
 }
