@@ -151,13 +151,15 @@ html:has(.otla-admin), html:has(.otla-admin) body{
 }
 
 .otla-admin .adm-side{
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 100%;
+  align-self: stretch;
   z-index: 90;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: visible;
   background:
     radial-gradient(360px 240px at 0% 0%, rgba(42, 107, 255, 0.22), transparent 70%),
     linear-gradient(180deg, #060d1d 0%, #040915 100%);
@@ -3756,6 +3758,10 @@ html:has(.otla-admin), html:has(.otla-admin) body{
     bottom: 0;
     width: 272px;
     height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
     transform: translateX(-102%);
     transition: transform 0.42s var(--ease);
     box-shadow: 30px 0 80px rgba(0, 0, 0, 0.55);
