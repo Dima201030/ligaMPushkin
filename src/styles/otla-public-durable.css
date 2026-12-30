@@ -387,6 +387,8 @@ html:not(.otla-js) [data-reveal] {
 .otla-site .news-feed-card {
   min-width: 0;
   max-width: 100%;
+  height: auto;
+  align-self: start;
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--ink-2);
@@ -465,6 +467,16 @@ html:not(.otla-js) [data-reveal] {
 @media (min-width: 900px) {
   .otla-site .news-feed {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .otla-site .news-feed.is-packed {
+    display: block;
+    position: relative;
+  }
+
+  .otla-site .news-feed.is-packed > .news-feed-card {
+    max-width: none;
   }
 
   .otla-site .news-feed-card:first-child {
