@@ -10,8 +10,10 @@ import { CategoryText } from "@/components/ui/Badges";
 import { PlayerMini } from "@/components/domain/PlayerMini";
 import { cancelRegistration } from "@/lib/api/tournaments";
 import {
+  logoutAccount,
   type NotificationPrefs,
   updateMyNotifications,
+  updateMyPublicProfile,
 } from "@/lib/api/auth";
 
 export interface CabinetRegistration {
@@ -147,7 +149,10 @@ export function ProfileSettingsForm({
   phone,
   city,
   bio,
+  favoriteClub,
+  playingStyle,
   category,
+  clubNames = [],
 }: {
   email: string;
   firstName: string;
@@ -155,13 +160,47 @@ export function ProfileSettingsForm({
   phone: string;
   city: string;
   bio: string;
+  favoriteClub: string;
+  playingStyle: string;
   category: CategorySlug;
+  clubNames?: string[];
 }) {
+  const [cityValue, setCityValue] = useState(city);
+  const [bioValue, setBioValue] = useState(bio);
+  const [clubValue, setClubValue] = useState(favoriteClub);
+  const [styleValue, setStyleValue] = useState(playingStyle);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function onSave(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    const result = await updateMyPublicProfile({
+      city: cityValue,
+      bio: bioValue,
+      favoriteClub: clubValue,
+      playingStyle: styleValue,
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setCityValue(result.profile.city);
+    setBioValue(result.profile.bio);
+    setClubValue(result.profile.favoriteClub);
+    setStyleValue(result.profile.playingStyle);
+    setNotice("Профиль сохранён. Публичные поля видны на карточке игрока.");
+  }
+
   return (
-    <div className="space-y-4">
+    <form className="own-profile-form" onSubmit={onSave}>
       <h2 className="text-xl">Профиль</h2>
       <p className="text-sm text-ink-muted">
-        Данные только для просмотра. Имя, категорию, email и телефон меняет организатор.
+        Имя, категорию, email и телефон меняет организатор. Город, описание, любимый клуб и стиль игры можно обновить здесь.
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -187,7 +226,13 @@ export function ProfileSettingsForm({
         </label>
         <label className="block text-sm">
           <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">Город</span>
-          <input className="field" value={city} disabled readOnly autoComplete="address-level2" />
+          <input
+            className="field"
+            value={cityValue}
+            maxLength={80}
+            autoComplete="address-level2"
+            onChange={(event) => setCityValue(event.target.value)}
+          />
         </label>
       </div>
 
@@ -199,9 +244,51 @@ export function ProfileSettingsForm({
       </label>
 
       <label className="block text-sm">
-        <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">О себе</span>
-        <textarea className="field min-h-24" value={bio} disabled readOnly />
+        <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">Любимый клуб</span>
+        <input
+          className="field"
+          value={clubValue}
+          maxLength={80}
+          list="own-profile-clubs"
+          onChange={(event) => setClubValue(event.target.value)}
+        />
+        {clubNames.length > 0 ? (
+          <datalist id="own-profile-clubs">
+            {clubNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+        ) : null}
       </label>
+
+      <label className="block text-sm">
+        <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">Стиль игры</span>
+        <input
+          className="field"
+          value={styleValue}
+          maxLength={120}
+          placeholder="Например, активная игра с задней линии"
+          onChange={(event) => setStyleValue(event.target.value)}
+        />
+      </label>
+
+      <label className="block text-sm">
+        <span className="mb-1.5 block text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">О себе</span>
+        <textarea
+          className="field min-h-24"
+          value={bioValue}
+          maxLength={800}
+          onChange={(event) => setBioValue(event.target.value)}
+        />
+      </label>
+
+      <div className="own-profile-actions">
+        <button className="btn btn-primary" type="submit" disabled={busy}>
+          {busy ? "Сохраняем…" : "Сохранить"}
+        </button>
+      </div>
+      {error ? <p role="alert" className="text-sm text-negative">{error}</p> : null}
+      {notice ? <p role="status" className="text-sm text-ink-muted">{notice}</p> : null}
 
       <p className="text-xs text-ink-muted">
         Документы:{" "}
@@ -214,7 +301,26 @@ export function ProfileSettingsForm({
         </Link>
         .
       </p>
-    </div>
+    </form>
+  );
+}
+
+export function CabinetLogout() {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <button
+      className="btn"
+      type="button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        await logoutAccount().catch(() => undefined);
+        window.location.href = "/";
+      }}
+    >
+      {busy ? "Выходим…" : "Выйти"}
+    </button>
   );
 }
 

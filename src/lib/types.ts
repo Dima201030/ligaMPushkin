@@ -83,6 +83,8 @@ export interface Player {
   bestRank: number;
   trend: number[];
   bio: string;
+  favoriteClub?: string;
+  playingStyle?: string;
   memberSince: string;
   status: "active" | "blocked" | "archived";
   verificationStatus?: ProfileVerificationStatus;
