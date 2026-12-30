@@ -69,6 +69,8 @@ export interface OrganizerPlayerRow {
   level: string;
   city: string;
   bio: string;
+  favorite_club?: string;
+  playing_style?: string;
   status: string;
   birth_date?: string | null;
   verification_status?: string;

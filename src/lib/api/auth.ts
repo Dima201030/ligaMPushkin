@@ -27,6 +27,8 @@ export interface LeagueProfile {
   slug: string;
   city: string;
   bio: string;
+  favoriteClub: string;
+  playingStyle: string;
   avatarUrl?: string;
   status: string;
   birthDate?: string;
@@ -411,6 +413,8 @@ interface ApiProfile {
   slug: string;
   city: string;
   bio: string;
+  favorite_club?: string;
+  playing_style?: string;
   avatar_url?: string | null;
   status: string;
   birth_date?: string | null;
@@ -435,6 +439,8 @@ function mapProfile(raw: ApiProfile): LeagueProfile {
     slug: raw.slug,
     city: raw.city,
     bio: raw.bio,
+    favoriteClub: raw.favorite_club || "",
+    playingStyle: raw.playing_style || "",
     avatarUrl: raw.avatar_url ?? undefined,
     status: raw.status,
     birthDate: raw.birth_date ?? undefined,
@@ -577,6 +583,31 @@ export async function fetchSession(): Promise<MeSession | null> {
       });
   }
   return clientSessionInflight;
+}
+
+export async function updateMyPublicProfile(patch: {
+  city?: string;
+  bio?: string;
+  favoriteClub?: string;
+  playingStyle?: string;
+}): Promise<{ ok: true; profile: LeagueProfile } | { ok: false; error: string }> {
+  try {
+    const { response, data } = await request<{ profile?: ApiProfile } & ApiErrorBody>("/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify({
+        city: patch.city,
+        bio: patch.bio,
+        favorite_club: patch.favoriteClub,
+        playing_style: patch.playingStyle,
+      }),
+    });
+    if (!response.ok || !data?.profile) {
+      return { ok: false, error: data?.message ?? "Не удалось сохранить профиль" };
+    }
+    return { ok: true, profile: mapProfile(data.profile) };
+  } catch {
+    return { ok: false, error: "Не удалось сохранить профиль. Проверьте соединение." };
+  }
 }
 
 export async function updateMyNotifications(

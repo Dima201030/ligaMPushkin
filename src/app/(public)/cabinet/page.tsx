@@ -3,12 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCabinetData } from "@/lib/data";
 import { canAccessOrganizer } from "@/lib/api/auth";
+import { fetchClubs } from "@/lib/api/clubs";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
 import { formatDate, formatNumber, formatRating, publicCity, publicPlayerName, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { OtlaMatchList } from "@/components/otla/OtlaMatchList";
 import {
+  CabinetLogout,
   MyRegistrations,
   NotificationSettings,
   ProfileSettingsForm,
@@ -40,6 +42,9 @@ export default async function CabinetPage() {
   }
 
   const { player, registrations, matches, upcoming, ranking, history, session } = data;
+  const clubs = await fetchClubs({ absolute: true }).catch(() => []);
+  const clubNames = clubs.map((club) => club.name).filter(Boolean);
+
   if (!player) {
     return (
       <>
@@ -49,6 +54,9 @@ export default async function CabinetPage() {
             <div className="hero-aside">
               <p>Профиль игрока ещё не создан. Обратитесь к организатору.</p>
               <Link className="link-line" href="/contacts">Контакты <ArrowIcon /></Link>
+              <div style={{ marginTop: 24 }}>
+                <CabinetLogout />
+              </div>
             </div>
           </div>
         </section>
@@ -201,7 +209,10 @@ export default async function CabinetPage() {
                 phone={session.user.phone || ""}
                 city={player.city}
                 bio={player.bio}
+                favoriteClub={player.favoriteClub || ""}
+                playingStyle={player.playingStyle || ""}
                 category={player.category}
+                clubNames={clubNames}
               />
             </div>
             <div className="otla-panel">
@@ -213,6 +224,12 @@ export default async function CabinetPage() {
             <p>Подсказки интерфейса сохраняются в этом браузере и больше не повторяются.</p>
             <ResetTipsButton />
           </div>
+
+          <section className="otla-panel own-profile-logout">
+            <h2 className="pblock-title">Выход</h2>
+            <p className="otla-prose">Сессия закроется на этом устройстве.</p>
+            <CabinetLogout />
+          </section>
 
           <section>
             <DeleteAccountPanel />

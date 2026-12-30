@@ -7,11 +7,11 @@ import {
   canAccessOrganizer,
   fetchSession,
   loginAccount,
-  logoutAccount,
   registerAccount,
 } from "@/lib/api/auth";
 import { CLUB, publicCategories } from "@/lib/domain";
 import type { Category, CategorySlug } from "@/lib/types";
+import { initials } from "@/lib/utils";
 import { ArrowIcon, OtlaMark } from "./icons";
 import { PublicLevelSelect } from "./PublicLevelSelect";
 
@@ -43,7 +43,7 @@ export function OtlaChrome({
   const [menuOpen, setMenuOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register" | null>(null);
   const [sessionName, setSessionName] = useState<string | null>(null);
-  const [organizer, setOrganizer] = useState(false);
+  const [sessionInitials, setSessionInitials] = useState("?");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -57,16 +57,16 @@ export function OtlaChrome({
       .then((session) => {
         if (!session) {
           setSessionName(null);
-          setOrganizer(false);
+          setSessionInitials("?");
           return;
         }
         const name = `${session.user.firstName} ${session.user.lastName}`.trim();
         setSessionName(name || session.user.email);
-        setOrganizer(canAccessOrganizer(session));
+        setSessionInitials(initials(session.user.firstName, session.user.lastName));
       })
       .catch(() => {
         setSessionName(null);
-        setOrganizer(false);
+        setSessionInitials("?");
       });
   }, [pathname]);
 
@@ -138,14 +138,6 @@ export function OtlaChrome({
     return () => document.body.classList.remove("no-scroll");
   }, [menuOpen, authMode]);
 
-  async function onLogout() {
-    await logoutAccount().catch(() => undefined);
-    setSessionName(null);
-    setOrganizer(false);
-    router.push("/");
-    router.refresh();
-  }
-
   return (
     <div className="otla-site" data-page={pathname === "/" ? "index" : pathname.slice(1).split("/")[0]}>
       <a href="#main" className="skip-link">
@@ -175,14 +167,10 @@ export function OtlaChrome({
           <div className="head-right">
             <span className="head-season">Сезон {CLUB.season}</span>
             {sessionName ? (
-              <>
-                <Link className="link-btn" href={organizer ? "/organizer" : "/cabinet"}>
-                  {organizer ? "Кабинет" : "Профиль"}
-                </Link>
-                <button className="btn btn-sm btn-primary" type="button" onClick={onLogout}>
-                  Выйти
-                </button>
-              </>
+              <Link className="head-profile" href="/cabinet" aria-label={`Профиль: ${sessionName}`}>
+                <span className="head-profile-mark" aria-hidden="true">{sessionInitials}</span>
+                <span className="head-profile-name">{sessionName}</span>
+              </Link>
             ) : (
               <>
                 <button className="link-btn" type="button" onClick={() => setAuthMode("login")}>
@@ -229,14 +217,9 @@ export function OtlaChrome({
         </nav>
         <div className="mmenu-foot">
           {sessionName ? (
-            <>
-              <Link className="btn btn-primary" href={organizer ? "/organizer" : "/cabinet"} onClick={() => setMenuOpen(false)}>
-                Открыть кабинет <ArrowIcon />
-              </Link>
-              <button className="btn" type="button" onClick={onLogout}>
-                Выйти
-              </button>
-            </>
+            <Link className="btn btn-primary" href="/cabinet" onClick={() => setMenuOpen(false)}>
+              Открыть профиль <ArrowIcon />
+            </Link>
           ) : (
             <>
               <button

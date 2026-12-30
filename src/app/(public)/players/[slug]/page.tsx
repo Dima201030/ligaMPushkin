@@ -177,6 +177,20 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
                 <h3>Турниров сыграно</h3>
                 <span className="res silver">{player.memberSince ? formatDate(player.memberSince) : ""}</span>
               </div>
+              {player.favoriteClub ? (
+                <div className="achieve-row">
+                  <span className="year">клуб</span>
+                  <h3>Любимый клуб</h3>
+                  <span className="res">{player.favoriteClub}</span>
+                </div>
+              ) : null}
+              {player.playingStyle ? (
+                <div className="achieve-row">
+                  <span className="year">стиль</span>
+                  <h3>Стиль игры</h3>
+                  <span className="res">{player.playingStyle}</span>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

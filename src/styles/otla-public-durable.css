@@ -218,6 +218,88 @@ html:has(.otla-auth-page) body {
   white-space: nowrap;
 }
 
+.otla-site .head-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 18ch;
+  color: var(--ice);
+}
+
+.otla-site .head-profile-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ice);
+  background: rgba(5, 10, 23, 0.55);
+}
+
+.otla-site .head-profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ice-2);
+}
+
+.otla-site .head-profile:hover .head-profile-name,
+.otla-site .head-profile:focus-visible .head-profile-name {
+  color: var(--ice);
+}
+
+.otla-site .own-profile-form {
+  display: grid;
+  gap: 16px;
+}
+
+.otla-site .own-profile-form .field,
+.otla-site .own-profile-form input.field,
+.otla-site .own-profile-form textarea.field {
+  width: 100%;
+}
+
+.otla-site .own-profile-form input.field,
+.otla-site .own-profile-form textarea.field {
+  background: rgba(5, 10, 23, 0.65);
+  border: 1px solid var(--line-2);
+  padding: 14px 15px;
+  color: var(--ice);
+  font: 500 14px var(--font-ui);
+}
+
+.otla-site .own-profile-form textarea.field {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.otla-site .own-profile-actions,
+.otla-site .own-profile-logout {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+@media (max-width: 1024px) {
+  .otla-site .head-profile {
+    max-width: none;
+  }
+  .otla-site .head-profile-name {
+    display: none;
+  }
+}
+
 .otla-site .auth-card,
 .otla-auth-page .auth-card {
   max-height: min(92vh, 920px);

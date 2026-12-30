@@ -12,6 +12,8 @@ interface ApiPlayer {
   gender?: string | null;
   city: string;
   bio: string;
+  favorite_club?: string;
+  playing_style?: string;
   avatar_url?: string | null;
   status: string;
   rating: number;
@@ -47,6 +49,8 @@ function mapPlayer(raw: ApiPlayer): Player {
     bestRank: 0,
     trend: [],
     bio: raw.bio || "",
+    favoriteClub: raw.favorite_club || "",
+    playingStyle: raw.playing_style || "",
     memberSince: raw.member_since || "",
     status: (raw.status as Player["status"]) || "active",
     avatarUrl: raw.avatar_url ?? undefined,
