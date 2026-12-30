@@ -295,7 +295,7 @@ export function OtlaChrome({
                 <li><Link href="/about#join">Как попасть в лигу</Link></li>
                 <li><Link href="/rules">Регламент</Link></li>
                 <li><Link href="/rating#how">Как считается рейтинг</Link></li>
-                <li><Link href="/news">Журнал</Link></li>
+                <li><Link href="/news">Новости</Link></li>
               </ul>
             </div>
             <div className="foot-col">

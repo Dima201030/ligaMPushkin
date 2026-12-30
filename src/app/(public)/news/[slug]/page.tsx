@@ -29,7 +29,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
       <section className="page-hero">
         <div className="wrap page-hero-in">
           <div>
-            <div className="eyebrow">{post.tag || "Журнал"} · {formatDate(post.publishedAt)}</div>
+            <div className="eyebrow">{post.tag || "Новости"} · {formatDate(post.publishedAt)}</div>
             <h1 className="display" data-reveal>{post.title}</h1>
           </div>
           <div className="hero-aside">

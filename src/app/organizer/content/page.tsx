@@ -14,7 +14,7 @@ export default async function OrganizerContentPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow="Контент платформы"
+        eyebrow="Новости платформы"
         title="Новости и события"
         description="Публикуйте анонсы, итоги турниров и события платформы. Материалы сразу появляются на главной странице сайта."
         actions={

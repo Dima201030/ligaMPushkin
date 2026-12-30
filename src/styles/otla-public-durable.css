@@ -292,3 +292,115 @@ html:not(.otla-js) [data-reveal] {
     flex-wrap: wrap;
   }
 }
+
+.otla-site .news-feed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.otla-site .news-feed-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--ink-2);
+}
+
+.otla-site .news-feed-card > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.otla-site .news-feed-media {
+  margin: 0;
+  min-width: 0;
+  background: var(--ink-3);
+}
+
+.otla-site .news-feed-media img,
+.otla-site .news-feed-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.otla-site .news-feed-body {
+  min-width: 0;
+  padding: 18px 20px 22px;
+}
+
+.otla-site .news-feed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-3);
+}
+
+.otla-site .news-feed-meta b {
+  color: var(--cyan);
+}
+
+.otla-site .news-feed-card h3 {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.otla-site .news-feed-card p {
+  margin-top: 10px;
+  color: var(--ice-2);
+  overflow-wrap: anywhere;
+}
+
+.otla-site .news-feed-card a:hover h3,
+.otla-site .news-feed-card a:focus-visible h3 {
+  color: var(--cyan);
+}
+
+.otla-site .news-feed-card a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .otla-site .news-feed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .otla-site .news-feed-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .otla-site .news-feed-card:first-child > a {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+}
+
+@media (max-width: 390px) {
+  .otla-site .news-feed {
+    gap: 14px;
+  }
+
+  .otla-site .news-feed-body {
+    padding: 14px 14px 18px;
+  }
+}

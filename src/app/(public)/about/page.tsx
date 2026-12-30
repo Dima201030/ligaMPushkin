@@ -91,9 +91,9 @@ export default async function AboutPage() {
       <section className="sec about-journal" id="journal">
         <div className="wrap">
           <div className="about-clubs-head" data-reveal>
-            <div className="sec-num">03 / Журнал</div>
-            <h2 className="display">Заметки <em>с корта</em></h2>
-            <p>Итоги турниров и заметки организаторов.</p>
+            <div className="sec-num">03 / Новости</div>
+            <h2 className="display">Новости <em>с корта</em></h2>
+            <p>Итоги турниров и материалы организаторов.</p>
           </div>
           <div className="about-journal-list" data-reveal>
             {news.slice(0, 4).map((post) => (
