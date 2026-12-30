@@ -35,7 +35,7 @@ export function Avatar({
     return (
       <span
         className={cn(
-          "relative shrink-0 overflow-hidden rounded-full border",
+          "relative shrink-0 overflow-hidden border bg-canvas-soft",
           SIZES[size],
           tone === "navy" && "border-white/25",
           tone === "blue" && "border-transparent",
@@ -45,7 +45,7 @@ export function Avatar({
         aria-hidden="true"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photoSrc} alt="" className="size-full object-cover" />
+        <img src={photoSrc} alt="" className="size-full object-contain" />
       </span>
     );
   }

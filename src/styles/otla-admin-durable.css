@@ -318,6 +318,15 @@
   }
 }
 
+.otla-admin .trow-thumb.is-upload img {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
 @media (max-width: 620px) {
   .otla-admin .ahead-title {
     max-width: none;

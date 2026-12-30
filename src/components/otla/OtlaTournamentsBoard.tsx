@@ -15,6 +15,7 @@ import {
   freeSpots,
   isUpcomingStatus,
   monthShort,
+  hasUploadedCover,
   occupied,
   tournamentCover,
   typeLabel,
@@ -79,7 +80,7 @@ export function OtlaTournamentsBoard({
                   data-reveal
                 >
                   {featured ? (
-                    <span className="tour-thumb">
+                    <span className={`tour-thumb${hasUploadedCover(tournament.coverUrl) ? " is-upload" : ""}`}>
                       <OtlaImg src={tournamentCover(tournament, index)} alt="" />
                     </span>
                   ) : (

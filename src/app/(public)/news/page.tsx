@@ -32,7 +32,7 @@ export default async function NewsPage() {
             <p className="otla-empty">Публикаций пока нет.</p>
           ) : (
             <div className="journal-grid">
-              <Link className="journal-lead" href={`/news/${featured.slug}`} data-reveal>
+              <Link className={`journal-lead${userMediaSrc(featured.coverUrl) ? " is-upload" : ""}`} href={`/news/${featured.slug}`} data-reveal>
                 <div className="ph">
                   <OtlaImg src={userMediaSrc(featured.coverUrl)} alt="" />
                   <span className="tag tag-solid">{featured.tag || "Новости"}</span>

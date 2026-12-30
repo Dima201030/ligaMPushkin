@@ -348,7 +348,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
                     <div className="h-12 w-16 shrink-0 overflow-hidden bg-navy">
                       {post.coverUrl.startsWith("/api/files/") || post.coverUrl.includes("/api/files/") ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={post.coverUrl} alt="" className="size-full object-cover" loading="lazy" />
+                        <img src={post.coverUrl} alt="" className="size-full object-contain" loading="lazy" />
                       ) : null}
                     </div>
                     <div className="min-w-0 flex-1">

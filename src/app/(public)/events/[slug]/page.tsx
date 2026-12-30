@@ -53,7 +53,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <section className="sec">
         <div className="wrap">
           {userMediaSrc(event.coverUrl) ? (
-            <figure className="season-photo">
+            <figure className="season-photo is-upload">
               <OtlaImg src={userMediaSrc(event.coverUrl)} alt={event.title} />
             </figure>
           ) : null}
