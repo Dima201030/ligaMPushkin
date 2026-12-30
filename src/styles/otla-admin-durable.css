@@ -7,7 +7,20 @@
 }
 
 .otla-admin .adm-side {
-  height: 100dvh;
+  height: auto;
+  min-height: 100%;
+  max-height: none;
+  overflow: visible;
+}
+
+@media (max-width: 1080px) {
+  .otla-admin .adm-side {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
 }
 
 .otla-admin .ahead-title,
