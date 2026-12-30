@@ -63,20 +63,20 @@ export function TournamentCover({
 
   return (
     <div>
-      <div className="relative aspect-[16/9] overflow-hidden border border-line bg-canvas-soft">
+      <div className="relative overflow-hidden border border-line bg-canvas-soft">
         {current ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={current}
               alt=""
-              className="size-full object-cover"
+              className="block h-auto w-full object-contain"
             />
             <button
               type="button"
               onClick={remove}
               disabled={removing}
-              className="absolute right-2 top-2 grid size-8 place-items-center border border-white/30 bg-navy/70 text-white transition-colors hover:bg-negative disabled:opacity-50"
+              className="mt-2 grid size-8 place-items-center border border-line text-ink transition-colors hover:bg-negative hover:text-white disabled:opacity-50"
               aria-label="Удалить обложку"
             >
               {removing ? (
@@ -87,7 +87,7 @@ export function TournamentCover({
             </button>
           </>
         ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 court-pattern-static text-ink-muted">
+          <div className="flex aspect-[16/9] flex-col items-center justify-center gap-2 court-pattern-static text-ink-muted">
             <ImagePlus className="size-5" aria-hidden="true" />
             <span className="text-[0.62rem] uppercase tracking-[0.12em]">Нет обложки</span>
           </div>

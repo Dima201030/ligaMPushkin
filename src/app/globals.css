@@ -581,7 +581,9 @@
   .cover-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
+    background: var(--color-canvas-deep);
     transition: transform 900ms var(--ease-out);
   }
 
@@ -590,8 +592,8 @@
     transition: none;
   }
 
-  .card-hover:hover .cover-image img:not(.cover-kenburns),
-  .group:hover .cover-image img:not(.cover-kenburns) {
+  .card-hover:hover .cover-image img:not(.cover-kenburns):not(.user-photo),
+  .group:hover .cover-image img:not(.cover-kenburns):not(.user-photo) {
     transform: scale(1.03);
   }
 
@@ -1190,7 +1192,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     filter: blur(12px);
     transform: scale(1.04);
     opacity: 0.7;
@@ -2138,7 +2140,7 @@
 .league-news .user-photo {
   aspect-ratio: 4 / 3;
   border-radius: 16px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .league-club-name,
@@ -2330,7 +2332,9 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: var(--color-canvas-deep);
 }
 
 .league-hero .photo-placeholder,
@@ -2426,7 +2430,7 @@
   width: 100%;
   height: 100%;
   border-radius: 22px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .league-public .page-shell {

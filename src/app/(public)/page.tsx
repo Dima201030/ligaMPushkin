@@ -17,6 +17,7 @@ import {
   monthShort,
   occupied,
   spotsLabel,
+  hasUploadedCover,
   tournamentCover,
   typeLabel,
 } from "@/components/otla/helpers";
@@ -119,7 +120,7 @@ export default async function HomePage() {
           {featured ? (
             <div className="cal-grid">
               <article className="feat" data-reveal>
-                <Link className="feat-media" href={tournamentPath(featured.clubSlug, featured.slug)} aria-label={`${featured.title} — открыть турнир`}>
+                <Link className={`feat-media${hasUploadedCover(featured.coverUrl) ? " is-upload" : ""}`} href={tournamentPath(featured.clubSlug, featured.slug)} aria-label={`${featured.title} — открыть турнир`}>
                   <OtlaImg src={tournamentCover(featured, 0)} alt="" />
                   <span className="tag tag-solid feat-tag">{tournamentCategoryLabel(featured.title, featured.category)}</span>
                   <span className="feat-date"><b>{dayNum(featured.startsAt)}</b><span>{monthGenitive(featured.startsAt)}<br />{new Date(featured.startsAt).getFullYear()}</span></span>

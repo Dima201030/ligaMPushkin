@@ -40,6 +40,10 @@ export function tournamentCover(tournament: Tournament, index = 0) {
   return userMediaSrc(tournament.coverUrl) ?? mockPhoto(index);
 }
 
+export function hasUploadedCover(coverUrl?: string | null) {
+  return Boolean(userMediaSrc(coverUrl));
+}
+
 export function occupied(tournament: Tournament) {
   return tournamentOccupiedCount(tournament);
 }

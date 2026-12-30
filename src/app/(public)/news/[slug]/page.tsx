@@ -40,7 +40,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
       <section className="sec">
         <div className="wrap">
           {userMediaSrc(post.coverUrl) ? (
-            <figure className="season-photo">
+            <figure className="season-photo is-upload">
               <OtlaImg src={userMediaSrc(post.coverUrl)} alt="" />
             </figure>
           ) : null}
@@ -50,7 +50,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
             ))}
           </div>
           {post.images?.some((image) => userMediaSrc(image.url)) ? (
-            <div className="otla-kv">
+            <div className="otla-news-photos">
               {post.images.filter((image) => userMediaSrc(image.url)).map((image) => (
                 <OtlaImg key={image.id} src={userMediaSrc(image.url)} alt="" />
               ))}

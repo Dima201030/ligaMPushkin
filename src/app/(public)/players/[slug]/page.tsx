@@ -93,7 +93,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
             </div>
           </div>
 
-          <figure className="player-photo" data-reveal data-delay="1">
+          <figure className={`player-photo${userMediaSrc(player.avatarUrl) ? " is-upload" : ""}`} data-reveal data-delay="1">
             <OtlaImg src={userMediaSrc(player.avatarUrl) ?? "/otla/img/serve-duo.webp"} alt="" fallback="/otla/img/serve-duo.webp" />
             <div className="player-photo-meta">
               <span className="num">{rank ? `№${rank}` : "—"}</span>

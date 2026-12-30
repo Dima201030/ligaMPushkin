@@ -265,16 +265,16 @@ export function PublicationEditor({
 
       <div>
         <p className="field-label">Обложка</p>
-        <div className="relative aspect-[16/9] max-w-[24rem] overflow-hidden border border-line bg-canvas-soft">
+        <div className="relative max-w-[24rem] overflow-hidden border border-line bg-canvas-soft">
           {cover ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cover} alt="" className="size-full object-cover" />
+              <img src={cover} alt="" className="block h-auto w-full object-contain" />
               <button
                 type="button"
                 onClick={removeCover}
                 disabled={coverBusy}
-                className="absolute right-2 top-2 grid size-8 place-items-center border border-white/30 bg-navy/70 text-white transition-colors hover:bg-negative disabled:opacity-50"
+                className="mt-2 grid size-8 place-items-center border border-line text-ink transition-colors hover:bg-negative hover:text-white disabled:opacity-50"
                 aria-label="Удалить обложку"
               >
                 {coverBusy ? (
@@ -285,7 +285,7 @@ export function PublicationEditor({
               </button>
             </>
           ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-2 court-pattern-static text-ink-muted">
+            <div className="flex aspect-[16/9] flex-col items-center justify-center gap-2 court-pattern-static text-ink-muted">
               <ImagePlus className="size-5" aria-hidden="true" />
               <span className="text-[0.62rem] uppercase tracking-[0.12em]">Нет обложки</span>
             </div>
@@ -322,14 +322,14 @@ export function PublicationEditor({
         <p className="field-label">Фотографии публикации</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {images.map((image) => (
-            <div key={image.id} className="group relative aspect-square overflow-hidden border border-line bg-canvas-soft">
+            <div key={image.id} className="group relative overflow-hidden border border-line bg-canvas-soft">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt="" loading="lazy" className="size-full object-cover" />
+              <img src={image.url} alt="" loading="lazy" className="block h-auto w-full object-contain" />
               <button
                 type="button"
                 onClick={() => removeImage(image)}
                 disabled={removingImage === image.id}
-                className="absolute right-1.5 top-1.5 grid size-7 place-items-center border border-white/30 bg-navy/70 text-white opacity-0 transition-opacity duration-200 hover:bg-negative focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-50"
+                className="mt-1 grid size-7 place-items-center border border-line text-ink transition-colors hover:bg-negative hover:text-white disabled:opacity-50"
                 aria-label="Удалить фотографию"
               >
                 {removingImage === image.id ? (

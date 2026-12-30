@@ -104,7 +104,7 @@ export async function TournamentDetailView({
         <div className="wrap otla-split otla-tour-layout">
           <div className="otla-stack otla-tour-main">
             {userMediaSrc(tournament.coverUrl) ? (
-              <figure className="otla-cover">
+              <figure className="otla-cover is-upload">
                 <OtlaImg src={userMediaSrc(tournament.coverUrl)} alt="" />
                 <figcaption>
                   <b>{formatClubName(tournament.venue.name)}</b>
@@ -164,7 +164,7 @@ export async function TournamentDetailView({
             {tournament.images?.some((image) => userMediaSrc(image.url)) && (
               <div className="otla-panel">
                 <h2 className="pblock-title">Галерея</h2>
-                <div className="otla-gallery">
+                <div className="otla-gallery is-upload">
                   {tournament.images
                     .filter((image) => userMediaSrc(image.url))
                     .map((image) => (

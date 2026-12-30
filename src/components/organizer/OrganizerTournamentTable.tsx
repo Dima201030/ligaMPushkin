@@ -138,7 +138,7 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
 
         {featured ? (
           <article className="trow trow--feat">
-            <Link className={`trow-thumb${featured.coverUrl ? "" : " is-fallback"}`} href={`/organizer/tournaments/${featured.id}`}>
+            <Link className={`trow-thumb${featured.coverUrl ? " is-upload" : " is-fallback"}`} href={`/organizer/tournaments/${featured.id}`}>
               {featured.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={featured.coverUrl} alt="" />

@@ -84,19 +84,19 @@ export function TournamentGallery({
     <div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((image) => (
-          <div key={image.id} className="group relative aspect-square overflow-hidden border border-line bg-canvas-soft">
+          <div key={image.id} className="group relative overflow-hidden border border-line bg-canvas-soft">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image.url}
               alt=""
               loading="lazy"
-              className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className="block h-auto w-full object-contain"
             />
             <button
               type="button"
               onClick={() => remove(image.id)}
               disabled={removing === image.id}
-              className="absolute right-1.5 top-1.5 grid size-7 place-items-center border border-white/30 bg-navy/70 text-white opacity-0 transition-opacity duration-200 hover:bg-negative focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-50"
+              className="mt-1 grid size-7 place-items-center border border-line text-ink transition-colors hover:bg-negative hover:text-white disabled:opacity-50"
               aria-label="Удалить изображение"
             >
               {removing === image.id ? (

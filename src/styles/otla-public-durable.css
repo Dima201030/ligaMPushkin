@@ -498,3 +498,110 @@ html:not(.otla-js) [data-reveal] {
     padding: 14px 14px 18px;
   }
 }
+
+/* Uploaded photos stay fully visible. Decorative mock frames keep cover. */
+.otla-site .feat-media.is-upload,
+.otla-auth-page .feat-media.is-upload,
+.otla-site .tour-thumb.is-upload,
+.otla-auth-page .tour-thumb.is-upload,
+.otla-site .journal-lead.is-upload .ph,
+.otla-auth-page .journal-lead.is-upload .ph,
+.otla-site .season-photo.is-upload,
+.otla-auth-page .season-photo.is-upload,
+.otla-site .player-photo.is-upload,
+.otla-auth-page .player-photo.is-upload {
+  aspect-ratio: auto;
+  min-height: 0;
+  overflow: visible;
+  clip-path: none;
+  background: transparent;
+}
+
+.otla-site .feat-media.is-upload,
+.otla-auth-page .feat-media.is-upload,
+.otla-site .player-photo.is-upload,
+.otla-auth-page .player-photo.is-upload {
+  display: flex;
+  flex-direction: column;
+}
+
+.otla-site .feat-media.is-upload img,
+.otla-auth-page .feat-media.is-upload img,
+.otla-site .tour-thumb.is-upload img,
+.otla-auth-page .tour-thumb.is-upload img,
+.otla-site .journal-lead.is-upload .ph img,
+.otla-auth-page .journal-lead.is-upload .ph img,
+.otla-site .season-photo.is-upload img,
+.otla-auth-page .season-photo.is-upload img,
+.otla-site .player-photo.is-upload img,
+.otla-auth-page .player-photo.is-upload img,
+.otla-site .news-feed-media img,
+.otla-site .news-feed-card img {
+  position: static;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: var(--ink-3);
+  transform: none;
+}
+
+.otla-site .feat-media.is-upload:hover img,
+.otla-auth-page .feat-media.is-upload:hover img,
+.otla-site .tour-row--feat:hover .tour-thumb.is-upload img,
+.otla-auth-page .tour-row--feat:hover .tour-thumb.is-upload img,
+.otla-site .journal-lead.is-upload:hover .ph img,
+.otla-auth-page .journal-lead.is-upload:hover .ph img,
+.otla-site .season-photo.is-upload:hover img,
+.otla-auth-page .season-photo.is-upload:hover img {
+  transform: none;
+}
+
+.otla-site .feat-media.is-upload::after,
+.otla-auth-page .feat-media.is-upload::after,
+.otla-site .journal-lead.is-upload .ph::after,
+.otla-auth-page .journal-lead.is-upload .ph::after,
+.otla-site .season-photo.is-upload::after,
+.otla-auth-page .season-photo.is-upload::after,
+.otla-site .player-photo.is-upload::after,
+.otla-auth-page .player-photo.is-upload::after {
+  display: none;
+}
+
+.otla-site .feat-media.is-upload .feat-tag,
+.otla-auth-page .feat-media.is-upload .feat-tag,
+.otla-site .feat-media.is-upload .feat-date,
+.otla-auth-page .feat-media.is-upload .feat-date,
+.otla-site .journal-lead.is-upload .tag,
+.otla-auth-page .journal-lead.is-upload .tag,
+.otla-site .player-photo.is-upload .player-photo-meta,
+.otla-auth-page .player-photo.is-upload .player-photo-meta {
+  position: static;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+}
+
+.otla-site .feat-media.is-upload .feat-tag,
+.otla-auth-page .feat-media.is-upload .feat-tag,
+.otla-site .journal-lead.is-upload .tag,
+.otla-auth-page .journal-lead.is-upload .tag {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.otla-site .feat-media.is-upload .feat-date,
+.otla-auth-page .feat-media.is-upload .feat-date {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.otla-site .player-photo.is-upload .player-photo-meta,
+.otla-auth-page .player-photo.is-upload .player-photo-meta {
+  margin-top: 16px;
+  padding: 0 4px;
+}
