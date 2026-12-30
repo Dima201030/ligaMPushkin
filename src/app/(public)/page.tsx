@@ -2,9 +2,9 @@ import Link from "next/link";
 import { getHomeData, loadPublicCategories } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
 import { CLUB } from "@/lib/domain";
-import { formatClubName, formatDate, plural, pluralizeClubs, pluralizeTournaments, publicCity, readingTimeLabel } from "@/lib/utils";
-import { userMediaSrc } from "@/lib/media";
+import { formatClubName, plural, pluralizeClubs, pluralizeTournaments, publicCity } from "@/lib/utils";
 import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
+import { OtlaNewsFeed } from "@/components/otla/OtlaNewsFeed";
 import { toRankRows } from "@/components/otla/rank";
 import {
   capacityLabel,
@@ -46,7 +46,7 @@ export default async function HomePage() {
     },
   ];
   const rankRows = toRankRows(data.top);
-  const news = data.news;
+  const feed = data.feed;
 
   return (
     <>
@@ -173,7 +173,7 @@ export default async function HomePage() {
               <div>
                 <div className="sec-num">02 / Сезон в цифрах</div>
                 <h2 className="display">Лига считается <em>по матчам</em></h2>
-                <p>Каждый результат попадает в рейтинг: очки за 52 недели и Elo для посева в сетке. Никаких ручных таблиц и договорных мест — только сыгранные матчи.</p>
+                <p>Каждый результат попадает в рейтинг: очки за 52 недели и Elo для посева в сетке.</p>
               </div>
               <div className="season-note">
                 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="16" cy="16" r="12" stroke="#4fd9ff" /><path d="M8 9c5 3 5 11 0 14M24 9c-5 3-5 11 0 14" stroke="#4fd9ff" /></svg>
@@ -246,37 +246,17 @@ export default async function HomePage() {
       <section className="sec journal" id="journal">
         <div className="wrap">
           <header className="sec-head" data-reveal>
-            <div className="sec-num">05 / Журнал</div>
-            <h2 className="sec-title display">Истории <em>сезона</em></h2>
+            <div className="sec-num">05 / Новости</div>
+            <h2 className="sec-title display">Лента <em>недели</em></h2>
             <div className="sec-aside">
-              <p>Итоги турниров, разборы матчей и заметки организаторов.</p>
+              <p>Новости лиги, предстоящие турниры и сыгранные матчи. Лента собирается из опубликованных материалов.</p>
+              <Link className="link-line" href="/news">Все новости <ArrowIcon /></Link>
             </div>
           </header>
 
-          {news[0] ? (
-            <div className="journal-grid">
-              <Link className="journal-lead" href={`/news/${news[0].slug}`} data-reveal>
-                <div className="ph">
-                  <OtlaImg src={userMediaSrc(news[0].coverUrl)} alt="" />
-                  <span className="tag tag-solid">{news[0].tag || "Журнал"}</span>
-                </div>
-                <h3>{news[0].title}</h3>
-                <div className="meta"><span>{formatDate(news[0].publishedAt)}</span><span>{readingTimeLabel(news[0].readingTime)}</span></div>
-              </Link>
-              <div className="journal-side" data-reveal data-delay="1">
-                {news.slice(1).map((post) => (
-                  <Link className="journal-item" href={`/news/${post.slug}`} key={post.id}>
-                    <div className="top"><b>{post.tag || "Лига"}</b><span>{formatDate(post.publishedAt)}</span></div>
-                    <h3>{post.title}</h3>
-                    {post.excerpt && post.excerpt.trim() !== post.title.trim() ? <p>{post.excerpt}</p> : null}
-                  </Link>
-                ))}
-                <Link className="link-line" href="/news">Весь журнал <ArrowIcon /></Link>
-              </div>
-            </div>
-          ) : (
-            <p className="otla-empty">Публикаций пока нет.</p>
-          )}
+          <div data-reveal>
+            <OtlaNewsFeed items={feed.items} />
+          </div>
         </div>
       </section>
 

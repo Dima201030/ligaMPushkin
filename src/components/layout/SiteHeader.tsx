@@ -26,7 +26,7 @@ const NAV = [
   { href: "/rating", label: "Рейтинг", icon: BarChart3 },
   { href: "/players", label: "Игроки", icon: Users },
   { href: "/clubs", label: "Клубы", icon: Building2 },
-  { href: "/news", label: "Журнал", icon: Newspaper },
+  { href: "/news", label: "Новости", icon: Newspaper },
   { href: "/about", label: "Организаторам", icon: Info },
   { href: "/contacts", label: "Контакты", icon: Mail },
 ];

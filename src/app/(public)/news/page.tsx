@@ -7,8 +7,8 @@ import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
 
 export const metadata: Metadata = {
-  title: "Журнал",
-  description: "Журнал OTLA: турниры, результаты и заметки организаторов.",
+  title: "Новости",
+  description: "Новости OTLA: турниры, результаты и материалы организаторов.",
 };
 
 export default async function NewsPage() {
@@ -18,11 +18,11 @@ export default async function NewsPage() {
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">ЖУРН</span>
+        <span className="ghost" aria-hidden="true">НОВО</span>
         <div className="wrap page-hero-in">
-          <h1 className="display" data-reveal>Журнал <em>сезона</em></h1>
+          <h1 className="display" data-reveal>Новости <em>сезона</em></h1>
           <div className="hero-aside" data-reveal data-delay="1">
-            <p>Итоги турниров, разборы и заметки организаторов.</p>
+            <p>Итоги турниров, разборы и материалы организаторов.</p>
           </div>
         </div>
       </section>
@@ -35,7 +35,7 @@ export default async function NewsPage() {
               <Link className="journal-lead" href={`/news/${featured.slug}`} data-reveal>
                 <div className="ph">
                   <OtlaImg src={userMediaSrc(featured.coverUrl)} alt="" />
-                  <span className="tag tag-solid">{featured.tag || "Журнал"}</span>
+                  <span className="tag tag-solid">{featured.tag || "Новости"}</span>
                 </div>
                 <h3>{featured.title}</h3>
                 <div className="meta"><span>{formatDate(featured.publishedAt)}</span><span>{readingTimeLabel(featured.readingTime)}</span></div>

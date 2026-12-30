@@ -43,6 +43,7 @@ import { fetchMyMatches } from "@/lib/api/matches";
 import { fetchOrganizerEvents, fetchOrganizerNews } from "@/lib/api/organizer-content";
 import { fetchOrganizerPlayersList } from "@/lib/api/organizer-ratings";
 import { buildBracketSourceEntries } from "@/lib/bracket-entries";
+import { buildHomeNewsFeed } from "@/lib/home-news-feed";
 
 export interface TournamentFilters {
   status?: TournamentStatus | "upcoming" | "all";
@@ -107,7 +108,7 @@ export async function getHomeData() {
   const [upcoming, rankings, news, events, players, allTournaments, clubs] = await Promise.all([
     fetchTournaments({ status: "upcoming", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
     fetchRankings({}, { cookie }).catch(() => null),
-    fetchNews({ limit: 3 }, { cookie }).catch(() => [] as NewsPost[]),
+    fetchNews({ limit: 50 }, { cookie }).catch(() => [] as NewsPost[]),
     fetchEvents({ limit: 4 }, { cookie }).catch(() => [] as ClubEvent[]),
     fetchAllPlayers({}, { cookie }).catch(() => [] as Player[]),
     fetchTournaments({ status: "all", scope: "platform" }, { cookie }).catch(() => [] as Tournament[]),
@@ -120,6 +121,29 @@ export async function getHomeData() {
     .sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
   const heroTournament = openOrLive[0] ?? completed[0] ?? allTournaments[0] ?? null;
   const tournamentCounts = await tournamentCountsByPlayer(allTournaments, cookie);
+  const recentCompleted = completed.slice(0, 4);
+  const matchPages = await Promise.all(
+    recentCompleted
+      .filter((tournament) => tournament.slug)
+      .map((tournament) =>
+        fetchTournamentMatches(tournament.slug, { cookie, clubSlug: tournament.clubSlug })
+          .then((matches) =>
+            matches.map((match) => ({
+              ...match,
+              tournamentId: tournament.id,
+              tournamentSlug: tournament.slug,
+              tournamentTitle: tournament.title,
+            })),
+          )
+          .catch(() => [] as Awaited<ReturnType<typeof fetchTournamentMatches>>),
+      ),
+  );
+  const feed = buildHomeNewsFeed({
+    news,
+    upcoming: openOrLive,
+    completed,
+    matches: matchPages.flat(),
+  });
 
   return {
     upcoming: openOrLive.filter((tournament) => tournament.status !== "live").slice(0, 4),
@@ -136,6 +160,7 @@ export async function getHomeData() {
         : { ...row, player: { ...row.player, tournamentsCount } };
     }),
     news: news.slice(0, 3),
+    feed,
     events: events.slice(0, 4),
     stats: {
       players: players.length || rankings?.totalPlayers || 0,

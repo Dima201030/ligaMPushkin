@@ -17,7 +17,7 @@ const LINK_GROUPS = [
     links: [
       { href: "/about", label: "Организаторам" },
       { href: "/clubs", label: "Клубы" },
-      { href: "/news", label: "Журнал" },
+      { href: "/news", label: "Новости" },
       { href: "/contacts", label: "Контакты" },
     ],
   },
