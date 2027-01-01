@@ -4,6 +4,8 @@ import { listOrganizerTournaments } from "@/lib/data";
 import { formatDate, formatTime } from "@/lib/utils";
 import { STATUS_BY_VALUE } from "@/lib/domain";
 import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
+import { OwnerElementSwitch } from "@/components/organizer/OwnerElementSwitch";
+import { Switchable } from "@/components/organizer/Switchable";
 import { requireAnyCapabilitySession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = { title: "Панель" };
@@ -49,7 +51,8 @@ function TournamentRunList({
       ) : (
         <div className="tlist">
           {items.map((item) => (
-            <article key={item.id} className="trow trow--run">
+            <Switchable kind="tournament" itemKey={item.id} key={item.id}>
+            <article className="trow trow--run">
               <div className="trow-main">
                 <h3 className="trow-name">{item.title}</h3>
                 <div className="trow-meta">
@@ -67,7 +70,9 @@ function TournamentRunList({
               <Link href={`/organizer/tournaments/${item.id}/live`} className="abtn abtn--primary abtn--sm">
                 Открыть панель
               </Link>
+              <OwnerElementSwitch kind="tournament" itemKey={item.id} label={item.title} />
             </article>
+            </Switchable>
           ))}
         </div>
       )}

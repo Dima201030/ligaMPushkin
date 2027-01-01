@@ -11,6 +11,7 @@ import type {
   Venue,
 } from "@/lib/types";
 import { CLUB, collectedEntryFees, publicCategories } from "@/lib/domain";
+import { currentSeasonYear } from "@/lib/season";
 import { publicCity } from "@/lib/utils";
 import {
   fetchOrganizerTournament,
@@ -262,6 +263,7 @@ export async function getTournamentPage(slug: string, opts?: { clubSlug?: string
       matches,
       draw,
       participants: registrations.map((registration) => ({
+        id: registration.id,
         playerId: registration.playerId,
         partnerId: registration.partnerId,
         lookingForPartner: registration.lookingForPartner,
@@ -453,7 +455,7 @@ export async function getRankingPage(category?: CategorySlug) {
       ranking: [] as RankingEntry[],
       rows: [],
       totalPlayers: 0,
-      season: new Date().getFullYear(),
+      season: currentSeasonYear(),
     };
   }
 }

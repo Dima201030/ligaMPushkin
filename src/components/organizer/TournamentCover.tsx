@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { deleteTournamentCover, uploadTournamentCover } from "@/lib/api/tournaments";
 import { COVER_LIMITS, validateCoverFile } from "@/lib/club-limits";
+import { COVER_STORAGE_KEY, LIVE_COVER, broadcastCover, readCoverMap, type CoverChange } from "@/lib/live-ui";
 
 export function TournamentCover({
   tournamentId,
@@ -13,13 +13,37 @@ export function TournamentCover({
   tournamentId: string;
   coverUrl?: string;
 }) {
-  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [current, setCurrent] = useState(coverUrl);
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const apply = (change?: CoverChange | null) => {
+      if (!change || change.tournamentId !== tournamentId) return;
+      setCurrent(change.coverUrl ?? undefined);
+    };
+    const stored = readCoverMap()[tournamentId];
+    if (stored) apply(stored);
+    const onLive = (event: Event) => apply((event as CustomEvent<CoverChange>).detail);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== COVER_STORAGE_KEY || !event.newValue) return;
+      try {
+        const parsed = JSON.parse(event.newValue) as Record<string, CoverChange>;
+        apply(parsed[tournamentId]);
+      } catch {
+        // Ignore a broken storage payload.
+      }
+    };
+    window.addEventListener(LIVE_COVER, onLive);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(LIVE_COVER, onLive);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [tournamentId]);
 
   async function handleFile(files: FileList | null) {
     const file = files?.[0];
@@ -36,8 +60,8 @@ export function TournamentCover({
     const result = await uploadTournamentCover(tournamentId, file);
     if (result.ok) {
       setCurrent(result.coverUrl);
+      broadcastCover(tournamentId, result.coverUrl);
       setNotice("Обложка обновлена");
-      router.refresh();
     } else {
       setError(result.error);
     }
@@ -53,8 +77,8 @@ export function TournamentCover({
     const result = await deleteTournamentCover(tournamentId);
     if (result.ok) {
       setCurrent(undefined);
+      broadcastCover(tournamentId, null);
       setNotice("Обложка удалена");
-      router.refresh();
     } else {
       setError(result.error);
     }

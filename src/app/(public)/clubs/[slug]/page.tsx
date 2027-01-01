@@ -40,7 +40,7 @@ export default async function PublicClubPage({
   const city = publicCity(club.city);
 
   return (
-    <>
+    <div data-switch={`club:${club.id}`}>
       <section className="page-hero">
         <span className="ghost" aria-hidden="true">КЛУБ</span>
         <div className="wrap page-hero-in">
@@ -63,7 +63,7 @@ export default async function PublicClubPage({
           ) : (
             <div className="achieve-list">
               {courts.map((court) => (
-                <div className="achieve-row" key={court.id}>
+                <div className="achieve-row" key={court.id} data-switch={`court:${court.id}`}>
                   <span className="year">{SURFACE_LABEL[court.surface]}</span>
                   <h3>{court.name}</h3>
                 </div>
@@ -75,6 +75,6 @@ export default async function PublicClubPage({
           </p>
         </div>
       </section>
-    </>
+    </div>
   );
 }

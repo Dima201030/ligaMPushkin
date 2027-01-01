@@ -64,7 +64,7 @@ export function OtlaMatchList({
           court,
         ].filter(Boolean);
         return (
-          <article className={`otla-match${match.status === "live" ? " is-live" : ""}`} key={match.id}>
+          <article className={`otla-match${match.status === "live" ? " is-live" : ""}`} key={match.id} data-switch={`match:${match.id}`}>
             <header className="otla-match-head">
               <p className="otla-match-meta">
                 {meta.map((item, index) => (

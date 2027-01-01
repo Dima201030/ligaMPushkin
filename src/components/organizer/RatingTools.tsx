@@ -6,6 +6,7 @@ import type { CategorySlug } from "@/lib/types";
 import { formatNumber, formatRating } from "@/lib/utils";
 import { applyManualRating, snapshotRatings } from "@/lib/api/organizer-ratings";
 import { DemoNote, MiniLabel } from "./OrganizerUI";
+import { emitLive, LIVE_RATINGS } from "@/lib/live-ui";
 import { CategoryText } from "@/components/ui/Badges";
 import { PlayerPicker } from "./PlayerPicker";
 
@@ -30,6 +31,7 @@ export function RecalculateRating({
       return;
     }
     setDone(`Снимок рейтинга обновлён: ${result.players} игроков.`);
+    emitLive(LIVE_RATINGS);
   }
 
   return (
@@ -128,6 +130,7 @@ export function ManualAdjustment({
       `${player.name}: ${numericDelta > 0 ? "+" : ""}${numericDelta}, ориентир рейтинга ${formatRating(nextRating)}.`,
     );
     setReason("");
+    emitLive(LIVE_RATINGS, { playerId: player.id, pointsDelta: numericDelta, ratingDelta: numericDelta });
   }
 
   return (

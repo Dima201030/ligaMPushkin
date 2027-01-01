@@ -6,7 +6,7 @@ import { hasCapability } from "@/lib/api/auth";
 import { requireOrganizerSession } from "@/lib/organizer-access";
 import { redirect } from "next/navigation";
 import { IdentityMergePanel } from "@/components/organizer/IdentityMergePanel";
-import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import Link from "next/link";
 
 export default async function OrganizerPlayersPage() {
@@ -27,7 +27,7 @@ export default async function OrganizerPlayersPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow={`База · ${players.length} игроков · сезон ${CLUB.season}`}
+        eyebrow={<>База · {players.length} игроков · сезон <SeasonYear /></>}
         title="Игроки платформы"
         description="Единый реестр: кто допущен к турнирам, в какой категории играет и как двигается рейтинг. Игроки сами профиль не меняют — правки делает организатор."
         actions={

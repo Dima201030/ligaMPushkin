@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 
 const LINK_GROUPS = [
   {
@@ -87,7 +88,7 @@ export function SiteFooter() {
               <Link href="/terms" className="transition-colors hover:text-ink">Соглашение</Link>
               <Link href="/contacts" className="transition-colors hover:text-ink">Контакты</Link>
             </div>
-            <p>© 2026 {CLUB.productName} · {CLUB.fullName}</p>
+            <p>© <SeasonYear /> {CLUB.productName} · {CLUB.fullName}</p>
           </div>
         </div>
       </div>

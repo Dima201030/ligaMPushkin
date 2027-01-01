@@ -11,6 +11,19 @@ type State =
   | { kind: "ok"; email?: string }
   | { kind: "error"; message: string };
 
+const confirmRequests = new Map<string, ReturnType<typeof confirmEmailToken>>();
+
+function confirmEmailOnce(token: string) {
+  const existing = confirmRequests.get(token);
+  if (existing) return existing;
+  const request = confirmEmailToken(token).then((result) => {
+    if (!result.ok) confirmRequests.delete(token);
+    return result;
+  });
+  confirmRequests.set(token, request);
+  return request;
+}
+
 export function ConfirmEmailForm({ token }: { token: string }) {
   const [state, setState] = useState<State>(
     token ? { kind: "working" } : { kind: "error", message: "В ссылке нет токена подтверждения" },
@@ -19,7 +32,7 @@ export function ConfirmEmailForm({ token }: { token: string }) {
   useEffect(() => {
     if (!token) return;
     let alive = true;
-    confirmEmailToken(token)
+    confirmEmailOnce(token)
       .then((result) => {
         if (!alive) return;
         if (result.ok) {
@@ -62,8 +75,8 @@ export function ConfirmEmailForm({ token }: { token: string }) {
         <h1 className="mt-5 text-2xl text-navy">Email подтверждён</h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
           {state.email
-            ? `Адрес ${state.email} подтверждён. Можно пользоваться кабинетом и записываться на турниры.`
-            : "Адрес подтверждён. Можно пользоваться кабинетом и записываться на турниры."}
+            ? `Адрес ${state.email} подтверждён. Вход откроется после того, как администратор проверит имя, фамилию и уровень.`
+            : "Адрес подтверждён. Вход откроется после того, как администратор проверит имя, фамилию и уровень."}
         </p>
         <div className="mt-6 flex flex-col gap-2">
           <Link href="/cabinet" className="btn btn-primary">

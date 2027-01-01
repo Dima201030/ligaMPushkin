@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, Trash2, UserPlus } from "lucide-react";
+import { emitLive, LIVE_MEMBERS } from "@/lib/live-ui";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import {
   addClubMember,
   deleteClubMember,
@@ -25,7 +27,6 @@ function isLastActiveOwner(member: ClubMember, members: ClubMember[]): boolean {
 }
 
 export function InviteMemberForm({ clubSlug }: { clubSlug?: string }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [attempted, setAttempted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,7 +67,7 @@ export function InviteMemberForm({ clubSlug }: { clubSlug?: string }) {
     );
     setEmail("");
     setAttempted(false);
-    router.refresh();
+    emitLive(LIVE_MEMBERS, result.member);
   }
 
   return (
@@ -132,7 +133,6 @@ export function MembersTable({
   clubSlug?: string;
   canEraseAccounts?: boolean;
 }) {
-  const router = useRouter();
   const [rows, setRows] = useState(members);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -141,6 +141,16 @@ export function MembersTable({
   useEffect(() => {
     setRows(members);
   }, [members]);
+
+  useEffect(() => {
+    const onMember = (event: Event) => {
+      const member = (event as CustomEvent<ClubMember>).detail;
+      if (!member?.id) return;
+      setRows((current) => (current.some((item) => item.id === member.id) ? current.map((item) => (item.id === member.id ? member : item)) : [...current, member]));
+    };
+    window.addEventListener(LIVE_MEMBERS, onMember);
+    return () => window.removeEventListener(LIVE_MEMBERS, onMember);
+  }, []);
 
   const visible = useMemo(
     () => rows.filter((member) => member.status !== "left"),
@@ -180,7 +190,6 @@ export function MembersTable({
         ? `${label} удалён: аккаунт обезличен во всех списках.`
         : `${label} убран из клуба (организаторский аккаунт сохранён).`,
     );
-    router.refresh();
   }
 
   return (
@@ -210,8 +219,8 @@ export function MembersTable({
             const busy = busyId === member.id;
             const lastOwner = isLastActiveOwner(member, rows);
             return (
+              <Switchable kind="member" itemKey={member.id} key={member.id}>
               <li
-                key={member.id}
                 className="flex flex-wrap items-center justify-between gap-4 py-4"
               >
                 <div className="min-w-0">
@@ -240,7 +249,13 @@ export function MembersTable({
                     Удалить
                   </button>
                 ) : null}
+                <OwnerElementSwitch
+                  kind="member"
+                  itemKey={member.id}
+                  label={`${member.firstName} ${member.lastName}`.trim() || member.email}
+                />
               </li>
+              </Switchable>
             );
           })}
         </ul>

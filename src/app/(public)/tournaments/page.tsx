@@ -3,7 +3,7 @@ import { listTournamentsChecked, loadPublicCategories } from "@/lib/data";
 import { fetchClubs } from "@/lib/api/clubs";
 import type { Tournament } from "@/lib/types";
 import { OtlaTournamentsBoard } from "@/components/otla/OtlaTournamentsBoard";
-import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import { plural } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default async function TournamentsPage({
   return (
     <>
       <section className="page-hero">
-        <span className="ghost" aria-hidden="true">{CLUB.season}</span>
+        <span className="ghost" aria-hidden="true"><SeasonYear /></span>
         <div className="wrap page-hero-in">
           <h1 className="display" data-reveal>Календарь <em>сезона</em></h1>
           <div className="hero-aside" data-reveal data-delay="1">
@@ -38,7 +38,7 @@ export default async function TournamentsPage({
             <div className="facts">
               <span><b>{tournaments.length + finished.length}</b> {plural(tournaments.length + finished.length, "турнир", "турнира", "турниров")}</span>
               <span><b>{clubs.length}</b> {plural(clubs.length, "клуб", "клуба", "клубов")}</span>
-              <span>Сезон {CLUB.season}</span>
+              <span>Сезон <SeasonYear /></span>
             </div>
           </div>
         </div>

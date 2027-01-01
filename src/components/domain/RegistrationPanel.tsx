@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import {
@@ -45,6 +46,7 @@ export function RegistrationPanel({
   currentPlayerId?: string;
 }) {
   const toast = useToast();
+  const router = useRouter();
   const [registered, setRegistered] = useState(initiallyRegistered);
   const [status, setStatus] = useState(initialStatus);
   const isPairs = ["doubles", "mixed"].includes(tournament.type);
@@ -159,6 +161,7 @@ export function RegistrationPanel({
           ? "Вы в пуле «ищу партнёра». Организатор соберёт пару до жеребьёвки."
           : "Заявка ушла организатору. Отменить запись можно на этой странице.",
     });
+    router.refresh();
   }
 
   async function cancel() {
@@ -185,6 +188,7 @@ export function RegistrationPanel({
       message: tournament.title,
       description: "Место вернулось в список свободных.",
     });
+    router.refresh();
   }
 
   const capacityWord = isPairs

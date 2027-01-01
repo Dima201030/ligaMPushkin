@@ -63,6 +63,7 @@ export interface MeSession {
   organizerAccess: OrganizerAccess;
   capabilities: string[];
   canEditCapabilities: boolean;
+  disabledTabs: string[];
 }
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
@@ -481,6 +482,7 @@ type MePayload = {
   organizer_access?: string;
   capabilities?: string[];
   can_edit_capabilities?: boolean;
+  disabled_tabs?: string[];
 };
 
 function mapOrganizerAccess(raw: string | undefined): OrganizerAccess {
@@ -527,6 +529,7 @@ function mapMeSession(data: MePayload): MeSession {
     organizerAccess: mapOrganizerAccess(data.organizer_access),
     capabilities: Array.isArray(data.capabilities) ? data.capabilities : [],
     canEditCapabilities: Boolean(data.can_edit_capabilities),
+    disabledTabs: Array.isArray(data.disabled_tabs) ? data.disabled_tabs : [],
   };
 }
 

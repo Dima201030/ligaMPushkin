@@ -6,12 +6,13 @@ import { publicCategories, publicCategoryName, uniquePublicCategories } from "@/
 import type { Category } from "@/lib/types";
 import { formatClubName, formatNumber, formatRating, plural } from "@/lib/utils";
 import { ArrowIcon, TrendDown, TrendFlat, TrendUp } from "./icons";
-import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import { OtlaFitText } from "./OtlaFitText";
 
 export type OtlaRankRow = {
   position: number;
   previousPosition: number;
+  playerId: string;
   slug: string;
   name: string;
   club: string;
@@ -73,7 +74,7 @@ export function OtlaRatingBoard({
           <span className="ghost" aria-hidden="true">РЕЙТ</span>
           <div className="wrap page-hero-in">
             <div className="hero-lead">
-              <div className="eyebrow">Сезон {CLUB.season} · {tournamentCount != null ? `после ${tournamentCount} ${plural(tournamentCount, "турнира", "турниров", "турниров")}` : `${rows.length} ${plural(rows.length, "игрок", "игрока", "игроков")}`}</div>
+              <div className="eyebrow">Сезон <SeasonYear /> · {tournamentCount != null ? `после ${tournamentCount} ${plural(tournamentCount, "турнира", "турниров", "турниров")}` : `${rows.length} ${plural(rows.length, "игрок", "игрока", "игроков")}`}</div>
               <h1 className="display">Рейтинг <em>лиги</em></h1>
             </div>
             <div className="hero-aside">
@@ -109,6 +110,7 @@ export function OtlaRatingBoard({
                 <Link
                   key={row.slug}
                   href={`/players/${row.slug}`}
+                  data-switch={`player:${row.playerId} rating:${row.playerId}`}
                   className={`podium-card podium-card--${index + 1}`}
                   data-reveal
                   data-delay={index ? String(index) : undefined}
@@ -181,7 +183,7 @@ export function OtlaRatingBoard({
             {rest.map((row, index) => {
               const moved = row.previousPosition - row.position;
               return (
-                <Link key={row.slug} className={`rank-row${index < 3 ? " is-top" : ""}`} href={`/players/${row.slug}`}>
+                <Link key={row.slug} className={`rank-row${index < 3 ? " is-top" : ""}`} href={`/players/${row.slug}`} data-switch={`player:${row.playerId} rating:${row.playerId}`}>
                   <span className="pos">{String(index + 2).padStart(2, "0")}</span>
                   <span className="rank-player"><span className={`avatar${index >= 2 ? " avatar--dark" : ""}`}>{row.initials}</span><span><b>{row.name}</b><small>{[formatClubName(row.club), row.tournaments > 0 ? `${row.tournaments} ${plural(row.tournaments, "турнир", "турнира", "турниров")}` : ""].filter(Boolean).join(" · ")}</small></span></span>
                   <span className="rank-cat">{row.cat}</span>
@@ -220,7 +222,7 @@ export function OtlaRatingBoard({
               {sorted.map((row, index) => {
                 const moved = row.previousPosition - row.position;
                 return (
-                  <Link key={row.slug} className={`rt-row${index < 3 ? " is-podium" : ""}`} href={`/players/${row.slug}`}>
+                  <Link key={row.slug} className={`rt-row${index < 3 ? " is-podium" : ""}`} href={`/players/${row.slug}`} data-switch={`player:${row.playerId} rating:${row.playerId}`}>
                     <span className="pos">{index + 1}</span>
                     <span className="rank-player"><span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{row.initials}</span><span><b>{row.name}</b>{formatClubName(row.club) ? <small>{formatClubName(row.club)}</small> : null}</span></span>
                     <span className="rank-cat">{row.cat}</span>

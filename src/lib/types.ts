@@ -96,6 +96,7 @@ export interface Player {
 }
 
 export interface Registration {
+  id?: string;
   playerId: string;
   partnerId?: string;
   lookingForPartner?: boolean;

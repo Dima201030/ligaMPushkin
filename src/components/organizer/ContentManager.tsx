@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -64,7 +65,8 @@ const KIND = {
 } as const;
 
 export function ContentManager({ news, events }: { news: NewsRow[]; events: EventRow[] }) {
-  const router = useRouter();
+  const [newsRows, setNewsRows] = useState(news);
+  const [eventRows, setEventRows] = useState(events);
   const [tab, setTab] = useState<"news" | "events">("news");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,13 +81,20 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
   const [startsAt, setStartsAt] = useState("");
   const [location, setLocation] = useState("");
 
+  useEffect(() => {
+    setNewsRows(news);
+  }, [news]);
+  useEffect(() => {
+    setEventRows(events);
+  }, [events]);
+
   const archivedNews = useMemo(
-    () => new Set(news.filter((item) => item.status === "archived" || item.status === "draft").map((item) => item.id)),
-    [news],
+    () => new Set(newsRows.filter((item) => item.status === "archived" || item.status === "draft").map((item) => item.id)),
+    [newsRows],
   );
   const archivedEvents = useMemo(
-    () => new Set(events.filter((item) => item.status === "archived" || item.status === "draft").map((item) => item.id)),
-    [events],
+    () => new Set(eventRows.filter((item) => item.status === "archived" || item.status === "draft").map((item) => item.id)),
+    [eventRows],
   );
 
   async function toggleNews(post: NewsRow) {
@@ -99,7 +108,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
       return;
     }
     setNotice(next === "published" ? `«${post.title}» опубликовано.` : `«${post.title}» снято с публикации.`);
-    router.refresh();
+    setNewsRows((current) => current.map((item) => (item.id === post.id ? { ...item, status: next } : item)));
   }
 
   async function toggleEvent(event: EventRow) {
@@ -113,7 +122,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
       return;
     }
     setNotice(next === "published" ? `«${event.title}» снова на сайте.` : `«${event.title}» скрыто.`);
-    router.refresh();
+    setEventRows((current) => current.map((item) => (item.id === event.id ? { ...item, status: next } : item)));
   }
 
   async function submitComposer(event: React.FormEvent) {
@@ -144,6 +153,23 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
         return;
       }
       setNotice(`Новость «${result.news.title}» опубликована.`);
+      setNewsRows((current) => [
+        {
+          id: result.news.id,
+          slug: result.news.slug,
+          title: result.news.title,
+          excerpt: result.news.excerpt,
+          body: result.news.body,
+          images: result.news.images ?? [],
+          tag: result.news.tag,
+          author: result.news.author,
+          publishedAt: result.news.publishedAt,
+          readingTime: result.news.readingTime,
+          coverUrl: result.news.coverUrl,
+          status: "published",
+        },
+        ...current,
+      ]);
     } else {
       const fieldErrors = validateEventFields({
         title,
@@ -172,12 +198,24 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
         return;
       }
       setNotice(`Событие «${result.event.title}» опубликовано.`);
+      setEventRows((current) => [
+        {
+          id: result.event.id,
+          slug: result.event.slug,
+          title: result.event.title,
+          kind: result.event.kind,
+          startsAt: result.event.startsAt,
+          location: result.event.location,
+          seatsLeft: result.event.seatsLeft,
+          status: "published",
+        },
+        ...current,
+      ]);
     }
     setTitle("");
     setExcerpt("");
     setBody("");
     setComposerOpen(false);
-    router.refresh();
   }
 
   return (
@@ -196,7 +234,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
           >
             <Newspaper className="size-3.5 self-center" aria-hidden="true" />
             Новости
-            <span className="text-[0.55rem] tabular-nums text-ink-faint">{news.length}</span>
+            <span className="text-[0.55rem] tabular-nums text-ink-faint">{newsRows.length}</span>
           </button>
           <button
             type="button"
@@ -210,7 +248,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
           >
             <CalendarDays className="size-3.5 self-center" aria-hidden="true" />
             События
-            <span className="text-[0.55rem] tabular-nums text-ink-faint">{events.length}</span>
+            <span className="text-[0.55rem] tabular-nums text-ink-faint">{eventRows.length}</span>
           </button>
         </div>
         <button
@@ -241,10 +279,28 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
             images: editing.images,
           }}
           onClose={() => setEditing(null)}
-          onSaved={(message) => {
+          onSaved={(message, saved) => {
             setEditing(null);
             setNotice(message);
-            router.refresh();
+            if (saved) {
+              setNewsRows((current) =>
+                current.map((item) =>
+                  item.id === saved.id
+                    ? {
+                        ...item,
+                        title: saved.title,
+                        excerpt: saved.excerpt,
+                        body: saved.body,
+                        tag: saved.tag,
+                        author: saved.author,
+                        status: saved.status,
+                        coverUrl: saved.coverUrl,
+                        images: saved.images,
+                      }
+                    : item,
+                ),
+              );
+            }
           }}
         />
       ) : composerOpen && (
@@ -337,14 +393,15 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
 
       {tab === "news" ? (
         <div className="border-y border-line">
-          {news.length === 0 ? (
+          {newsRows.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-ink-muted">Новостей пока нет.</p>
           ) : (
             <ul className="divide-y divide-line">
-              {news.map((post) => {
+              {newsRows.map((post) => {
                 const isHidden = archivedNews.has(post.id);
                 return (
-                  <li key={post.id} className="flex flex-wrap items-center gap-4 py-3.5">
+                  <Switchable kind="news" itemKey={post.id} key={post.id}>
+                  <li className="flex flex-wrap items-center gap-4 py-3.5">
                     <div className="h-12 w-16 shrink-0 overflow-hidden bg-navy">
                       {post.coverUrl.startsWith("/api/files/") || post.coverUrl.includes("/api/files/") ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -395,8 +452,10 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
                       >
                         <ArrowUpRight className="size-3.5" />
                       </Link>
+                      <OwnerElementSwitch kind="news" itemKey={post.id} label={post.title} />
                     </div>
                   </li>
+                  </Switchable>
                 );
               })}
             </ul>
@@ -404,16 +463,17 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
         </div>
       ) : (
         <div className="border-y border-line">
-          {events.length === 0 ? (
+          {eventRows.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-ink-muted">Событий пока нет.</p>
           ) : (
             <ul className="divide-y divide-line">
-              {events.map((event) => {
+              {eventRows.map((event) => {
                 const meta = KIND[event.kind];
                 const Icon = meta.icon;
                 const isHidden = archivedEvents.has(event.id);
                 return (
-                  <li key={event.id} className="flex flex-wrap items-center gap-4 py-3.5">
+                  <Switchable kind="event" itemKey={event.id} key={event.id}>
+                  <li className="flex flex-wrap items-center gap-4 py-3.5">
                     <span className="grid size-10 shrink-0 place-items-center border border-line text-ink-muted">
                       <Icon className="size-4" aria-hidden="true" />
                     </span>
@@ -456,8 +516,10 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
                       >
                         <ArrowUpRight className="size-3.5" />
                       </Link>
+                      <OwnerElementSwitch kind="event" itemKey={event.id} label={event.title} />
                     </div>
                   </li>
+                  </Switchable>
                 );
               })}
             </ul>
@@ -467,7 +529,7 @@ export function ContentManager({ news, events }: { news: NewsRow[]; events: Even
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">
         <span>
-          Обновлено <span className="text-ink">{timeAgo(new Date())}</span> · {news.length} новостей и {events.length} событий
+          Обновлено <span className="text-ink">{timeAgo(new Date())}</span> · {newsRows.length} новостей и {eventRows.length} событий
         </span>
       </div>
 

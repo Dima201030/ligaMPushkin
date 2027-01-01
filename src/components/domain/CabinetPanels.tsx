@@ -9,6 +9,7 @@ import type { CategorySlug, RegistrationStatus } from "@/lib/types";
 import { CategoryText } from "@/components/ui/Badges";
 import { PlayerMini } from "@/components/domain/PlayerMini";
 import { cancelRegistration } from "@/lib/api/tournaments";
+import { emitLive, LIVE_PROFILE } from "@/lib/live-ui";
 import {
   logoutAccount,
   type NotificationPrefs,
@@ -194,6 +195,10 @@ export function ProfileSettingsForm({
     setClubValue(result.profile.favoriteClub);
     setStyleValue(result.profile.playingStyle);
     setNotice("Профиль сохранён. Публичные поля видны на карточке игрока.");
+    emitLive(LIVE_PROFILE, {
+      city: result.profile.city,
+      bio: result.profile.bio,
+    });
   }
 
   return (

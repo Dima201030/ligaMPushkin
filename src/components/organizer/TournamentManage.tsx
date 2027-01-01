@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
@@ -24,8 +23,11 @@ import {
   updateOrganizerRegistrationPair,
   updateOrganizerRegistrationStatus,
   updateOrganizerTournament,
+  fetchOrganizerTournament,
 } from "@/lib/api/tournaments";
 import { fetchOrganizerPlayersList } from "@/lib/api/organizer-ratings";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { useSwitchLive } from "./OwnerSwitchProvider";
 import { REGISTRATION_STATUS_LABEL, FORMAT_LABEL, STATUS_BY_VALUE } from "@/lib/domain";
 import { cn, formatDateTime, formatMoney, formatRating } from "@/lib/utils";
 import { uuidsEqual } from "@/lib/uuid";
@@ -255,7 +257,8 @@ export function ParticipantsManager({
   entryFee: number;
   isPairs?: boolean;
 }) {
-  const router = useRouter();
+  const live = useSwitchLive();
+  const [people, setPeople] = useState(participants);
   const [statuses, setStatuses] = useState<Record<string, RegistrationStatus>>({});
   const [removedIds, setRemovedIds] = useState<string[]>([]);
   const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("all");
@@ -277,14 +280,46 @@ export function ParticipantsManager({
 
   const rows = useMemo(
     () =>
-      participants
+      people
         .filter((participant) => !removedIds.includes(participant.registrationId))
+        .filter((participant) => !live.isHidden("registration", participant.registrationId))
         .map((participant) => ({
           ...participant,
           status: statuses[participant.registrationId] ?? participant.status,
         })),
-    [participants, removedIds, statuses],
+    [people, removedIds, statuses, live],
   );
+
+  useEffect(() => {
+    setPeople(participants);
+  }, [participants]);
+
+  async function reloadPeople() {
+    const data = await fetchOrganizerTournament(tournamentId);
+    if (!data) return;
+    setPeople(
+      data.registrations.map((entry) => ({
+        registrationId: entry.id,
+        playerId: entry.playerId,
+        firstName: entry.player?.firstName ?? "",
+        lastName: entry.player?.lastName ?? "",
+        slug: entry.player?.slug ?? entry.playerId,
+        category: entry.player?.category ?? "futures",
+        rating: entry.player?.rating ?? 0,
+        status: entry.status,
+        seed: entry.seed,
+        partnerId: entry.partnerId,
+        partnerName: entry.partner ? `${entry.partner.firstName} ${entry.partner.lastName}` : undefined,
+        partnerFirstName: entry.partner?.firstName,
+        partnerLastName: entry.partner?.lastName,
+        partnerSlug: entry.partner?.slug,
+        partnerCategory: entry.partner?.category,
+        partnerRating: entry.partner?.rating,
+        lookingForPartner: entry.lookingForPartner,
+        registeredAt: entry.registeredAt,
+      })),
+    );
+  }
 
   const activePlayerIds = useMemo(() => {
     const ids = new Set<string>();
@@ -369,7 +404,6 @@ export function ParticipantsManager({
     }
     setStatuses((prev) => ({ ...prev, [row.registrationId]: result.status }));
     setNotice(`${row.firstName} ${row.lastName}: ${REGISTRATION_STATUS_LABEL[result.status]}`);
-    router.refresh();
   }
 
   async function hardRemove(row: ManageParticipant) {
@@ -393,7 +427,6 @@ export function ParticipantsManager({
     }
     setRemovedIds((current) => [...current, row.registrationId]);
     setNotice(`${row.firstName} ${row.lastName}: удалён из турнира`);
-    router.refresh();
   }
 
   async function addPlayer(event: React.FormEvent) {
@@ -423,7 +456,7 @@ export function ParticipantsManager({
     setSelectedPartnerId("");
     setAddLooking(false);
     setAddOpen(false);
-    router.refresh();
+    await reloadPeople();
   }
 
   function openPairEditor(row: ManageParticipant) {
@@ -463,7 +496,7 @@ export function ParticipantsManager({
     }
     setEditingPairId(null);
     setNotice(`${row.firstName} ${row.lastName}: пара обновлена`);
-    router.refresh();
+    await reloadPeople();
   }
 
   return (
@@ -797,6 +830,11 @@ export function ParticipantsManager({
                     >
                       <Trash2 className="size-3.5" />
                     </button>
+                    <OwnerElementSwitch
+                      kind="registration"
+                      itemKey={row.registrationId}
+                      label={`${row.lastName} ${row.firstName}`}
+                    />
                   </div>
                 </td>
               </tr>
@@ -978,6 +1016,11 @@ export function ParticipantsManager({
               >
                 <Trash2 className="size-4" />
               </button>
+              <OwnerElementSwitch
+                kind="registration"
+                itemKey={row.registrationId}
+                label={`${row.lastName} ${row.firstName}`}
+              />
             </div>
           </li>
         ))}

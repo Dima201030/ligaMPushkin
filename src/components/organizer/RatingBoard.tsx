@@ -1,6 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { fetchRankings } from "@/lib/api/rankings";
+import { LIVE_RATINGS } from "@/lib/live-ui";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import Link from "next/link";
 import type { RankingRow } from "@/lib/api/rankings";
 import { CATEGORIES } from "@/lib/domain";
@@ -22,9 +26,26 @@ function moveLabel(diff: number, previous: number) {
 
 export function RatingBoard({ ranking }: { ranking: RankingRow[] }) {
   const [category, setCategory] = useState("all");
+  const [board, setBoard] = useState(ranking);
+  useEffect(() => {
+    setBoard(ranking);
+  }, [ranking]);
+  useEffect(() => {
+    const reload = () => {
+      void fetchRankings()
+        .then((page) => setBoard(page.rows))
+        .catch(() => undefined);
+    };
+    window.addEventListener(LIVE_RATINGS, reload);
+    window.addEventListener("otla-switch-change", reload);
+    return () => {
+      window.removeEventListener(LIVE_RATINGS, reload);
+      window.removeEventListener("otla-switch-change", reload);
+    };
+  }, []);
   const rows = useMemo(
-    () => ranking.filter((row) => category === "all" || row.category === category),
-    [ranking, category],
+    () => board.filter((row) => category === "all" || row.category === category),
+    [board, category],
   );
 
   return (
@@ -42,10 +63,10 @@ export function RatingBoard({ ranking }: { ranking: RankingRow[] }) {
       <div className="pfilter rating-filter">
         <div className="pfilter-cats" role="tablist" aria-label="Категория игроков">
           <button type="button" className={category === "all" ? "is-active" : ""} onClick={() => setCategory("all")}>
-            Все <b>{ranking.length}</b>
+            Все <b>{board.length}</b>
           </button>
           {CATEGORIES.map((item) => {
-            const count = ranking.filter((row) => row.category === item.slug).length;
+            const count = board.filter((row) => row.category === item.slug).length;
             if (!count) return null;
             return (
               <button
@@ -60,7 +81,7 @@ export function RatingBoard({ ranking }: { ranking: RankingRow[] }) {
           })}
         </div>
         <span className="rating-count">
-          Показано <b>{rows.length}</b> из {ranking.length}
+          Показано <b>{rows.length}</b> из {board.length}
         </span>
       </div>
       <div className="scroll-hint">Листайте таблицу вбок →</div>
@@ -87,7 +108,9 @@ export function RatingBoard({ ranking }: { ranking: RankingRow[] }) {
               const diff = row.previousPosition - row.position;
               const initials = `${(row.player.lastName[0] ?? "").toUpperCase()}${(row.player.firstName[0] ?? "").toUpperCase()}`;
               return (
-                <Link key={row.playerId} className="rr" href={`https://otla.space/players/${row.player.slug}`}>
+                <Switchable kind="rating" itemKey={row.playerId} key={row.playerId}>
+                <div className="owner-row">
+                <Link className="rr" href={`https://otla.space/players/${row.player.slug}`}>
                   <span className="rr-pos">{String(row.position).padStart(2, "0")}</span>
                   <span className={moveClass(diff, row.previousPosition)}>{moveLabel(diff, row.previousPosition)}</span>
                   <span className="rr-player">
@@ -112,6 +135,13 @@ export function RatingBoard({ ranking }: { ranking: RankingRow[] }) {
                     →
                   </span>
                 </Link>
+                <OwnerElementSwitch
+                  kind="rating"
+                  itemKey={row.playerId}
+                  label={`${row.player.lastName} ${row.player.firstName}`}
+                />
+                </div>
+                </Switchable>
               );
             })
           )}

@@ -85,7 +85,9 @@ export function middleware(request: NextRequest) {
     return withClubCookie(NextResponse.redirect(url), DEFAULT_CLUB_SLUG);
   }
 
-  return withClubCookie(NextResponse.next(), DEFAULT_CLUB_SLUG);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", restPath);
+  return withClubCookie(NextResponse.next({ request: { headers: requestHeaders } }), DEFAULT_CLUB_SLUG);
 }
 
 export const config = {

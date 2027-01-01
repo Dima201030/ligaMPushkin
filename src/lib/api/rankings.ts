@@ -1,6 +1,7 @@
 import type { CategorySlug, Player, RankingEntry } from "@/lib/types";
 import { normalizeUuid } from "@/lib/uuid";
 import { ApiError, apiRequest, type ApiErrorBody } from "./client";
+import { currentSeasonYear } from "@/lib/season";
 
 interface ApiRanking {
   position: number;
@@ -89,7 +90,7 @@ export async function fetchRankings(
   await throwIfNotOk(response, data as ApiErrorBody | undefined, "Не удалось загрузить рейтинг");
   const rows = (data?.rankings ?? []).map(mapRow);
   return {
-    season: data?.season ?? new Date().getFullYear(),
+    season: data?.season ?? currentSeasonYear(),
     source: data?.source ?? "live",
     ranking: rows.map(({ player: _player, calculatedAt: _at, ...entry }) => entry),
     rows,

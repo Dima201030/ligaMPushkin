@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getPlayerProfile } from "@/lib/data";
 import { canonicalPlayerSlug } from "@/lib/player-slug";
-import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
+import { CATEGORY_BY_SLUG } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import { formatAwardAmount, formatAwardReason } from "@/lib/rating-award";
 import { formatDate, formatDateShort, formatNumber, formatRating, publicPlayerName, publicPlayerNameLines, winRate } from "@/lib/utils";
 import { categoryName } from "@/components/otla/helpers";
@@ -63,14 +64,14 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
   const recent = matches.slice(0, 5);
 
   return (
-    <>
+    <div data-switch={`player:${player.id}`}>
       <section className="player-hero">
         <div className="wrap ph-grid">
           <div className="player-copy">
             <div className="kicker-row" data-reveal>
               <span>Профиль игрока</span>
               <span className="sep" />
-              <span>Сезон {CLUB.season}</span>
+              <span>Сезон <SeasonYear /></span>
               {player.city ? (
                 <>
                   <span className="sep" />
@@ -145,7 +146,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
               {recent.length > 0 ? recent.map((match) => {
                 const result = won(match, player.id);
                 return (
-                  <div className="match-row" key={match.id}>
+                  <div className="match-row" key={match.id} data-switch={`match:${match.id}`}>
                     <span className={`match-mark ${result === true ? "w" : result === false ? "l" : ""}`}>{result === true ? "W" : result === false ? "L" : "·"}</span>
                     <div className="match-info"><b>{opponentName(match, player.id)}</b><small>{match.tournamentTitle} · {match.round || match.stage}</small></div>
                     <div className="match-score">{match.score || "—"}<small>{match.scheduledAt ? formatDate(match.scheduledAt) : ""}</small></div>
@@ -195,6 +196,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ slug: s
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

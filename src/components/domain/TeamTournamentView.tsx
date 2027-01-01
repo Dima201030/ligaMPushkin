@@ -48,8 +48,24 @@ export function TeamTournamentView({
       if (tiesResult.ok) setTies(tiesResult.ties);
       setLoaded(true);
     })();
+    const reload = () => {
+      void (async () => {
+        const opts = clubSlug ? { clubSlug } : undefined;
+        const [teamsResult, tiesResult] = await Promise.all([
+          getPublicTeams(slug, opts),
+          getPublicTies(slug, opts),
+        ]);
+        if (cancelled) return;
+        if (teamsResult.ok) setTeams(teamsResult.teams);
+        if (tiesResult.ok) setTies(tiesResult.ties);
+      })();
+    };
+    window.addEventListener("otla-switch-change", reload);
+    window.addEventListener("focus", reload);
     return () => {
       cancelled = true;
+      window.removeEventListener("otla-switch-change", reload);
+      window.removeEventListener("focus", reload);
     };
   }, [slug, clubSlug]);
 
@@ -76,7 +92,7 @@ export function TeamTournamentView({
           </div>
           <div className="grid gap-px bg-line sm:grid-cols-2">
             {teams.map((team) => (
-              <article key={team.id} className="bg-card p-4">
+              <article key={team.id} className="bg-card p-4" data-switch={`team:${team.id}`}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-[0.9rem] font-semibold text-ink">{team.name}</h3>
                   {team.seed ? (
@@ -151,7 +167,7 @@ function PublicTie({ tie, tournamentStatus }: { tie: TeamTie; tournamentStatus?:
       : "составы открыты";
 
   return (
-    <li>
+    <li data-switch={`team_tie:${tie.id}`}>
       <button
         type="button"
         className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-left transition-colors hover:bg-surface/50 md:px-6"

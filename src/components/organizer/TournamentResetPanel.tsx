@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw } from "lucide-react";
 import { resetOrganizerTournament } from "@/lib/api/tournaments";
 import {
@@ -19,7 +18,6 @@ export function TournamentResetPanel({
   id: string;
   title: string;
 }) {
-  const router = useRouter();
   const [scope, setScope] = useState<TournamentResetScope | null>(null);
   const [step, setStep] = useState<"ask" | "phrase" | null>(null);
   const [phrase, setPhrase] = useState("");
@@ -54,7 +52,7 @@ export function TournamentResetPanel({
       return;
     }
     closeAll();
-    router.refresh();
+    window.location.assign(`/organizer/tournaments/${id}`);
   }
 
   return (

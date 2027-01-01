@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CreateClubForm } from "@/components/organizer/CreateClubForm";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
+import { OwnerElementSwitch } from "@/components/organizer/OwnerElementSwitch";
+import { Switchable } from "@/components/organizer/Switchable";
 import { fetchClubs, fetchMyClubs } from "@/lib/api/clubs";
 import { hasCapability } from "@/lib/api/auth";
 import { CLUB } from "@/lib/domain";
@@ -20,12 +22,12 @@ export default async function OrganizerClubsPage() {
       ? await fetchClubs().catch(() => [])
       : [];
 
-  const clubs = new Map<string, { slug: string; name: string; city?: string }>();
+  const clubs = new Map<string, { id: string; slug: string; name: string; city?: string }>();
   for (const item of memberships) {
-    clubs.set(item.slug, { slug: item.slug, name: item.name });
+    clubs.set(item.slug, { id: item.clubId, slug: item.slug, name: item.name });
   }
   for (const item of catalog) {
-    clubs.set(item.slug, { slug: item.slug, name: item.name, city: item.city });
+    clubs.set(item.slug, { id: item.id, slug: item.slug, name: item.name, city: item.city });
   }
   const rows = [...clubs.values()].sort((a, b) => a.name.localeCompare(b.name, "ru"));
   const featured = rows[0];
@@ -64,6 +66,7 @@ export default async function OrganizerClubsPage() {
 
       <div className="clubs">
         {featured ? (
+          <Switchable kind="club" itemKey={featured.id}>
           <article className="club-feat">
             <div className="club-feat-media is-fallback">
               <span className="club-feat-badge">01 · клуб платформы</span>
@@ -85,9 +88,11 @@ export default async function OrganizerClubsPage() {
                 <Link className="abtn abtn--sm abtn--primary" href={`/organizer/clubs/${encodeURIComponent(featured.slug)}`}>
                   Открыть клуб
                 </Link>
+                <OwnerElementSwitch kind="club" itemKey={featured.id} label={featured.name} />
               </div>
             </div>
           </article>
+          </Switchable>
         ) : (
           <p className="org-empty">Пока нет доступных клубов.</p>
         )}
@@ -95,7 +100,9 @@ export default async function OrganizerClubsPage() {
         {rows.length > 1 ? (
           <div className="club-list">
             {rows.slice(1).map((item, index) => (
-              <Link key={item.slug} className="club-row" href={`/organizer/clubs/${encodeURIComponent(item.slug)}`}>
+              <Switchable kind="club" itemKey={item.id} key={item.slug}>
+              <div className="owner-row">
+              <Link className="club-row" href={`/organizer/clubs/${encodeURIComponent(item.slug)}`}>
                 <span className="club-idx">{String(index + 2).padStart(2, "0")}</span>
                 <span className="club-main">
                   <b>{item.name}</b>
@@ -103,6 +110,9 @@ export default async function OrganizerClubsPage() {
                 </span>
                 <span className="club-arrow">→</span>
               </Link>
+              <OwnerElementSwitch kind="club" itemKey={item.id} label={item.name} />
+              </div>
+              </Switchable>
             ))}
           </div>
         ) : null}

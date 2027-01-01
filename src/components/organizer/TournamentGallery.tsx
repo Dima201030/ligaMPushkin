@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import type { TournamentImage } from "@/lib/types";
 import { COVER_LIMITS, validateCoverFile } from "@/lib/club-limits";
 import { deleteTournamentImage, uploadTournamentImage } from "@/lib/api/tournaments";
+import { GALLERY_STORAGE_KEY, LIVE_GALLERY, broadcastGallery, readGalleryMap, type GalleryChange } from "@/lib/live-ui";
 
 const MAX_IMAGES = 12;
 
@@ -16,7 +18,6 @@ export function TournamentGallery({
   tournamentId: string;
   images: TournamentImage[];
 }) {
-  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState(images);
   const [busy, setBusy] = useState(false);
@@ -25,6 +26,31 @@ export function TournamentGallery({
   const [notice, setNotice] = useState<string | null>(null);
 
   const full = items.length >= MAX_IMAGES;
+
+  useEffect(() => {
+    const apply = (change?: GalleryChange | null) => {
+      if (!change || change.tournamentId !== tournamentId) return;
+      setItems(change.images);
+    };
+    const stored = readGalleryMap()[tournamentId];
+    if (stored) apply(stored);
+    const onLive = (event: Event) => apply((event as CustomEvent<GalleryChange>).detail);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== GALLERY_STORAGE_KEY || !event.newValue) return;
+      try {
+        const parsed = JSON.parse(event.newValue) as Record<string, GalleryChange>;
+        apply(parsed[tournamentId]);
+      } catch {
+        // Ignore a broken storage payload.
+      }
+    };
+    window.addEventListener(LIVE_GALLERY, onLive);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(LIVE_GALLERY, onLive);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [tournamentId]);
 
   async function handleFiles(files: FileList | null) {
     if (!files?.length || busy) return;
@@ -51,13 +77,16 @@ export function TournamentGallery({
       }
     }
     if (uploaded.length) {
-      setItems((prev) => [...prev, ...uploaded]);
+      setItems((prev) => {
+        const next = [...prev, ...uploaded];
+        broadcastGallery(tournamentId, next);
+        return next;
+      });
       setNotice(
         uploaded.length === 1
           ? "Изображение загружено"
           : `Загружено изображений: ${uploaded.length}`,
       );
-      router.refresh();
     }
     if (failed) setError(failed);
     setBusy(false);
@@ -71,9 +100,12 @@ export function TournamentGallery({
     setNotice(null);
     const result = await deleteTournamentImage(tournamentId, id);
     if (result.ok) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      setItems((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        broadcastGallery(tournamentId, next);
+        return next;
+      });
       setNotice("Изображение удалено");
-      router.refresh();
     } else {
       setError(result.error);
     }
@@ -84,7 +116,8 @@ export function TournamentGallery({
     <div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((image) => (
-          <div key={image.id} className="group relative overflow-hidden border border-line bg-canvas-soft">
+          <Switchable kind="tournament_image" itemKey={image.id} key={image.id}>
+          <div className="group relative overflow-hidden border border-line bg-canvas-soft">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image.url}
@@ -105,7 +138,9 @@ export function TournamentGallery({
                 <Trash2 className="size-3.5" aria-hidden="true" />
               )}
             </button>
+            <OwnerElementSwitch kind="tournament_image" itemKey={image.id} label="Фото турнира" />
           </div>
+          </Switchable>
         ))}
 
         {!full && (

@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { tabForOrganizerPath, tabIsOff } from "@/lib/admin-switches";
 import { OrganizerNav, organizerCrumb } from "./OrganizerNav";
+import { useSwitchLive } from "./OwnerSwitchProvider";
+import { TabBlocked } from "./TabBlocked";
 
 function formatToday() {
   return new Intl.DateTimeFormat("ru-RU", {
@@ -20,7 +23,6 @@ export function OrganizerShell({
   organizerEmail,
   capabilities,
   canEditCapabilities,
-  season,
   clubCount,
   pendingApplications,
   liveMatches,
@@ -30,14 +32,15 @@ export function OrganizerShell({
   organizerEmail: string;
   capabilities: string[];
   canEditCapabilities: boolean;
-  season: number;
   clubCount: number;
   pendingApplications: number;
   liveMatches: number;
 }) {
   const pathname = usePathname();
+  const live = useSwitchLive();
   const [open, setOpen] = useState(false);
   const crumb = organizerCrumb(pathname);
+  const blocked = tabIsOff(live.disabledTabs, tabForOrganizerPath(pathname));
 
   useEffect(() => {
     setOpen(false);
@@ -66,7 +69,6 @@ export function OrganizerShell({
           organizerEmail={organizerEmail}
           capabilities={capabilities}
           canEditCapabilities={canEditCapabilities}
-          season={season}
           clubCount={clubCount}
           pendingApplications={pendingApplications}
           onNavigate={() => setOpen(false)}
@@ -122,7 +124,7 @@ export function OrganizerShell({
               ) : null}
             </div>
           </header>
-          <main className="adm-content">{children}</main>
+          <main className="adm-content">{blocked ? <TabBlocked /> : children}</main>
         </div>
       </div>
     </div>

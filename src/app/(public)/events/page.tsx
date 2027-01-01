@@ -30,7 +30,7 @@ export default async function EventsPage() {
           ) : (
             <div className="about-journal-list">
               {events.map((event) => (
-                <Link className="aj-row" href={`/events/${event.slug}`} key={event.id}>
+                <Link className="aj-row" href={`/events/${event.slug}`} key={event.id} data-switch={`event:${event.id}`}>
                   <span className="date">{formatDate(event.startsAt)}</span>
                   <h3>{event.title}</h3>
                   <p>{event.description}</p>

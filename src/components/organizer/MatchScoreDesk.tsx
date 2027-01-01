@@ -13,6 +13,8 @@ import {
   Zap,
 } from "lucide-react";
 import type { Match } from "@/lib/types";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { useSwitchLive } from "./OwnerSwitchProvider";
 import { cn, formatDateShort, formatTime } from "@/lib/utils";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -137,13 +139,28 @@ export function MatchScoreDesk({ matches, lockTournament = false }: { matches: M
     setItems(matches);
   }, [liveTournamentId, matches, setItems]);
 
+  useEffect(() => {
+    const reload = () => {
+      void (liveTournamentId
+        ? fetchOrganizerTournamentMatches(liveTournamentId)
+        : fetchOrganizerMatches()
+      )
+        .then((next) => setItems(next))
+        .catch(() => undefined);
+    };
+    window.addEventListener("otla-switch-change", reload);
+    return () => window.removeEventListener("otla-switch-change", reload);
+  }, [liveTournamentId, setItems]);
+
   const tournamentOptions = useMemo(() => {
     const unique = new Map<string, string>();
     items.forEach((match) => unique.set(match.tournamentId, match.tournamentTitle));
     return Array.from(unique.entries());
   }, [items]);
 
+  const switches = useSwitchLive();
   const filtered = items.filter((match) => {
+    if (switches.isHidden("match", match.id)) return false;
     const needle = query.trim().toLowerCase();
     const names = [match.side1.label, match.side2.label, ...match.side1.playerIds, ...match.side2.playerIds]
       .filter(Boolean)
@@ -495,6 +512,11 @@ export function MatchScoreDesk({ matches, lockTournament = false }: { matches: M
                     <span>{match.scheduledAt ? `${formatDateShort(match.scheduledAt)}, ${formatTime(match.scheduledAt)}` : "Время не назначено"}</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
+                    <OwnerElementSwitch
+                      kind="match"
+                      itemKey={match.id}
+                      label={`${sideName(match.side1, "Сторона 1")} — ${sideName(match.side2, "Сторона 2")}`}
+                    />
                     {match.status === "scheduled" && (
                       <button
                         type="button"

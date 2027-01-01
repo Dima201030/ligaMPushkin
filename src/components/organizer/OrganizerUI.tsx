@@ -13,7 +13,7 @@ export function OrganizerHeader({
   actions,
   meta,
 }: {
-  eyebrow?: string;
+  eyebrow?: React.ReactNode;
   title: string;
   description?: string;
   actions?: React.ReactNode;

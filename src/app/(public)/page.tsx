@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { getHomeData, loadPublicCategories } from "@/lib/data";
 import { tournamentPath } from "@/lib/club/tenant";
-import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
+import { TournamentLivePhoto } from "@/components/TournamentLivePhoto";
+import { userMediaSrc } from "@/lib/media";
+import { mockPhoto } from "@/components/otla/icons";
 import { formatClubName, plural, pluralizeClubs, pluralizeTournaments, publicCity } from "@/lib/utils";
 import { OtlaRatingBoard } from "@/components/otla/OtlaRatingBoard";
 import { OtlaNewsFeed } from "@/components/otla/OtlaNewsFeed";
@@ -18,7 +21,6 @@ import {
   occupied,
   spotsLabel,
   hasUploadedCover,
-  tournamentCover,
   typeLabel,
 } from "@/components/otla/helpers";
 import { ArrowIcon, HeroBall } from "@/components/otla/icons";
@@ -42,7 +44,7 @@ export default async function HomePage() {
       ].filter(Boolean).join(" · "),
     })),
     {
-      title: `Сезон ${CLUB.season}`,
+      title: <>Сезон <SeasonYear /></>,
       meta: `${pluralizeTournaments(data.stats.tournaments)} · ${pluralizeClubs(data.stats.clubs)}`,
     },
   ];
@@ -65,7 +67,7 @@ export default async function HomePage() {
               <span className="ball-dot" />
               <span>Open Tennis League Association</span>
               <i />
-              <span>Сезон {CLUB.season}</span>
+              <span>Сезон <SeasonYear /></span>
             </div>
             <h1 className="display hero-title">
               <span className="row">Сезон</span>
@@ -99,7 +101,7 @@ export default async function HomePage() {
       <div className="ticker" aria-hidden="true">
         <div className="ticker-track">
           {[...tickerItems, ...tickerItems].map((item, index) => (
-            <span className="ticker-item" key={`${item.title}-${index}`}>
+            <span className="ticker-item" key={`${item.meta}-${index}`}>
               <i /><b>{item.title}</b> · {item.meta}
             </span>
           ))}
@@ -119,9 +121,9 @@ export default async function HomePage() {
 
           {featured ? (
             <div className="cal-grid">
-              <article className="feat" data-reveal>
+              <article className="feat" data-reveal data-switch={`tournament:${featured.id}`}>
                 <Link className={`feat-media${hasUploadedCover(featured.coverUrl) ? " is-upload" : ""}`} href={tournamentPath(featured.clubSlug, featured.slug)} aria-label={`${featured.title} — открыть турнир`}>
-                  <OtlaImg src={tournamentCover(featured, 0)} alt="" />
+                  <TournamentLivePhoto tournamentId={featured.id} src={userMediaSrc(featured.coverUrl)} fallback={mockPhoto(0)} alt="" />
                   <span className="tag tag-solid feat-tag">{tournamentCategoryLabel(featured.title, featured.category)}</span>
                   <span className="feat-date"><b>{dayNum(featured.startsAt)}</b><span>{monthGenitive(featured.startsAt)}<br />{new Date(featured.startsAt).getFullYear()}</span></span>
                 </Link>
@@ -144,7 +146,7 @@ export default async function HomePage() {
 
               <ol className="cal-list" data-reveal data-delay="1">
                 {rest.map((item) => (
-                  <li key={item.id}>
+                  <li key={item.id} data-switch={`tournament:${item.id}`}>
                     <Link className="cal-row" href={tournamentPath(item.clubSlug, item.slug)}>
                       <div className="cal-date"><b>{dayNum(item.startsAt)}</b><span>{monthShort(item.startsAt)}</span></div>
                       <div className="cal-info">
@@ -184,7 +186,7 @@ export default async function HomePage() {
 
             <figure className="season-photo" data-reveal data-delay="1">
               <OtlaImg src="/otla/img/clay-aerial-duo.webp" alt="Корт сверху: игроки на двух площадках" />
-              <figcaption><b>Аэросъёмка · корты</b><span>OTLA · {CLUB.season}</span></figcaption>
+              <figcaption><b>Аэросъёмка · корты</b><span>OTLA · <SeasonYear /></span></figcaption>
             </figure>
 
             <div className="season-stats" data-reveal data-delay="2">
@@ -227,7 +229,7 @@ export default async function HomePage() {
           <div className="clubs-grid">
             <div className="clubs-list" data-reveal>
               {data.clubs.map((club, index) => (
-                <Link className="club-row" href={`/clubs/${club.slug}`} key={club.id}>
+                <Link className="club-row" href={`/clubs/${club.slug}`} key={club.id} data-switch={`club:${club.id}`}>
                   <span className="idx">{String(index + 1).padStart(2, "0")}</span>
                   <h3>{formatClubName(club.name)}</h3>
                   <span className="city">{publicCity(club.city) || "Площадка лиги"}</span>
@@ -264,7 +266,7 @@ export default async function HomePage() {
       <section className="cta">
         <div className="wrap cta-in" data-reveal>
           <div>
-            <div className="cta-kicker">Сезон {CLUB.season} · Набор открыт</div>
+            <div className="cta-kicker">Сезон <SeasonYear /> · Набор открыт</div>
             <h2 className="display">Выходите <br />на корт</h2>
           </div>
           <div className="cta-right">

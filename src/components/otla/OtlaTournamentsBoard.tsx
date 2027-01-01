@@ -17,13 +17,13 @@ import {
   monthShort,
   hasUploadedCover,
   occupied,
-  tournamentCover,
   typeLabel,
   yearNum,
 } from "./helpers";
 import { plural } from "@/lib/utils";
-import { ArrowIcon } from "./icons";
-import { OtlaImg } from "./OtlaImg";
+import { ArrowIcon, mockPhoto } from "./icons";
+import { TournamentLivePhoto } from "@/components/TournamentLivePhoto";
+import { userMediaSrc } from "@/lib/media";
 
 export function OtlaTournamentsBoard({
   upcoming,
@@ -78,10 +78,16 @@ export function OtlaTournamentsBoard({
                   className={`tour-row${featured ? " tour-row--feat" : ""}`}
                   href={href}
                   data-reveal
+                  data-switch={`tournament:${tournament.id}`}
                 >
                   {featured ? (
                     <span className={`tour-thumb${hasUploadedCover(tournament.coverUrl) ? " is-upload" : ""}`}>
-                      <OtlaImg src={tournamentCover(tournament, index)} alt="" />
+                      <TournamentLivePhoto
+                        tournamentId={tournament.id}
+                        src={userMediaSrc(tournament.coverUrl)}
+                        fallback={mockPhoto(index)}
+                        alt=""
+                      />
                     </span>
                   ) : (
                     <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>

@@ -11,6 +11,7 @@ import {
   registerAccount,
 } from "@/lib/api/auth";
 import { CLUB, publicCategories } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import type { Category, CategorySlug } from "@/lib/types";
 import { initials } from "@/lib/utils";
 import { ArrowIcon, OtlaMark } from "./icons";
@@ -174,7 +175,7 @@ export function OtlaChrome({
             })}
           </nav>
           <div className="head-right">
-            <span className="head-season">Сезон {CLUB.season}</span>
+            <span className="head-season">Сезон <SeasonYear /></span>
             {sessionName ? (
               <Link className="head-profile" href="/cabinet" aria-label={`Профиль: ${sessionName}`}>
                 <span className="head-profile-mark" aria-hidden="true">{sessionInitials}</span>
@@ -255,7 +256,7 @@ export function OtlaChrome({
             </>
           )}
           <div className="mmenu-meta">
-            <span>Сезон {CLUB.season}</span>
+            <span>Сезон <SeasonYear /></span>
             <span>OTLA</span>
           </div>
         </div>
@@ -303,7 +304,7 @@ export function OtlaChrome({
           </div>
           <div className="foot-word" aria-hidden="true"><span>OTLA</span></div>
           <div className="foot-bottom">
-            <span>© {CLUB.season} OTLA · Open Tennis League Association</span>
+            <span>© <SeasonYear /> OTLA · Open Tennis League Association</span>
             <span>
               <Link href="/privacy">Конфиденциальность</Link>
               {" · "}
@@ -357,7 +358,6 @@ function OtlaAuthModal({
       const session = await fetchSession();
       onClose();
       router.push(session && canAccessOrganizer(session) ? "/organizer" : "/cabinet");
-      router.refresh();
       return;
     }
     setNote(result.message || "Не удалось войти.");

@@ -5,6 +5,7 @@ import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
 import { fetchOrganizerAnalyticsSummary, type OrganizerAnalyticsSummary } from "@/lib/api/organizer-analytics";
 import { ApiError } from "@/lib/api/client";
 import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import { requireCapabilitySession } from "@/lib/organizer-access";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default async function OrganizerAnalyticsPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow={`Владелец · ${clubLabel} · сезон ${CLUB.season}`}
+        eyebrow={<>Владелец · {clubLabel} · сезон <SeasonYear /></>}
         title="Сезон в цифрах"
         description="Сводка по игрокам, турнирам, заявкам и матчам. Доступна только владельцу платформы."
         actions={

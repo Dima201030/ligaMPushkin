@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { useSwitchLive } from "./OwnerSwitchProvider";
 import {
   approveOrganizerApplication,
   listOrganizerApplications,
@@ -66,6 +68,14 @@ export function AccountApprovals() {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    const onSwitch = () => {
+      void refresh();
+    };
+    window.addEventListener("otla-switch-change", onSwitch);
+    return () => window.removeEventListener("otla-switch-change", onSwitch);
   }, [refresh]);
 
   function draftFor(account: LeagueApplication): Draft {
@@ -163,9 +173,11 @@ export function AccountApprovals() {
     setBusyId(null);
   }
 
-  const pending = useMemo(() => accounts.filter((account) => account.status === "pending"), [accounts]);
-  const approved = useMemo(() => accounts.filter((account) => account.status === "approved"), [accounts]);
-  const rejected = useMemo(() => accounts.filter((account) => account.status === "rejected"), [accounts]);
+  const live = useSwitchLive();
+  const shown = accounts.filter((account) => !live.isHidden("application", account.id));
+  const pending = useMemo(() => shown.filter((account) => account.status === "pending"), [shown]);
+  const approved = useMemo(() => shown.filter((account) => account.status === "approved"), [shown]);
+  const rejected = useMemo(() => shown.filter((account) => account.status === "rejected"), [shown]);
   const visible = tab === "pending" ? pending : tab === "approved" ? approved : rejected;
   const placeholdersByAccount = useMemo(() => {
     const map: Record<string, PlaceholderPlayer[]> = {};
@@ -222,6 +234,11 @@ export function AccountApprovals() {
               const pendingRow = account.status === "pending";
               return (
                 <article key={account.id} className={`arow${pendingRow ? " arow--fresh" : ""}`}>
+                  <OwnerElementSwitch
+                    kind="application"
+                    itemKey={account.id}
+                    label={`${account.lastName} ${account.firstName}`}
+                  />
                   <span className="arow-ava">{initials(draft.firstName, draft.lastName)}</span>
                   <div className="arow-main">
                     <div className="arow-name">

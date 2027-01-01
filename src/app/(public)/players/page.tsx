@@ -34,7 +34,7 @@ export default async function PlayersPage() {
             <span>#</span><span>Игрок</span><span>Категория</span><span>Турниры</span><span>Очки</span><span>Elo</span><span></span>
           </div>
           {rows.map((row, index) => (
-            <Link key={row.player.id} className={`rt-row${index < 3 ? " is-podium" : ""}`} href={`/players/${row.player.slug}`}>
+            <Link key={row.player.id} className={`rt-row${index < 3 ? " is-podium" : ""}`} href={`/players/${row.player.slug}`} data-switch={`player:${row.player.id}`}>
               <span className="pos">{row.rank || index + 1}</span>
               <span className="rank-player">
                 <span className={`avatar${index >= 3 ? " avatar--dark" : ""}`}>{playerInitials(row.player.firstName, row.player.lastName)}</span>

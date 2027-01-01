@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff, Loader2, Pencil, Trash2 } from "lucide-react";
 import {
   deleteOrganizerTournament,
@@ -15,13 +14,16 @@ export function TournamentRowActions({
   slug,
   title,
   hidden,
+  onHiddenChange,
+  onRemoved,
 }: {
   id: string;
   slug: string;
   title: string;
   hidden: boolean;
+  onHiddenChange?: (hidden: boolean) => void;
+  onRemoved?: () => void;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState<"visibility" | "delete" | null>(null);
   const [isHidden, setIsHidden] = useState(hidden);
 
@@ -35,7 +37,7 @@ export function TournamentRowActions({
       return;
     }
     setIsHidden(result.hidden);
-    router.refresh();
+    onHiddenChange?.(result.hidden);
   }
 
   async function remove() {
@@ -51,7 +53,7 @@ export function TournamentRowActions({
       window.alert(result.error);
       return;
     }
-    router.refresh();
+    onRemoved?.();
   }
 
   return (

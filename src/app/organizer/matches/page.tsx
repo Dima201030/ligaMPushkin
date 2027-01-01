@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getMatchDeskSelection } from "@/lib/data";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
+import { OwnerElementSwitch } from "@/components/organizer/OwnerElementSwitch";
+import { Switchable } from "@/components/organizer/Switchable";
 import { MatchScoreDesk } from "@/components/organizer/MatchScoreDesk";
 import { STATUS_BY_VALUE } from "@/lib/domain";
 import { formatDateShort } from "@/lib/utils";
@@ -54,7 +56,9 @@ export default async function OrganizerMatchesPage({
             {ordered.map((item) => {
               const stat = counts.get(item.id) ?? { live: 0, scheduled: 0, completed: 0, total: 0 };
               return (
-                <Link key={item.id} className="trow" href={`/organizer/matches?tournament=${item.id}`}>
+                <Switchable kind="tournament" itemKey={item.id} key={item.id}>
+                <div className="owner-row">
+                <Link className="trow" href={`/organizer/matches?tournament=${item.id}`}>
                   <div className="tdate">
                     <b>{new Date(item.startsAt).getDate() || "—"}</b>
                     <span>{formatDateShort(item.startsAt)}</span>
@@ -81,6 +85,9 @@ export default async function OrganizerMatchesPage({
                   </div>
                   <span className="trow-arrow">→</span>
                 </Link>
+                <OwnerElementSwitch kind="tournament" itemKey={item.id} label={item.title} />
+                </div>
+                </Switchable>
               );
             })}
           </div>

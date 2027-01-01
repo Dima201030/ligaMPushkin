@@ -18,6 +18,8 @@ import {
   Users,
 } from "lucide-react";
 import type { Team, TeamConfig, TeamTie } from "@/lib/types";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import {
   addOrganizerTeamMember,
   addTieRubber,
@@ -142,6 +144,14 @@ export function TeamTournamentManager({
 
   useEffect(() => {
     void load();
+  }, [load]);
+
+  useEffect(() => {
+    const onSwitch = () => {
+      void load();
+    };
+    window.addEventListener("otla-switch-change", onSwitch);
+    return () => window.removeEventListener("otla-switch-change", onSwitch);
   }, [load]);
 
   const usedPlayers = useMemo(() => {
@@ -622,7 +632,8 @@ export function TeamTournamentManager({
             {teams.map((team) => {
               const short = team.members.length < requiredPlayers;
               return (
-                <li key={team.id} className="py-4">
+                <Switchable kind="team" itemKey={team.id} key={team.id}>
+                <li className="py-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -728,7 +739,9 @@ export function TeamTournamentManager({
                       {availablePlayers.length} свободных участников
                     </span>
                   </div>
+                  <OwnerElementSwitch kind="team" itemKey={team.id} label={team.name} />
                 </li>
+                </Switchable>
               );
             })}
           </ul>
@@ -848,7 +861,8 @@ export function TeamTournamentManager({
                     const homePublished = tie.homeLineupPublished;
                     const awayPublished = tie.awayLineupPublished;
                     return (
-                      <li key={tie.id}>
+                      <Switchable kind="team_tie" itemKey={tie.id} key={tie.id}>
+                      <li>
                         <button
                           type="button"
                           className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 py-3 text-left transition-colors hover:bg-surface/60"
@@ -888,6 +902,11 @@ export function TeamTournamentManager({
                           </span>
                           <ChevronDown className={cn("size-4 text-ink-faint transition-transform", isOpen && "rotate-180")} aria-hidden="true" />
                         </button>
+                        <OwnerElementSwitch
+                          kind="team_tie"
+                          itemKey={tie.id}
+                          label={`${tie.homeTeam?.name ?? "Встреча"} — ${tie.awayTeam?.name ?? ""}`.trim()}
+                        />
 
                         {isOpen ? (
                           <div className="border-t border-line bg-surface/40 px-3 py-4">
@@ -1056,6 +1075,7 @@ export function TeamTournamentManager({
                           </div>
                         ) : null}
                       </li>
+                      </Switchable>
                     );
                   })}
                 </ul>

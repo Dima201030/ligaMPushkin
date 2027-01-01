@@ -16,10 +16,10 @@ import { TeamTournamentView } from "@/components/domain/TeamTournamentView";
 import { TournamentPodium } from "@/components/domain/TournamentPodium";
 import { RegistrationPanel } from "@/components/domain/RegistrationPanel";
 import { OtlaPerson } from "@/components/otla/OtlaPerson";
-import { userMediaSrc } from "@/lib/media";
 import { dayNum, monthGenitive, tournamentCategoryLabel } from "@/components/otla/helpers";
 import { ArrowIcon } from "@/components/otla/icons";
-import { OtlaImg } from "@/components/otla/OtlaImg";
+import { TournamentLiveCover } from "@/components/domain/TournamentLiveCover";
+import { TournamentPublicGallery } from "@/components/domain/TournamentPublicGallery";
 import { OtlaFitText } from "@/components/otla/OtlaFitText";
 
 export async function TournamentDetailView({
@@ -53,7 +53,7 @@ export async function TournamentDetailView({
   const waitlist = tournamentWaitlistCount({ ...tournament, participants });
 
   return (
-    <>
+    <div data-switch={`tournament:${tournament.id}`}>
       <section className="page-hero">
         <span className="ghost" aria-hidden="true">{dayNum(tournament.startsAt)}</span>
         <div className="wrap page-hero-in">
@@ -103,22 +103,12 @@ export async function TournamentDetailView({
       <section className="sec">
         <div className="wrap otla-split otla-tour-layout">
           <div className="otla-stack otla-tour-main">
-            {userMediaSrc(tournament.coverUrl) ? (
-              <figure className="otla-cover is-upload">
-                <OtlaImg src={userMediaSrc(tournament.coverUrl)} alt="" />
-                <figcaption>
-                  <b>{formatClubName(tournament.venue.name)}</b>
-                  <span>{SURFACE_LABEL[tournament.surface]}</span>
-                </figcaption>
-              </figure>
-            ) : (
-              <figure className="otla-cover is-empty">
-                <figcaption>
-                  <b>{formatClubName(tournament.venue.name)}</b>
-                  <span>{SURFACE_LABEL[tournament.surface]}</span>
-                </figcaption>
-              </figure>
-            )}
+            <TournamentLiveCover
+              tournamentId={tournament.id}
+              coverUrl={tournament.coverUrl}
+              venue={formatClubName(tournament.venue.name)}
+              surface={SURFACE_LABEL[tournament.surface]}
+            />
 
             <div className="otla-panel">
               <div className="pblock-num">01 / О турнире</div>
@@ -161,18 +151,7 @@ export async function TournamentDetailView({
               />
             )}
 
-            {tournament.images?.some((image) => userMediaSrc(image.url)) && (
-              <div className="otla-panel">
-                <h2 className="pblock-title">Галерея</h2>
-                <div className="otla-gallery is-upload">
-                  {tournament.images
-                    .filter((image) => userMediaSrc(image.url))
-                    .map((image) => (
-                      <OtlaImg key={image.id} src={userMediaSrc(image.url)} alt="" />
-                    ))}
-                </div>
-              </div>
-            )}
+            <TournamentPublicGallery tournamentId={tournament.id} images={tournament.images ?? []} />
 
             {tournament.type === "teams" ? (
               <TeamTournamentView
@@ -203,7 +182,7 @@ export async function TournamentDetailView({
                 const player = registration.player;
                 if (!player) return null;
                 return (
-                  <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="match-row">
+                  <div key={`${registration.playerId}-${registration.partnerId ?? ""}`} className="match-row" data-switch={`${registration.id ? `registration:${registration.id} ` : ""}player:${registration.playerId}`}>
                     <span className="match-mark">{registration.seed ?? "—"}</span>
                     <div className="match-info otla-pair">
                       <OtlaPerson
@@ -277,6 +256,6 @@ export async function TournamentDetailView({
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }

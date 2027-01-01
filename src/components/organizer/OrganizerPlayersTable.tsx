@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   ExternalLink,
@@ -18,6 +17,9 @@ import { Modal } from "@/components/motion/Modal";
 import { confirmPlayerVerification, updateOrganizerPlayer } from "@/lib/api/organizer-ratings";
 import { deleteOrganizerPlayer } from "@/lib/api/organizer-players";
 import { validateBirthAge } from "@/lib/club-limits";
+import { LIVE_PLAYERS } from "@/lib/live-ui";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import { searchPlayers, normalizePlayerSearch } from "@/lib/player-search";
 import { AddPlaceholderPlayerForm } from "./AddPlaceholderPlayerForm";
 import { DemoNote } from "./OrganizerUI";
@@ -69,8 +71,8 @@ export function OrganizerPlayersTable({
   players: Player[];
   canWipe?: boolean;
 }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
+  const [added, setAdded] = useState<Player[]>([]);
   const [tab, setTab] = useState<Tab>("all");
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<Sort>("rating");
@@ -82,13 +84,22 @@ export function OrganizerPlayersTable({
   const [error, setError] = useState<string | null>(null);
   const feedbackRef = useRef<HTMLDivElement | null>(null);
 
-  const effectivePlayers = useMemo(
-    () =>
-      players
-        .filter((player) => !removedIds.includes(player.id))
-        .map((player) => ({ ...player, ...patches[player.id] })),
-    [players, patches, removedIds],
-  );
+  const effectivePlayers = useMemo(() => {
+    const merged = [...added, ...players.filter((player) => !added.some((item) => item.id === player.id))];
+    return merged
+      .filter((player) => !removedIds.includes(player.id))
+      .map((player) => ({ ...player, ...patches[player.id] }));
+  }, [players, patches, removedIds, added]);
+
+  useEffect(() => {
+    const onAdded = (event: Event) => {
+      const player = (event as CustomEvent<Player>).detail;
+      if (!player?.id) return;
+      setAdded((current) => [player, ...current.filter((item) => item.id !== player.id)]);
+    };
+    window.addEventListener(LIVE_PLAYERS, onAdded);
+    return () => window.removeEventListener(LIVE_PLAYERS, onAdded);
+  }, []);
 
   useEffect(() => {
     setPage(1);
@@ -173,14 +184,12 @@ export function OrganizerPlayersTable({
       [id]: { ...current[id], ...patch },
     }));
     showFeedback(message, "notice");
-    router.refresh();
   }
 
   function handleDeleted(id: string, message: string) {
     setRemovedIds((current) => [...current, id]);
     setOpenPlayerId(null);
     showFeedback(message, "notice");
-    router.refresh();
   }
 
   function exportCsv() {
@@ -317,8 +326,9 @@ export function OrganizerPlayersTable({
               const label = player.isPlaceholder ? "Без аккаунта" : verificationLabel(status);
               const initials = `${(player.lastName[0] ?? "").toUpperCase()}${(player.firstName[0] ?? "").toUpperCase()}`;
               return (
+                <Switchable kind="player" itemKey={player.id} key={player.id}>
+                <div className="owner-row">
                 <button
-                  key={player.id}
                   type="button"
                   className="ptr"
                   onClick={() => setOpenPlayerId(player.id)}
@@ -349,6 +359,13 @@ export function OrganizerPlayersTable({
                     →
                   </span>
                 </button>
+                <OwnerElementSwitch
+                  kind="player"
+                  itemKey={player.id}
+                  label={`${player.lastName} ${player.firstName}`}
+                />
+                </div>
+                </Switchable>
               );
             })
           )}

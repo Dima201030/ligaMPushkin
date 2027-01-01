@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Tournament } from "@/lib/types";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import { formatTournamentCreatorLabel, tournamentOccupiedCount } from "@/lib/api/tournaments";
 import {
   CATEGORIES,
@@ -13,6 +15,7 @@ import {
 } from "@/lib/domain";
 import { formatDateShort, formatMoney } from "@/lib/utils";
 import { TournamentRowActions } from "./TournamentRowActions";
+import { TournamentLivePhoto } from "@/components/TournamentLivePhoto";
 
 type Filter = "all" | "live" | "registration" | "upcoming" | "completed" | "draft" | "hidden";
 
@@ -66,10 +69,15 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
+  const [rows, setRows] = useState(tournaments);
+
+  useEffect(() => {
+    setRows(tournaments);
+  }, [tournaments]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return tournaments.filter((tournament) => {
+    return rows.filter((tournament) => {
       return (
         matchesFilter(tournament, filter) &&
         (category === "all" || tournament.category === category) &&
@@ -80,7 +88,7 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
           : true)
       );
     });
-  }, [tournaments, filter, category, query]);
+  }, [rows, filter, category, query]);
 
   const featured = filtered.find((item) => item.status === "live") ?? null;
   const rest = featured ? filtered.filter((item) => item.id !== featured.id) : filtered;
@@ -89,7 +97,7 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
     <div>
       <div className="ttabs" role="tablist" aria-label="Статус турниров">
         {FILTERS.map((item) => {
-          const count = tournaments.filter((tournament) => matchesFilter(tournament, item.value)).length;
+          const count = rows.filter((tournament) => matchesFilter(tournament, item.value)).length;
           const on = filter === item.value;
           return (
             <button
@@ -130,19 +138,17 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
       <div className="tlist">
         {filtered.length === 0 ? (
           <div className="tr-empty">
-            {tournaments.length === 0
+            {rows.length === 0
               ? "Пока нет турниров. Создайте первый — он появится здесь и в публичном календаре после публикации."
               : "По этому фильтру турниров нет."}
           </div>
         ) : null}
 
         {featured ? (
+          <Switchable kind="tournament" itemKey={featured.id}>
           <article className="trow trow--feat">
             <Link className={`trow-thumb${featured.coverUrl ? " is-upload" : " is-fallback"}`} href={`/organizer/tournaments/${featured.id}`}>
-              {featured.coverUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={featured.coverUrl} alt="" />
-              ) : null}
+              <TournamentLivePhoto tournamentId={featured.id} src={featured.coverUrl} alt="" plain />
               <span className="pill pill--live">
                 <i />
                 Идёт
@@ -193,9 +199,15 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
                 slug={featured.slug}
                 title={featured.title}
                 hidden={Boolean(featured.isHidden)}
+                onHiddenChange={(hidden) =>
+                  setRows((current) => current.map((item) => (item.id === featured.id ? { ...item, isHidden: hidden } : item)))
+                }
+                onRemoved={() => setRows((current) => current.filter((item) => item.id !== featured.id))}
               />
+              <OwnerElementSwitch kind="tournament" itemKey={featured.id} label={featured.title} />
             </div>
           </article>
+          </Switchable>
         ) : null}
 
         {rest.map((tournament) => {
@@ -203,7 +215,8 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
           const fill = Math.min(100, Math.round((occupied / Math.max(1, tournament.maxParticipants)) * 100));
           const parts = dayParts(tournament.startsAt);
           return (
-            <article className="trow" key={tournament.id}>
+            <Switchable kind="tournament" itemKey={tournament.id} key={tournament.id}>
+            <article className="trow">
               <div className="tdate">
                 <b>{parts.day}</b>
                 <span>{parts.rest}</span>
@@ -255,12 +268,18 @@ export function OrganizerTournamentTable({ tournaments }: { tournaments: Tournam
                   slug={tournament.slug}
                   title={tournament.title}
                   hidden={Boolean(tournament.isHidden)}
+                  onHiddenChange={(hidden) =>
+                    setRows((current) => current.map((item) => (item.id === tournament.id ? { ...item, isHidden: hidden } : item)))
+                  }
+                  onRemoved={() => setRows((current) => current.filter((item) => item.id !== tournament.id))}
                 />
+                <OwnerElementSwitch kind="tournament" itemKey={tournament.id} label={tournament.title} />
               </div>
               <Link className="trow-arrow" href={`/organizer/tournaments/${tournament.id}`} aria-label={`Открыть ${tournament.title}`}>
                 →
               </Link>
             </article>
+            </Switchable>
           );
         })}
       </div>

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ClubCourtsPanel } from "@/components/organizer/ClubCourtsPanel";
 import { ClubSettingsForm } from "@/components/organizer/ClubSettingsForm";
 import { InviteMemberForm, MembersTable } from "@/components/organizer/ClubMembersPanel";
-import { OrganizerHeader, Panel } from "@/components/organizer/OrganizerUI";
+import { ClubLiveHeader } from "@/components/organizer/ClubLiveHeader";
+import { Panel } from "@/components/organizer/OrganizerUI";
 import { fetchClubMembers } from "@/lib/api/club-members";
 import { fetchOrganizerCourts } from "@/lib/api/club-courts";
 import { fetchClubBySlug, fetchOrganizerClub } from "@/lib/api/clubs";
@@ -55,10 +56,10 @@ export default async function OrganizerClubDetailPage({
 
   return (
     <>
-      <OrganizerHeader
-        eyebrow={publicClub.city || clubSlug}
-        title={publicClub.name}
-        description="Настройки, корты и участники этого клуба. Отдельных пунктов «Настройки» и «Участники» в меню нет."
+      <ClubLiveHeader
+        name={publicClub.name}
+        city={publicClub.city || ""}
+        slug={clubSlug}
         actions={
           <Link href="/organizer/clubs" className="abtn">
             Все клубы

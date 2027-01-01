@@ -33,7 +33,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const date = new Date(event.startsAt);
 
   return (
-    <>
+    <div data-switch={`event:${event.id}`}>
       <section className="page-hero">
         <div className="wrap page-hero-in">
           <div>
@@ -78,6 +78,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           ) : null}
         </div>
       </section>
-    </>
+    </div>
   );
 }

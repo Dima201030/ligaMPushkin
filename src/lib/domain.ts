@@ -22,7 +22,6 @@ export const CLUB = {
     "Заявки, сетки, расписание, счёт, рейтинг и кабинет организатора — в одном рабочем контуре.",
   telegram: "lliwago",
   telegramUrl: "https://t.me/lliwago",
-  season: 2026,
 } as const;
 
 export const CATEGORIES: Category[] = [
