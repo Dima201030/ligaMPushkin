@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import { AlertCircle, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   createOrganizerCourt,
@@ -54,7 +55,7 @@ export function ClubCourtsPanel({
   clubSlug: string;
   courts: ClubCourt[];
 }) {
-  const router = useRouter();
+  const [rows, setRows] = useState(courts);
   const [creating, setCreating] = useState(false);
   const [createDraft, setCreateDraft] = useState<Draft>(emptyDraft);
   const [editId, setEditId] = useState<string | null>(null);
@@ -63,6 +64,10 @@ export function ClubCourtsPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [okMessage, setOkMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRows(courts);
+  }, [courts]);
 
   const createErrors = useMemo(() => validateDraft(createDraft), [createDraft]);
   const editErrors = useMemo(() => validateDraft(editDraft), [editDraft]);
@@ -96,7 +101,7 @@ export function ClubCourtsPanel({
     setCreateDraft(emptyDraft());
     setCreating(false);
     setAttempted(false);
-    router.refresh();
+    setRows((current) => [...current, result.court].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "ru")));
   }
 
   async function submitEdit(event: React.FormEvent) {
@@ -124,7 +129,11 @@ export function ClubCourtsPanel({
     setOkMessage(`Корт «${result.court.name}» сохранён`);
     setEditId(null);
     setAttempted(false);
-    router.refresh();
+    setRows((current) =>
+      current
+        .map((item) => (item.id === result.court.id ? result.court : item))
+        .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "ru")),
+    );
   }
 
   async function removeCourt(court: ClubCourt) {
@@ -139,7 +148,7 @@ export function ClubCourtsPanel({
     }
     setOkMessage(`Корт «${court.name}» удалён`);
     if (editId === court.id) setEditId(null);
-    router.refresh();
+    setRows((current) => current.filter((item) => item.id !== court.id));
   }
 
   return (
@@ -148,12 +157,13 @@ export function ClubCourtsPanel({
       description="У каждого корта своё покрытие. Список доступен в настройках клуба и на публичной странице."
     >
       <div className="space-y-5 py-2">
-        {courts.length === 0 && !creating ? (
+        {rows.length === 0 && !creating ? (
           <p className="py-4 text-sm text-ink-muted">Кортов пока нет — добавьте первый.</p>
         ) : (
           <ul className="divide-y divide-line border-y border-line">
-            {courts.map((court) => (
-              <li key={court.id} className="py-4">
+            {rows.map((court) => (
+              <Switchable kind="court" itemKey={court.id} key={court.id}>
+              <li className="py-4">
                 {editId === court.id ? (
                   <form onSubmit={submitEdit} className="grid max-w-xl gap-3 sm:grid-cols-2" noValidate>
                     <label className="block sm:col-span-2">
@@ -258,10 +268,12 @@ export function ClubCourtsPanel({
                         <Trash2 className="size-3.5" aria-hidden="true" />
                         Удалить
                       </button>
+                      <OwnerElementSwitch kind="court" itemKey={court.id} label={court.name} />
                     </div>
                   </div>
                 )}
               </li>
+              </Switchable>
             ))}
           </ul>
         )}

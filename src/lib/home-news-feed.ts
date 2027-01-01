@@ -12,6 +12,7 @@ export interface HomeNewsFeedItem {
   excerpt: string;
   href: string;
   imageUrl?: string;
+  tournamentId?: string;
   at: string;
   label: string;
 }
@@ -123,6 +124,7 @@ function upcomingItem(tournament: Tournament): HomeNewsFeedItem | null {
     excerpt: tournament.clubName?.trim() || "",
     href: tournamentPath(tournament.clubSlug, tournament.slug),
     imageUrl: userMediaSrc(tournament.coverUrl),
+    tournamentId: tournament.id,
     at: tournament.startsAt,
     label: KIND_LABEL.upcoming,
   };
@@ -137,6 +139,7 @@ function resultItem(tournament: Tournament): HomeNewsFeedItem | null {
     excerpt: "Турнир завершён",
     href: tournamentPath(tournament.clubSlug, tournament.slug),
     imageUrl: userMediaSrc(tournament.coverUrl),
+    tournamentId: tournament.id,
     at: tournament.endsAt || tournament.startsAt,
     label: KIND_LABEL.results,
   };
@@ -178,6 +181,7 @@ function matchItem(match: Match, tournaments: Tournament[]): HomeNewsFeedItem | 
     excerpt: [score, match.tournamentTitle, round].filter(Boolean).join(" · "),
     href,
     imageUrl: userMediaSrc(tournament?.coverUrl),
+    tournamentId: tournament?.id,
     at: match.scheduledAt || tournament?.startsAt || "",
     label: KIND_LABEL.match,
   };

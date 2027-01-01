@@ -61,7 +61,6 @@ export function LoginForm() {
         const session = await fetchSession();
         const toOrganizer = session ? canAccessOrganizer(session) : false;
         router.push(toOrganizer ? "/organizer" : "/cabinet");
-        router.refresh();
         return;
       }
 

@@ -32,7 +32,7 @@ export default async function NewsPage() {
             <p className="otla-empty">Публикаций пока нет.</p>
           ) : (
             <div className="journal-grid">
-              <Link className={`journal-lead${userMediaSrc(featured.coverUrl) ? " is-upload" : ""}`} href={`/news/${featured.slug}`} data-reveal>
+              <Link className={`journal-lead${userMediaSrc(featured.coverUrl) ? " is-upload" : ""}`} href={`/news/${featured.slug}`} data-reveal data-switch={`news:${featured.id}`}>
                 <div className="ph">
                   <OtlaImg src={userMediaSrc(featured.coverUrl)} alt="" />
                   <span className="tag tag-solid">{featured.tag || "Новости"}</span>
@@ -42,7 +42,7 @@ export default async function NewsPage() {
               </Link>
               <div className="journal-side" data-reveal data-delay="1">
                 {rest.map((post) => (
-                  <Link className="journal-item" href={`/news/${post.slug}`} key={post.id}>
+                  <Link className="journal-item" href={`/news/${post.slug}`} key={post.id} data-switch={`news:${post.id}`}>
                     <div className="top"><b>{post.tag || "Лига"}</b><span>{formatDate(post.publishedAt)}</span></div>
                     <h3>{post.title}</h3>
                     {post.excerpt && post.excerpt.trim() !== post.title.trim() ? <p>{post.excerpt}</p> : null}

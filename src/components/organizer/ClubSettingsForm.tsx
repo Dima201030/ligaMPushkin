@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, Save } from "lucide-react";
 import { updateOrganizerClub, type LeagueClub } from "@/lib/api/clubs";
 import { CLUB_LIMITS, validateClubFields } from "@/lib/club-limits";
 import { cn } from "@/lib/utils";
+import { emitLive, LIVE_CLUB } from "@/lib/live-ui";
 import { MiniLabel, Panel } from "./OrganizerUI";
 
 function settingsString(settings: Record<string, unknown> | undefined, key: string): string {
@@ -14,7 +14,6 @@ function settingsString(settings: Record<string, unknown> | undefined, key: stri
 }
 
 export function ClubSettingsForm({ club }: { club: LeagueClub }) {
-  const router = useRouter();
   const [name, setName] = useState(club.name);
   const [city, setCity] = useState(club.city ?? "");
   const [timezone, setTimezone] = useState(settingsString(club.settings, "timezone") || "Europe/Moscow");
@@ -66,7 +65,7 @@ export function ClubSettingsForm({ club }: { club: LeagueClub }) {
     setTimezone(settingsString(result.club.settings, "timezone") || "Europe/Moscow");
     setLocale(settingsString(result.club.settings, "locale") || "ru");
     setOkMessage("Сохранено");
-    router.refresh();
+    emitLive(LIVE_CLUB, { name: result.club.name, city: result.club.city ?? "" });
   }
 
   return (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 import type { HomeNewsFeedItem } from "@/lib/home-news-feed";
 import { OtlaImg } from "@/components/otla/OtlaImg";
+import { TournamentLivePhoto } from "@/components/TournamentLivePhoto";
 import { NewsFeedList } from "@/components/otla/NewsFeedList";
 
 export function OtlaNewsFeed({ items }: { items: HomeNewsFeedItem[] }) {
@@ -12,11 +13,15 @@ export function OtlaNewsFeed({ items }: { items: HomeNewsFeedItem[] }) {
   return (
     <NewsFeedList>
       {items.map((item) => (
-        <li className="news-feed-card" key={item.id}>
+        <li className="news-feed-card" key={item.id} data-switch={item.id.startsWith("news:") ? `news:${item.id.slice(5)}` : item.id.startsWith("match:") ? `match:${item.id.slice(6)}` : item.id.startsWith("upcoming:") || item.id.startsWith("results:") ? `tournament:${item.id.split(":")[1]}` : undefined}>
           <Link href={item.href}>
             {item.imageUrl ? (
               <figure className="news-feed-media">
-                <OtlaImg src={item.imageUrl} alt="" />
+                {item.tournamentId ? (
+                  <TournamentLivePhoto tournamentId={item.tournamentId} src={item.imageUrl} alt="" />
+                ) : (
+                  <OtlaImg src={item.imageUrl} alt="" />
+                )}
               </figure>
             ) : null}
             <div className="news-feed-body">

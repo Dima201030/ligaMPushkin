@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OtlaMark } from "@/components/otla/icons";
+import { tabForOrganizerPath } from "@/lib/admin-switches";
+import { useSwitchLive } from "./OwnerSwitchProvider";
+import { SeasonYear } from "@/components/SeasonYear";
 
 type NavItem = {
   href: string;
@@ -205,7 +208,6 @@ export function OrganizerNav({
   organizerEmail,
   capabilities,
   canEditCapabilities,
-  season,
   clubCount,
   pendingApplications,
   onNavigate,
@@ -214,13 +216,21 @@ export function OrganizerNav({
   organizerEmail: string;
   capabilities: string[];
   canEditCapabilities: boolean;
-  season: number;
   clubCount: number;
   pendingApplications: number;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const groups = filterOrganizerGroups(capabilities, canEditCapabilities);
+  const live = useSwitchLive();
+  const groups = filterOrganizerGroups(capabilities, canEditCapabilities)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        const tab = tabForOrganizerPath(item.href);
+        return !tab || !live.disabledTabs.includes(tab);
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
   const roleLabel = canEditCapabilities
     ? "Права платформы"
     : capabilities.length
@@ -243,7 +253,7 @@ export function OrganizerNav({
       <div className="adm-ctx">
         <div>
           <span className="k">Сезон</span>
-          <b>{season}</b>
+          <b><SeasonYear /></b>
         </div>
         <div>
           <span className="k">Контур</span>
@@ -283,6 +293,11 @@ export function OrganizerNav({
             <small>{roleLabel}</small>
           </span>
         </div>
+        {canEditCapabilities ? (
+          <Link className="adm-site-link" href="/organizer/switches" onClick={onNavigate}>
+            Выключатели
+          </Link>
+        ) : null}
         <a className="adm-site-link" href="https://otla.space/">
           На публичный сайт
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

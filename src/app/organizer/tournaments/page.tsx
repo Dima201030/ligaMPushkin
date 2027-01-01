@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { listOrganizerTournaments } from "@/lib/data";
 import { tournamentsCollectedFeesForYear } from "@/lib/domain";
+import { currentSeasonYear } from "@/lib/season";
+import { SeasonYear } from "@/components/SeasonYear";
 import { formatMoney, plural } from "@/lib/utils";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { OrganizerTournamentTable } from "@/components/organizer/OrganizerTournamentTable";
@@ -12,14 +14,14 @@ export default async function OrganizerTournamentsPage() {
   const live = tournaments.filter((item) => item.status === "live").length;
   const open = tournaments.filter((item) => item.status === "registration_open").length;
   const drafts = tournaments.filter((item) => item.status === "draft").length;
-  const year = new Date().getFullYear();
+  const year = currentSeasonYear();
   const yearTournaments = tournaments.filter((item) => new Date(item.startsAt).getFullYear() === year).length;
   const yearFees = tournamentsCollectedFeesForYear(tournaments, year);
 
   return (
     <>
       <OrganizerHeader
-        eyebrow={`Реестр · сезон ${year} · ${tournaments.length} ${plural(tournaments.length, "турнир", "турнира", "турниров")}`}
+        eyebrow={<>Реестр · сезон <SeasonYear /> · {tournaments.length} {plural(tournaments.length, "турнир", "турнира", "турниров")}</>}
         title="Турниры сезона"
         description="Каждый турнир открывается отдельно: участники, сетка, матчи и галерея. Здесь же можно скрыть турнир с сайта или удалить его."
         actions={
@@ -46,7 +48,7 @@ export default async function OrganizerTournamentsPage() {
           <span className="stat-h">{drafts} черновиков</span>
         </div>
         <div className="stat">
-          <span className="stat-k">Взносы {year}</span>
+          <span className="stat-k">Взносы <SeasonYear /></span>
           <span className="stat-v">{formatMoney(yearFees)}</span>
           <span className="stat-h">
             {yearTournaments} {plural(yearTournaments, "турнир", "турнира", "турниров")}

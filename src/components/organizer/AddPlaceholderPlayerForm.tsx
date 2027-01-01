@@ -1,16 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, UserPlus } from "lucide-react";
 import { createPlaceholderPlayer } from "@/lib/api/organizer-players";
-import type { CategorySlug } from "@/lib/types";
+import type { CategorySlug, Player } from "@/lib/types";
+import { emitLive, LIVE_PLAYERS } from "@/lib/live-ui";
 import { CATEGORIES } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/components/motion/Modal";
 
 export function AddPlaceholderPlayerForm() {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -70,7 +69,37 @@ export function AddPlaceholderPlayerForm() {
     setLastName("");
     setPhone("");
     setAttempted(false);
-    router.refresh();
+    const raw = result.player;
+    const id = typeof raw.id === "string" ? raw.id : "";
+    if (id) {
+      const player: Player = {
+        id,
+        slug: typeof raw.slug === "string" ? raw.slug : id,
+        firstName: typeof raw.first_name === "string" ? raw.first_name : firstName.trim(),
+        lastName: typeof raw.last_name === "string" ? raw.last_name : lastName.trim(),
+        gender: "male",
+        birthYear: 0,
+        city: "",
+        category: level,
+        rating: typeof raw.rating === "number" ? raw.rating : 0,
+        points: typeof raw.points === "number" ? raw.points : 0,
+        wins: 0,
+        losses: 0,
+        tournamentsCount: 0,
+        titlesCount: 0,
+        bestRank: 0,
+        trend: [],
+        bio: "",
+        favoriteClub: "",
+        playingStyle: "",
+        memberSince: "",
+        status: "active",
+        verificationStatus: "pending",
+        phone: phone.trim() || undefined,
+        isPlaceholder: true,
+      };
+      emitLive(LIVE_PLAYERS, player);
+    }
   }
 
   return (

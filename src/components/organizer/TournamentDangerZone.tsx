@@ -42,7 +42,6 @@ export function TournamentDangerZone({
       return;
     }
     setIsHidden(result.hidden);
-    router.refresh();
   }
 
   async function remove() {
@@ -57,7 +56,6 @@ export function TournamentDangerZone({
       return;
     }
     router.push("/organizer/tournaments");
-    router.refresh();
   }
 
   return (

@@ -25,7 +25,6 @@ export function DeleteAccountPanel() {
       return;
     }
     router.replace("/");
-    router.refresh();
   }
 
   return (

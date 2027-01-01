@@ -168,7 +168,6 @@ export function TournamentEditForm({
     }
     setSaveState("saved");
     router.push(`/organizer/tournaments/${tournament.id}`);
-    router.refresh();
   }
 
   return (

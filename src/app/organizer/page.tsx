@@ -8,6 +8,8 @@ import { hasCapability } from "@/lib/api/auth";
 import { requireOrganizerSession } from "@/lib/organizer-access";
 import { listOrganizerApplications } from "@/lib/api/auth";
 import type { Match, MatchSide } from "@/lib/types";
+import { OwnerElementSwitch } from "@/components/organizer/OwnerElementSwitch";
+import { Switchable } from "@/components/organizer/Switchable";
 
 function sideName(side: MatchSide) {
   const names = (side.players ?? [])
@@ -262,7 +264,9 @@ export default async function OrganizerDashboardPage() {
               const occupied = tournamentOccupiedCount(tournament);
               const fill = Math.min(100, Math.round((occupied / Math.max(1, tournament.maxParticipants)) * 100));
               return (
-                <Link key={tournament.id} className="ovt-row" href={`/organizer/tournaments/${tournament.id}`}>
+                <Switchable kind="tournament" itemKey={tournament.id} key={tournament.id}>
+                <div className="owner-row">
+                <Link className="ovt-row" href={`/organizer/tournaments/${tournament.id}`}>
                   <div className="ovt-main">
                     <div className="ovt-name">
                       {tournament.title}{" "}
@@ -297,6 +301,9 @@ export default async function OrganizerDashboardPage() {
                   </div>
                   <span className="ovt-arrow">→</span>
                 </Link>
+                <OwnerElementSwitch kind="tournament" itemKey={tournament.id} label={tournament.title} />
+                </div>
+                </Switchable>
               );
             })
           )}
@@ -316,8 +323,9 @@ export default async function OrganizerDashboardPage() {
             <p className="org-empty">Нет live или запланированных матчей.</p>
           ) : (
             today.map((match) => (
+              <Switchable kind="match" itemKey={match.id} key={match.id}>
+              <div className="owner-row">
               <Link
-                key={match.id}
                 className={`day-row${match.status === "live" ? " is-live" : ""}`}
                 href={`/organizer/matches?tournament=${match.tournamentId}`}
               >
@@ -341,6 +349,9 @@ export default async function OrganizerDashboardPage() {
                   </span>
                 </span>
               </Link>
+              <OwnerElementSwitch kind="match" itemKey={match.id} label={match.tournamentTitle} />
+              </div>
+              </Switchable>
             ))
           )}
         </section>
@@ -360,7 +371,8 @@ export default async function OrganizerDashboardPage() {
           ) : (
             <div className="feed-grid">
               {data.results.slice(0, 5).map((match) => (
-                <article key={match.id} className="feed-item feed-item--ok">
+                <Switchable kind="match" itemKey={match.id} key={match.id}>
+                <article className="feed-item feed-item--ok">
                   <span className="feed-top">
                     <i />
                     {match.tournamentTitle}
@@ -372,7 +384,9 @@ export default async function OrganizerDashboardPage() {
                     {match.score ? ` · ${match.score}` : ""}
                   </p>
                   <small>{match.round || match.stage}</small>
+                  <OwnerElementSwitch kind="match" itemKey={match.id} label={match.tournamentTitle} />
                 </article>
+                </Switchable>
               ))}
             </div>
           )}

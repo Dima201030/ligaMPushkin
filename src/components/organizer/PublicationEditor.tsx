@@ -12,6 +12,8 @@ import {
   uploadNewsCover,
   uploadNewsImage,
 } from "@/lib/api/organizer-content";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 
 const MAX_IMAGES = 12;
 
@@ -48,7 +50,7 @@ export function PublicationEditor({
 }: {
   post: EditableNews;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, saved?: EditableNews) => void;
 }) {
   const coverInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -94,7 +96,18 @@ export function PublicationEditor({
       setError(result.error);
       return;
     }
-    onSaved(`Публикация «${result.news.title}» сохранена.`);
+    onSaved(`Публикация «${result.news.title}» сохранена.`, {
+      id: result.news.id,
+      slug: result.news.slug,
+      title: result.news.title,
+      excerpt: result.news.excerpt,
+      body: result.news.body,
+      tag: result.news.tag,
+      author: result.news.author,
+      status,
+      coverUrl: cover,
+      images,
+    });
   }
 
   async function changeCover(files: FileList | null) {
@@ -322,7 +335,8 @@ export function PublicationEditor({
         <p className="field-label">Фотографии публикации</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {images.map((image) => (
-            <div key={image.id} className="group relative overflow-hidden border border-line bg-canvas-soft">
+            <Switchable kind="news_image" itemKey={image.id} key={image.id}>
+            <div className="group relative overflow-hidden border border-line bg-canvas-soft">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={image.url} alt="" loading="lazy" className="block h-auto w-full object-contain" />
               <button
@@ -338,7 +352,9 @@ export function PublicationEditor({
                   <Trash2 className="size-3.5" aria-hidden="true" />
                 )}
               </button>
+              <OwnerElementSwitch kind="news_image" itemKey={image.id} label="Фото новости" />
             </div>
+            </Switchable>
           ))}
           {images.length < MAX_IMAGES && (
             <button

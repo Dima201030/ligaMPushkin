@@ -17,6 +17,8 @@ import {
 } from "@/lib/api/organizer-identity";
 import { cn } from "@/lib/utils";
 import { DemoNote, Panel } from "./OrganizerUI";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { useSwitchLive } from "./OwnerSwitchProvider";
 
 function formatMoscow(value: string): string {
   const date = new Date(value);
@@ -37,6 +39,8 @@ export function IdentityMergePanel() {
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const live = useSwitchLive();
+  const visibleConflicts = conflicts.filter((row) => !live.isHidden("identity_conflict", row.id));
 
   const [email, setEmail] = useState("");
   const [providerUid, setProviderUid] = useState("");
@@ -62,6 +66,14 @@ export function IdentityMergePanel() {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    const onSwitch = () => {
+      void refresh();
+    };
+    window.addEventListener("otla-switch-change", onSwitch);
+    return () => window.removeEventListener("otla-switch-change", onSwitch);
   }, [refresh]);
 
   async function onLookupEmail() {
@@ -331,7 +343,7 @@ export function IdentityMergePanel() {
           <p className="px-5 py-6 text-[0.78rem] text-negative">
             Не удалось загрузить очередь. Проверьте API и права организатора.
           </p>
-        ) : conflicts.length === 0 ? (
+        ) : visibleConflicts.length === 0 ? (
           <div className="flex items-start gap-3 px-5 py-6 text-[0.78rem] text-ink-muted">
             <GitMerge className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>Открытых конфликтов нет.</p>
@@ -351,7 +363,7 @@ export function IdentityMergePanel() {
                 </tr>
               </thead>
               <tbody>
-                {conflicts.map((row) => (
+                {visibleConflicts.map((row) => (
                   <tr key={row.id}>
                     <td className="text-[0.72rem]">
                       <span className="block text-ink">{identityConflictReasonLabel(row.reason)}</span>
@@ -396,6 +408,7 @@ export function IdentityMergePanel() {
                           <X className="size-3.5" aria-hidden="true" />
                           Отклонить
                         </button>
+                        <OwnerElementSwitch kind="identity_conflict" itemKey={row.id} label={row.email || row.id} />
                       </div>
                     </td>
                   </tr>
@@ -405,7 +418,7 @@ export function IdentityMergePanel() {
           </div>
 
           <ul className="divide-y divide-divider md:hidden">
-            {conflicts.map((row) => (
+            {visibleConflicts.map((row) => (
               <li key={row.id} className="px-1 py-4">
                 <p className="text-[0.62rem] uppercase tracking-[0.12em] text-ink-faint">
                   {formatMoscow(row.createdAt)}

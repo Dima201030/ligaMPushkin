@@ -67,8 +67,7 @@ export function CreateClubForm() {
     }
 
     // No current-club cookie switch — club is chosen on the tournament card.
-    router.push("/organizer/clubs");
-    router.refresh();
+    router.push(`/organizer/clubs/${encodeURIComponent(result.club.slug)}`);
   }
 
   return (

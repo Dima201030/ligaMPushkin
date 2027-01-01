@@ -25,7 +25,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
   const related = (await listNews()).filter((item) => item.id !== post.id).slice(0, 3);
 
   return (
-    <>
+    <div data-switch={`news:${post.id}`}>
       <section className="page-hero">
         <div className="wrap page-hero-in">
           <div>
@@ -52,7 +52,9 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
           {post.images?.some((image) => userMediaSrc(image.url)) ? (
             <div className="otla-news-photos">
               {post.images.filter((image) => userMediaSrc(image.url)).map((image) => (
-                <OtlaImg key={image.id} src={userMediaSrc(image.url)} alt="" />
+                <span key={image.id} data-switch={`news_image:${image.id}`}>
+                  <OtlaImg src={userMediaSrc(image.url)} alt="" />
+                </span>
               ))}
             </div>
           ) : null}
@@ -62,7 +64,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
           {related.length > 0 ? (
             <div className="about-journal-list" style={{ marginTop: 48 }}>
               {related.map((item) => (
-                <Link className="aj-row" href={`/news/${item.slug}`} key={item.id}>
+                <Link className="aj-row" href={`/news/${item.slug}`} key={item.id} data-switch={`news:${item.id}`}>
                   <span className="date">{formatDate(item.publishedAt)}</span>
                   <h3>{item.title}</h3>
                   {item.excerpt && item.excerpt.trim() !== item.title.trim() ? <p>{item.excerpt}</p> : null}
@@ -73,6 +75,6 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
           ) : null}
         </div>
       </section>
-    </>
+    </div>
   );
 }

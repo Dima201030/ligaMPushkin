@@ -5,7 +5,8 @@ import { getCabinetData } from "@/lib/data";
 import { canAccessOrganizer } from "@/lib/api/auth";
 import { fetchClubs } from "@/lib/api/clubs";
 import { CATEGORY_BY_SLUG, CLUB } from "@/lib/domain";
-import { formatDate, formatNumber, formatRating, publicCity, publicPlayerName, winRate } from "@/lib/utils";
+import { SeasonYear } from "@/components/SeasonYear";
+import { formatDate, formatNumber, formatRating, publicPlayerName, winRate } from "@/lib/utils";
 import { Avatar } from "@/components/ui/Avatar";
 import { CategoryBadge } from "@/components/ui/Badges";
 import { OtlaMatchList } from "@/components/otla/OtlaMatchList";
@@ -17,6 +18,7 @@ import {
   RatingHistoryTable,
 } from "@/components/domain/CabinetPanels";
 import { DeleteAccountPanel } from "@/components/domain/DeleteAccountPanel";
+import { CabinetHeroBio, CabinetHeroCity } from "@/components/domain/CabinetHeroMeta";
 import { ResetTipsButton, Tip } from "@/components/tips/TipKit";
 import { DEFAULT_NOTIFICATION_PREFS } from "@/lib/api/auth";
 import { categoryName } from "@/components/otla/helpers";
@@ -84,17 +86,20 @@ export default async function CabinetPage() {
         <div className="wrap page-hero-in">
           <div>
             <div className="eyebrow">
-              Личный кабинет · сезон {CLUB.season}
+              Личный кабинет · сезон <SeasonYear />
               {session.user.status === "approved" ? " · профиль подтверждён" : ` · ${session.user.status}`}
             </div>
             <h1 className="display">{publicPlayerName(player)}</h1>
             <div className="player-tags" style={{ marginTop: 18 }}>
               <span className="tag tag-solid">{categoryName(player.category)}</span>
-              {publicCity(player.city) ? <span className="tag">{player.city}</span> : null}
+              <CabinetHeroCity city={player.city} />
             </div>
           </div>
           <div className="hero-aside">
-            <p>{player.bio || category?.note || `Профиль игрока на платформе ${CLUB.productName}.`}</p>
+            <CabinetHeroBio
+              bio={player.bio}
+              fallback={category?.note || `Профиль игрока на платформе ${CLUB.productName}.`}
+            />
             <div className="facts">
               <span><b>{formatRating(player.rating)}</b> рейтинг</span>
               <span><b>{formatNumber(player.points)}</b> очков</span>
@@ -175,7 +180,7 @@ export default async function CabinetPage() {
               )}
             </div>
             <div className="otla-panel">
-              <div className="eyebrow eyebrow--plain">Сезон {CLUB.season}</div>
+              <div className="eyebrow eyebrow--plain">Сезон <SeasonYear /></div>
               <p className="display" style={{ marginTop: 16, fontSize: "1.4rem" }}>
                 {ranking?.position
                   ? `Сейчас ${ranking.position}-е место в общем зачёте`

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getRatingDesk } from "@/lib/data";
-import { CATEGORIES, CLUB, RATING_RULES } from "@/lib/domain";
+import { CATEGORIES, RATING_RULES } from "@/lib/domain";
 import { formatNumber, formatRating } from "@/lib/utils";
 import { OrganizerHeader } from "@/components/organizer/OrganizerUI";
 import { RatingBoard } from "@/components/organizer/RatingBoard";
@@ -11,6 +11,7 @@ import {
   RecalculateRating,
 } from "@/components/organizer/RatingTools";
 import { requireAnyCapabilitySession } from "@/lib/organizer-access";
+import { SeasonYear } from "@/components/SeasonYear";
 
 export default async function OrganizerRatingsPage() {
   await requireAnyCapabilitySession(["ratings", "club_content"]);
@@ -32,7 +33,7 @@ export default async function OrganizerRatingsPage() {
   return (
     <>
       <OrganizerHeader
-        eyebrow={`База · рейтинг сезона ${CLUB.season}`}
+        eyebrow={<>База · рейтинг сезона <SeasonYear /></>}
         title="Рейтинг и очки"
         description="Очки копятся за турниры, Elo — за подтверждённые матчи. Пересчёт таблицы не меняет сетку и историю матчей."
         actions={
@@ -58,7 +59,7 @@ export default async function OrganizerRatingsPage() {
         <div className="stat">
           <span className="stat-k">Игроков в рейтинге</span>
           <span className="stat-v">{ranking.length}</span>
-          <span className="stat-h">сезон {CLUB.season}</span>
+          <span className="stat-h">сезон <SeasonYear /></span>
         </div>
         <div className="stat">
           <span className="stat-k">Средний Elo</span>

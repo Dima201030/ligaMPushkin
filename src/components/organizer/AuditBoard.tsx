@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { useSwitchLive } from "./OwnerSwitchProvider";
 import { auditActionLabel, type OrganizerAuditItem } from "@/lib/api/organizer-audit";
 
 function typeOf(action: string) {
@@ -52,17 +54,19 @@ const FILTERS = [
 export function AuditBoard({ items, total }: { items: OrganizerAuditItem[]; total: number }) {
   const [type, setType] = useState<(typeof FILTERS)[number]["id"]>("all");
   const [query, setQuery] = useState("");
+  const live = useSwitchLive();
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase().replace(/ё/g, "е");
     return items.filter((item) => {
+      if (live.isHidden("audit", String(item.id))) return false;
       const kind = typeOf(item.action);
       const hay = `${auditActionLabel(item.action)} ${item.entity} ${actorLabel(item)} ${item.actorEmail ?? ""}`
         .toLowerCase()
         .replace(/ё/g, "е");
       return (type === "all" || kind === type) && (!needle || hay.includes(needle));
     });
-  }, [items, query, type]);
+  }, [items, query, type, live]);
 
   const days = useMemo(() => {
     const map = new Map<string, OrganizerAuditItem[]>();
@@ -160,6 +164,7 @@ export function AuditBoard({ items, total }: { items: OrganizerAuditItem[]; tota
                     </p>
                     <span className="jr-who">{actorLabel(item)}</span>
                   </div>
+                  <OwnerElementSwitch kind="audit" itemKey={String(item.id)} label={auditActionLabel(item.action)} />
                 </article>
               ))}
             </div>

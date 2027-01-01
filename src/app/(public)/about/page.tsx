@@ -3,7 +3,7 @@ import Link from "next/link";
 import { fetchClubs } from "@/lib/api/clubs";
 import { listNews } from "@/lib/data";
 import { getHomeData } from "@/lib/data";
-import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import { formatClubName, formatDate, plural, publicCity } from "@/lib/utils";
 import { ArrowIcon, mockPhoto } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
@@ -26,7 +26,7 @@ export default async function AboutPage() {
         <div className="wrap about-hero-grid">
           <div className="about-hero-copy">
             <div>
-              <div className="eyebrow" data-reveal>О лиге · сезон {CLUB.season}</div>
+              <div className="eyebrow" data-reveal>О лиге · сезон <SeasonYear /></div>
               <h1 className="display" data-reveal>Для тех, кто выходит <em>на корт</em></h1>
               <p className="lead" data-reveal data-delay="1">OTLA — Open Tennis League Association. Мы собрали взрослые любительские турниры в одну систему: понятный календарь, честные сетки и рейтинг, который считается только по сыгранным матчам.</p>
             </div>
@@ -41,7 +41,7 @@ export default async function AboutPage() {
           </div>
           <figure className="about-hero-photo" data-reveal data-delay="1">
             <OtlaImg src="/otla/img/clay-lines-duo.webp" alt="Разметка теннисного корта, вид сверху" />
-            <figcaption><b>Разметка корта</b><span>OTLA · сезон {CLUB.season}</span></figcaption>
+            <figcaption><b>Разметка корта</b><span>OTLA · сезон <SeasonYear /></span></figcaption>
           </figure>
         </div>
       </section>

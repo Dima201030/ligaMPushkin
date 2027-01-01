@@ -15,7 +15,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { CLUB } from "@/lib/domain";
+import { SeasonYear } from "@/components/SeasonYear";
 import { cn } from "@/lib/utils";
 import { LeagueBrand } from "@/components/ui/LeagueLogo";
 import { SessionLinks } from "./SessionLinks";
@@ -96,7 +96,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <div className="relative overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#070806] p-5">
           <div className="relative">
             <p className="text-[0.52rem] font-semibold uppercase tracking-[0.18em] text-sky">
-              Сезон {CLUB.season}
+              Сезон <SeasonYear />
             </p>
             <p className="mt-2 text-[0.95rem] font-semibold leading-snug text-white">
               Играйте. Развивайтесь. Побеждайте.

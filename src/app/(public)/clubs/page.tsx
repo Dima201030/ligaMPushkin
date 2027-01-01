@@ -35,6 +35,7 @@ export default async function ClubsPage() {
                 className={`club-tile ${index % 3 === 0 ? "club-tile--wide" : "club-tile--q"} club-tile--tall`}
                 href={`/clubs/${club.slug}`}
                 data-reveal
+                data-switch={`club:${club.id}`}
               >
                 <OtlaImg src={mockPhoto(index)} alt="" />
                 <span className="idx">{String(index + 1).padStart(2, "0")}</span>

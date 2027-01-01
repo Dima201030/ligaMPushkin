@@ -45,7 +45,7 @@ export default async function RulesPage() {
   );
 
   return (
-    <>
+    <div data-switch="page:rules">
       <section className="page-hero">
         <div className="wrap page-hero-in">
           <h1 className="display">{page?.title || "Справочник турниров"}</h1>
@@ -194,6 +194,6 @@ export default async function RulesPage() {
           </article>
         </div>
       </div>
-    </>
+    </div>
   );
 }

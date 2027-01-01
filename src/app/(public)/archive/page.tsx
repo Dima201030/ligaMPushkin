@@ -89,6 +89,7 @@ export default async function ArchivePage({
                 key={tournament.id}
                 className="tour-row"
                 href={tournamentPath(tournament.clubSlug, tournament.slug)}
+                data-switch={`tournament:${tournament.id}`}
               >
                 <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>
                 <div className="tour-main">

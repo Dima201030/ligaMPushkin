@@ -12,6 +12,8 @@ import {
   Zap,
 } from "lucide-react";
 import type { Match, TournamentFormat, TournamentStatus, TournamentType } from "@/lib/types";
+import { OwnerElementSwitch } from "./OwnerElementSwitch";
+import { Switchable } from "./Switchable";
 import { FORMAT_LABEL } from "@/lib/domain";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api/client";
@@ -974,8 +976,9 @@ function PlayoffBoard({
           <p className="mb-2 text-[0.62rem] uppercase tracking-[0.12em] text-ink-muted">{round.label}</p>
           <div className="space-y-2">
             {round.matches.map((match) => (
+              <Switchable kind="match" itemKey={match.id} key={match.id}>
+              <div>
               <PlayoffMatchCard
-                key={match.id}
                 match={match}
                 entrants={entrants}
                 busy={busy}
@@ -983,6 +986,9 @@ function PlayoffBoard({
                 onOpen={onOpen}
                 onPick={onPick}
               />
+              <OwnerElementSwitch kind="match" itemKey={match.id} label="Матч" />
+              </div>
+              </Switchable>
             ))}
           </div>
         </div>

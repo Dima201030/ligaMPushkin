@@ -212,6 +212,74 @@
   line-height: 1.25;
 }
 
+.otla-admin .owner-switch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.otla-admin .owner-switch-error {
+  color: #f0b4b4;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.otla-admin .switch-desk {
+  display: grid;
+  gap: 18px;
+}
+
+.otla-admin .switch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 22px 8px;
+}
+
+.otla-admin .switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.otla-admin .switch-row span {
+  min-width: 0;
+}
+
+.otla-admin .switch-row b,
+.otla-admin .switch-row small {
+  display: block;
+}
+
+.otla-admin .switch-row b {
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.otla-admin .switch-row small {
+  margin-top: 2px;
+  color: var(--ice-3);
+  font-size: 12px;
+}
+
+.otla-admin .owner-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.otla-admin .owner-row > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .otla-admin .btn {
   display: inline-flex;
   align-items: center;
