@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Snowflake } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   canAccessOrganizer,
@@ -14,6 +15,7 @@ import type { Category, CategorySlug } from "@/lib/types";
 import { initials } from "@/lib/utils";
 import { ArrowIcon, OtlaMark } from "./icons";
 import { PublicLevelSelect } from "./PublicLevelSelect";
+import { WinterSnow } from "./WinterSnow";
 
 const NAV = [
   { href: "/tournaments", label: "Календарь", key: "tournaments" },
@@ -33,9 +35,11 @@ function navActive(pathname: string, key: string) {
 export function OtlaChrome({
   children,
   registerCategories = publicCategories(),
+  winter = false,
 }: {
   children: React.ReactNode;
   registerCategories?: Category[];
+  winter?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -139,7 +143,11 @@ export function OtlaChrome({
   }, [menuOpen, authMode]);
 
   return (
-    <div className="otla-site" data-page={pathname === "/" ? "index" : pathname.slice(1).split("/")[0]}>
+    <div
+      className={`otla-site${winter ? " is-winter" : ""}`}
+      data-page={pathname === "/" ? "index" : pathname.slice(1).split("/")[0]}
+    >
+      {winter ? <WinterSnow /> : null}
       <a href="#main" className="skip-link">
         К содержанию
       </a>
@@ -148,6 +156,7 @@ export function OtlaChrome({
           <Link className="brand" href="/" aria-label="OTLA — на главную">
             <OtlaMark />
             <span className="brand-word">OTLA</span>
+            {winter ? <Snowflake className="winter-mark" size={13} aria-hidden="true" strokeWidth={1.6} /> : null}
           </Link>
           <nav className="nav-desktop" aria-label="Основная навигация">
             {NAV.map((item) => {
@@ -202,6 +211,7 @@ export function OtlaChrome({
           <Link className="brand" href="/" onClick={() => setMenuOpen(false)}>
             <OtlaMark />
             <span className="brand-word">OTLA</span>
+            {winter ? <Snowflake className="winter-mark" size={13} aria-hidden="true" strokeWidth={1.6} /> : null}
           </Link>
           <button className="mmenu-close" id="mmenuClose" type="button" aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}>
             &times;
