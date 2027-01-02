@@ -5,7 +5,8 @@ import { useLayoutEffect, useRef } from "react";
 function textWidth(node: HTMLElement) {
   const range = document.createRange();
   range.selectNodeContents(node);
-  return range.getBoundingClientRect().width;
+  const rangeWidth = range.getBoundingClientRect().width;
+  return Math.max(rangeWidth, node.scrollWidth);
 }
 
 function longestWordWidth(node: HTMLElement) {
@@ -62,7 +63,7 @@ export function OtlaFitText({
       const floor = byLine ? Math.max(22, Math.round(base * 0.42)) : 15;
       const fits = () =>
         lines.every((line) => {
-          const limit = Math.max(line.clientWidth, 1) + 2;
+          const limit = Math.max(line.clientWidth, 1);
           return byLine ? textWidth(line) <= limit : longestWordWidth(line) <= limit;
         });
 

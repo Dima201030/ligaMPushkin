@@ -145,7 +145,7 @@ export function OtlaChrome({
 
   return (
     <div
-      className={`otla-site${winter ? " is-winter" : ""}`}
+      className={`otla-site is-light${winter ? " is-winter" : ""}`}
       data-page={pathname === "/" ? "index" : pathname.slice(1).split("/")[0]}
     >
       {winter ? <WinterSnow /> : null}
