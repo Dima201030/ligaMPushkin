@@ -147,13 +147,13 @@ export async function getHomeData() {
   });
 
   return {
-    upcoming: openOrLive.filter((tournament) => tournament.status !== "live").slice(0, 4),
-    recent: completed.slice(0, 4),
+    upcoming: openOrLive.filter((tournament) => tournament.status !== "live").slice(0, 8),
+    recent: completed.slice(0, 6),
     clubs,
     heroTournament,
     live: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
     results: [] as Awaited<ReturnType<typeof fetchTournamentMatches>>,
-    top: (rankings?.rows ?? []).slice(0, 8).map((row) => {
+    top: (rankings?.rows ?? []).slice(0, 10).map((row) => {
       const player = players.find((item) => item.id === row.playerId);
       const tournamentsCount = tournamentCounts.get(row.playerId) ?? 0;
       return player

@@ -1,0 +1,756 @@
+/* Public OTLA: tilted frames, overlapping cards, rounded and diagonal photo cuts.
+   Scoped to the public light site and public auth. Organizer cabinet is untouched. */
+
+html:has(.otla-site.is-light),
+html:has(.otla-auth-page.is-light) {
+  overflow-x: clip;
+}
+
+.otla-site.is-light,
+.otla-auth-page.is-light {
+  overflow-x: clip;
+}
+
+.otla-site.is-light .site-head,
+.otla-site.is-light[data-page="index"] .site-head,
+.otla-site.is-light[data-page="index"] .site-head:not(.is-scrolled) {
+  position: sticky;
+  top: 0;
+  left: auto;
+  right: auto;
+  transform: translateY(0);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s, border-color 0.35s, color 0.35s;
+}
+
+.otla-site.is-light .site-head.is-away {
+  transform: translateY(-110%);
+  pointer-events: none;
+}
+
+.otla-site.is-light[data-page="index"] .site-head:not(.is-scrolled) {
+  background: transparent;
+  color: #fff;
+}
+
+.otla-site.is-light[data-page="index"] .hero {
+  margin-top: calc(var(--head-h) * -1);
+  padding-top: var(--head-h);
+}
+
+.otla-site.is-light .hero {
+  overflow: hidden;
+  min-height: min(92svh, 820px);
+  margin: 0;
+  padding: 0 0 36px;
+  border-radius: 0;
+  background:
+    radial-gradient(70% 80% at 78% 28%, rgba(86, 156, 255, 0.28), transparent 62%),
+    #0b2f78;
+}
+
+.otla-site.is-light .hero-ghost {
+  position: absolute;
+  z-index: 0;
+  left: 4%;
+  top: 12%;
+  font-size: clamp(120px, 22vw, 280px);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 0.78;
+  color: rgba(168, 206, 255, 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+
+.otla-site.is-light .hero-arc {
+  position: absolute;
+  z-index: 0;
+  right: 8%;
+  top: 8%;
+  width: min(46vw, 520px);
+  height: min(46vw, 520px);
+  border: 1.5px solid rgba(186, 214, 255, 0.28);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.otla-site.is-light .hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  grid-template-areas: "copy stage";
+  align-items: center;
+  gap: 28px 36px;
+  min-height: min(92svh, 820px);
+  padding-top: 28px;
+  padding-bottom: 28px;
+}
+
+.otla-site.is-light .hero-copy {
+  grid-area: copy;
+  position: relative;
+  z-index: 2;
+  max-width: 38rem;
+}
+
+.otla-site.is-light .hero-title {
+  max-width: 10ch;
+  font-size: clamp(52px, 7.4vw, 104px);
+}
+
+.otla-site.is-light .hero-stage {
+  grid-area: stage;
+  position: relative;
+  z-index: 1;
+  min-height: 460px;
+  padding: 36px 12px 28px;
+}
+
+.otla-site.is-light .hero-media,
+.otla-site.is-light .hero-shot {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.otla-site.is-light .hero-shot {
+  margin: 0;
+  overflow: hidden;
+  background: #0a255c;
+  box-shadow: 0 22px 50px rgba(4, 16, 42, 0.28);
+}
+
+.otla-site.is-light .hero-shot img,
+.otla-site.is-light .hero-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 42%;
+}
+
+.otla-site.is-light .hero-shot--main,
+.otla-site.is-light .hero-media {
+  position: relative;
+  width: min(100%, 430px);
+  margin-left: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 42px;
+  transform: rotate(11deg);
+  z-index: 2;
+}
+
+.otla-site.is-light .hero-media::after {
+  background: linear-gradient(180deg, transparent 58%, rgba(6, 22, 58, 0.42) 100%);
+}
+
+.otla-site.is-light .hero-chip {
+  position: absolute;
+  left: 18px;
+  bottom: 22px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  max-width: calc(100% - 36px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(10, 32, 78, 0.72);
+  color: #fff;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+}
+
+.otla-site.is-light .hero-chip-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #d7e6ff;
+}
+
+.otla-site.is-light .hero-chip-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.otla-site.is-light .hero-chip b,
+.otla-site.is-light .hero-chip small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.otla-site.is-light .hero-chip b {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.otla-site.is-light .hero-chip small {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+
+.otla-site.is-light .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.otla-site.is-light .hero .btn-primary {
+  background: #2f6bff;
+  color: #fff;
+}
+
+.otla-site.is-light .hero-btn-ghost {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+}
+
+.otla-site.is-light .hero-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 32px 0 0;
+}
+
+.otla-site.is-light .hero-live div {
+  min-width: 0;
+  padding: 0 22px;
+}
+
+.otla-site.is-light .hero-live div:first-child {
+  padding-left: 0;
+}
+
+.otla-site.is-light .hero-live div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.otla-site.is-light .hero-live dt {
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: #fff;
+}
+
+.otla-site.is-light .hero-live dd {
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otla-site.is-light .site-head,
+  .otla-site.is-light[data-page="index"] .site-head {
+    transition: none;
+  }
+}
+
+.otla-site.is-light .cal-grid {
+  align-items: start;
+  gap: 28px 22px;
+}
+
+.otla-site.is-light .feat {
+  overflow: visible;
+  background: transparent;
+  padding: 18px 12px 8px;
+}
+
+.otla-site.is-light .feat-media,
+.otla-site.is-light .feat-media.is-upload {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  margin: 8px 10px 28px;
+  border-radius: 42px 18px 48px 22px;
+  transform: rotate(-6deg);
+  clip-path: none;
+  background: #dfe3da;
+}
+
+.otla-site.is-light .feat-media img,
+.otla-site.is-light .feat-media.is-upload img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  background: transparent;
+}
+
+.otla-site.is-light .feat-media.is-upload img {
+  object-fit: contain;
+  background: #e7e9e3;
+}
+
+.otla-site.is-light .feat-body {
+  position: relative;
+  z-index: 2;
+  margin-top: 22px;
+  padding: 22px;
+  background: #fff;
+  border-radius: 22px;
+}
+
+.otla-site.is-light .cal-list {
+  overflow: visible;
+  background: transparent;
+  padding: 8px 10px 0;
+}
+
+.otla-site.is-light .cal-row {
+  grid-template-columns: 72px 52px minmax(0, 1fr) auto;
+  gap: 12px 14px;
+  padding: 16px 8px 16px 4px;
+  align-items: center;
+}
+
+.otla-site.is-light .cal-thumb {
+  display: block;
+  width: 64px;
+  height: 78px;
+  overflow: hidden;
+  border-radius: 22px 10px 24px 12px;
+  transform: rotate(-8deg);
+  background: #dfe3da;
+}
+
+.otla-site.is-light .cal-list li:nth-child(even) .cal-thumb {
+  transform: rotate(7deg);
+  border-radius: 12px 24px 10px 22px;
+}
+
+.otla-site.is-light .cal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.otla-site.is-light .cal-thumb.is-upload img {
+  object-fit: contain;
+  background: #e7e9e3;
+}
+
+.otla-site.is-light .cal-name,
+.otla-site.is-light .cal-meta,
+.otla-site.is-light .feat-body h3 {
+  overflow-wrap: anywhere;
+}
+
+.otla-site.is-light .season-photo,
+.otla-site.is-light .season-photo.is-upload {
+  overflow: hidden;
+  min-height: 420px;
+  margin: 12px 10px 24px;
+  border-radius: 18px 52px 20px 46px;
+  transform: rotate(6deg);
+  clip-path: none;
+}
+
+.otla-site.is-light .season-photo img,
+.otla-site.is-light .season-photo.is-upload img {
+  object-fit: cover;
+  height: 100%;
+}
+
+.otla-site.is-light .season-photo.is-upload img {
+  object-fit: contain;
+}
+
+.otla-site.is-light .statement {
+  overflow: hidden;
+}
+
+.otla-site.is-light .statement img {
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 86%);
+  transform: scale(1.04);
+}
+
+.otla-site.is-light .club-shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 18px;
+  padding: 12px 8px 8px;
+}
+
+.otla-site.is-light .club-shot {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.otla-site.is-light .club-shot-photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: #dfe3da;
+  box-shadow: 0 18px 40px rgba(22, 24, 29, 0.12);
+}
+
+.otla-site.is-light .club-shot--1 .club-shot-photo {
+  border-radius: 46px 18px 40px 22px;
+  transform: rotate(-7deg);
+}
+
+.otla-site.is-light .club-shot--2 .club-shot-photo {
+  border-radius: 18px 48px 16px 42px;
+  transform: rotate(8deg) translateY(18px);
+}
+
+.otla-site.is-light .club-shot--3 .club-shot-photo {
+  border-radius: 28px 22px 52px 16px;
+  transform: rotate(-4deg);
+}
+
+.otla-site.is-light .club-shot-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.otla-site.is-light .club-shot-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.otla-site.is-light .club-shot-copy b {
+  font-size: clamp(18px, 2vw, 26px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.otla-site.is-light .club-shot-copy span {
+  color: #3d4450;
+}
+
+.otla-site.is-light .news-feed {
+  overflow: visible;
+  gap: 26px 18px;
+}
+
+.otla-site.is-light .news-feed-card {
+  overflow: visible;
+  background: transparent;
+}
+
+.otla-site.is-light .news-feed-card > a {
+  overflow: visible;
+}
+
+.otla-site.is-light .news-feed-media {
+  overflow: hidden;
+  margin: 14px 16px 28px;
+  border-radius: 28px 12px 32px 16px;
+  transform: rotate(-5deg);
+  background: #dfe3da;
+}
+
+.otla-site.is-light .news-feed-card:nth-child(even) .news-feed-media {
+  border-radius: 12px 30px 14px 34px;
+  transform: rotate(6deg);
+}
+
+.otla-site.is-light .news-feed-media img,
+.otla-site.is-light .news-feed-card img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.otla-site.is-light .news-feed-body {
+  position: relative;
+  z-index: 1;
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 18px;
+}
+
+.otla-site.is-light .journal-lead {
+  overflow: visible;
+  background: transparent;
+  padding: 12px 10px 8px;
+}
+
+.otla-site.is-light .journal-lead .ph,
+.otla-site.is-light .journal-lead.is-upload .ph {
+  overflow: hidden;
+  margin: 8px 14px 36px;
+  border-radius: 40px 16px 46px 20px;
+  transform: rotate(-6deg);
+  clip-path: none;
+}
+
+.otla-site.is-light .journal-lead h3,
+.otla-site.is-light .journal-lead .meta {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  padding-inline: 4px;
+}
+
+.otla-site.is-light .journal-item {
+  overflow: visible;
+}
+
+.otla-site.is-light .otla-cover,
+.otla-site.is-light .otla-cover.is-upload,
+.otla-site.is-light .otla-cover.is-empty {
+  overflow: hidden;
+  margin: 8px 10px 32px;
+  border-radius: 44px 18px 50px 22px;
+  transform: rotate(-5deg);
+  clip-path: none;
+  background: #dfe3da;
+}
+
+.otla-site.is-light .otla-cover.is-upload img,
+.otla-site.is-light .otla-cover img {
+  border-radius: 0;
+  border: 0;
+}
+
+.otla-site.is-light .player-photo,
+.otla-site.is-light .player-photo.is-upload,
+.otla-site.is-light .about-hero-photo {
+  overflow: hidden;
+  margin: 12px 10px;
+  border-radius: 48px 18px 42px 24px;
+  transform: rotate(7deg);
+  clip-path: none;
+}
+
+.otla-site.is-light .club-tile {
+  overflow: hidden;
+  margin: 10px 8px 18px;
+  border-radius: 36px 16px 40px 18px;
+  transform: rotate(-5deg);
+}
+
+.otla-site.is-light .club-cards .club-tile:nth-child(even) {
+  transform: rotate(6deg);
+  border-radius: 16px 40px 18px 36px;
+}
+
+.otla-site.is-light .tour-row,
+.otla-site.is-light .tour-row--feat {
+  grid-template-columns: 86px 72px minmax(0, 1fr) 180px 40px;
+  overflow: visible;
+}
+
+.otla-site.is-light .tour-thumb,
+.otla-site.is-light .tour-thumb.is-upload {
+  display: block;
+  width: 78px;
+  height: 92px;
+  overflow: hidden;
+  aspect-ratio: auto;
+  border-radius: 22px 10px 24px 12px;
+  transform: rotate(-7deg);
+  clip-path: none;
+}
+
+.otla-site.is-light .tour-row:nth-child(even) .tour-thumb {
+  transform: rotate(6deg);
+}
+
+.otla-site.is-light .cta {
+  overflow: hidden;
+  position: relative;
+}
+
+.otla-site.is-light .cta-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(140px, 220px);
+  gap: 24px;
+  align-items: center;
+}
+
+.otla-site.is-light .cta-shot {
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 40px 16px 46px 20px;
+  transform: rotate(9deg);
+  clip-path: polygon(0 8%, 100% 0, 92% 100%, 0 100%);
+}
+
+.otla-site.is-light .cta-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.otla-site.is-light .leader,
+.otla-site.is-light .rating-table {
+  overflow: visible;
+}
+
+.otla-site.is-light .leader {
+  transform: rotate(-1.4deg);
+}
+
+.otla-auth-page.is-light {
+  position: relative;
+  overflow: hidden;
+}
+
+.otla-auth-page.is-light .auth-shot {
+  position: absolute;
+  right: 6%;
+  top: 12%;
+  width: min(280px, 34vw);
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 46px 18px 52px 22px;
+  transform: rotate(10deg);
+  z-index: 0;
+}
+
+.otla-auth-page.is-light .auth-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.otla-auth-page.is-light .auth-card {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1024px) {
+  .otla-site.is-light .hero-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "stage";
+  }
+
+  .otla-site.is-light .hero-stage {
+    min-height: 360px;
+    padding: 18px 8px 28px;
+  }
+
+  .otla-site.is-light .hero-shot--main,
+  .otla-site.is-light .hero-media {
+    margin-inline: auto;
+    width: min(78%, 340px);
+  }
+
+  .otla-site.is-light .club-shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .otla-site.is-light .cta-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .otla-site.is-light .hero {
+    display: block;
+    margin-top: 0;
+    min-height: 0;
+  }
+
+  .otla-site.is-light .hero-in {
+    display: grid;
+    min-height: 0;
+    padding: 18px 20px 18px;
+  }
+
+  .otla-site.is-light .hero-media,
+  .otla-site.is-light .hero-shot--main {
+    position: relative;
+    inset: auto;
+    width: min(78%, 340px);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .otla-site.is-light .tour-row,
+  .otla-site.is-light .tour-row--feat {
+    grid-template-columns: 62px minmax(0, 1fr) 34px;
+  }
+
+  .otla-site.is-light .tour-thumb,
+  .otla-site.is-light .tour-thumb.is-upload {
+    display: none;
+  }
+
+  .otla-site.is-light .hero-stage {
+    min-height: 320px;
+    padding: 18px 8px 12px;
+  }
+
+  .otla-site.is-light .hero-chip {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    max-width: none;
+  }
+
+  .otla-site.is-light .cal-row {
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+  }
+
+  .otla-site.is-light .cal-thumb {
+    display: none;
+  }
+
+  .otla-site.is-light .feat-media,
+  .otla-site.is-light .feat-media.is-upload {
+    aspect-ratio: 5 / 4;
+    max-height: none;
+    transform: rotate(-4deg);
+  }
+
+  .otla-site.is-light .club-shots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .otla-site.is-light .club-shot--2 .club-shot-photo {
+    transform: rotate(5deg);
+  }
+
+  .otla-site.is-light .season-photo,
+  .otla-site.is-light .player-photo,
+  .otla-site.is-light .about-hero-photo,
+  .otla-site.is-light .otla-cover {
+    transform: rotate(-4deg);
+  }
+
+  .otla-auth-page.is-light .auth-shot {
+    width: 42vw;
+    right: -8%;
+    top: 4%;
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 390px) {
+  .otla-site.is-light .hero-title {
+    font-size: clamp(36px, 12vw, 52px);
+  }
+
+  .otla-site.is-light .hero-live {
+    gap: 12px 18px;
+  }
+
+  .otla-site.is-light .news-feed-media,
+  .otla-site.is-light .journal-lead .ph {
+    transform: rotate(-3deg);
+  }
+}

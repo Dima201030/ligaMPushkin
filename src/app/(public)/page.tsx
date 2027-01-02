@@ -30,11 +30,22 @@ export default async function HomePage() {
   const [data, categories] = await Promise.all([getHomeData(), loadPublicCategories()]);
   const listing = data.upcoming.length > 0 ? data.upcoming : data.recent;
   const featured = listing[0] ?? data.heroTournament;
-  const rest = listing.slice(1, 5);
+  const rest = listing.slice(1);
   const next = data.upcoming[0] ?? listing[0] ?? data.heroTournament;
-  const cities = [...new Set(data.clubs.map((club) => publicCity(club.city)).filter(Boolean))];
+  const nextDates = next
+    ? (() => {
+        const startDay = Number(dayNum(next.startsAt));
+        const startMonth = monthGenitive(next.startsAt);
+        if (!next.endsAt) return `${startDay} ${startMonth}`;
+        const endDay = Number(dayNum(next.endsAt));
+        const endMonth = monthGenitive(next.endsAt);
+        if (startDay === endDay && startMonth === endMonth) return `${startDay} ${startMonth}`;
+        if (startMonth === endMonth) return `${startDay}–${endDay} ${startMonth}`;
+        return `${startDay} ${startMonth} – ${endDay} ${endMonth}`;
+      })()
+    : "";
   const tickerItems = [
-    ...listing.slice(0, 4).map((item) => ({
+    ...listing.slice(0, 6).map((item) => ({
       title: item.title,
       meta: [
         `${dayNum(item.startsAt)} ${monthGenitive(item.startsAt)}`,
@@ -54,13 +65,8 @@ export default async function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="hero-media">
-          <OtlaImg src="/otla/img/hero-court.webp" alt="Синий теннисный корт с сеткой" fetchPriority="high" />
-          <div className="hero-media-cap">
-            <b>{formatClubName(featured?.venue.name) || "Корт лиги"}</b>
-            <span>{cities[0] || formatClubName(featured?.clubName) || "OTLA"}</span>
-          </div>
-        </div>
+        <div className="hero-ghost" aria-hidden="true">OTLA</div>
+        <div className="hero-arc" aria-hidden="true" />
         <div className="wrap hero-in">
           <div className="hero-copy">
             <div className="hero-kicker">
@@ -74,25 +80,39 @@ export default async function HomePage() {
             </h1>
             <p className="hero-sub">Открытая лига взрослого любительского тенниса. Честный рейтинг и сетки, где всё понятно без переписок.</p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" href="/tournaments">Выбрать турнир <ArrowIcon /></Link>
-              <Link className="link-line" href="/rating">Смотреть рейтинг <ArrowIcon /></Link>
+              <Link className="btn btn-primary" href="/tournaments">Найти турнир <ArrowIcon /></Link>
+              <Link className="btn hero-btn-ghost" href="/rating">Рейтинг игроков</Link>
             </div>
+            <dl className="hero-live">
+              <div>
+                <dt>{data.stats.players}</dt>
+                <dd>{plural(data.stats.players, "игрок", "игрока", "игроков")}</dd>
+              </div>
+              <div>
+                <dt>{data.stats.tournaments}</dt>
+                <dd>{plural(data.stats.tournaments, "турнир", "турнира", "турниров")}</dd>
+              </div>
+              <div>
+                <dt>{data.stats.clubs}</dt>
+                <dd>{plural(data.stats.clubs, "клуб", "клуба", "клубов")}</dd>
+              </div>
+            </dl>
           </div>
-          <div className="hero-foot">
-            <div className="hero-next">
-              <span className="pill-live">{data.upcoming.length ? "Ближайший старт" : "Последний турнир"}</span>
-              <span>
-                {next ? (
-                  <Link href={tournamentPath(next.clubSlug, next.slug)}>
-                    {dayNum(next.startsAt)} {monthGenitive(next.startsAt)} — {next.title}
-                    {next.category ? ` · ${tournamentCategoryLabel(next.title, next.category)}` : ""}
-                  </Link>
-                ) : (
-                  "Календарь сезона скоро обновится"
-                )}
-              </span>
-            </div>
-            <span className="hero-scroll">Листайте <span /></span>
+          <div className="hero-stage">
+            <figure className="hero-media hero-shot hero-shot--main">
+              <OtlaImg src="/otla/img/serve-duo.webp" alt="Игрок подаёт на синем корте" fetchPriority="high" />
+              {next ? (
+                <Link className="hero-chip" href={tournamentPath(next.clubSlug, next.slug)}>
+                  <span className="hero-chip-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M8 4h8v3a4 4 0 0 1-8 0V4Z" /><path d="M8 5H5a3 3 0 0 0 3 5" /><path d="M16 5h3a3 3 0 0 1-3 5" /><path d="M12 11v3" /><path d="M9 20h6" /><path d="M10 17h4v3h-4z" /></svg>
+                  </span>
+                  <span>
+                    <b>{next.title}</b>
+                    <small>{nextDates}</small>
+                  </span>
+                </Link>
+              ) : null}
+            </figure>
           </div>
         </div>
       </section>
@@ -144,9 +164,12 @@ export default async function HomePage() {
               </article>
 
               <ol className="cal-list" data-reveal data-delay="1">
-                {rest.map((item) => (
+                {rest.map((item, index) => (
                   <li key={item.id} data-switch={`tournament:${item.id}`}>
                     <Link className="cal-row" href={tournamentPath(item.clubSlug, item.slug)}>
+                      <span className={`cal-thumb${hasUploadedCover(item.coverUrl) ? " is-upload" : ""}`}>
+                        <TournamentLivePhoto tournamentId={item.id} src={userMediaSrc(item.coverUrl)} fallback={mockPhoto(index + 1)} alt="" />
+                      </span>
                       <div className="cal-date"><b>{dayNum(item.startsAt)}</b><span>{monthShort(item.startsAt)}</span></div>
                       <div className="cal-info">
                         <span className="tag">{tournamentCategoryLabel(item.title, item.category)}</span>
@@ -222,26 +245,33 @@ export default async function HomePage() {
             <h2 className="sec-title display">Корты, где идёт <em>игра</em></h2>
             <div className="sec-aside">
               <p>Турниры лиги проходят на площадках клубов-организаторов.</p>
+              <Link className="link-line" href="/clubs">Все клубы <ArrowIcon /></Link>
             </div>
           </header>
 
-          <div className="clubs-grid">
-            <div className="clubs-list" data-reveal>
+          {data.clubs.length === 0 ? (
+            <p className="otla-empty">Клубы появятся после публикации организаторов.</p>
+          ) : (
+            <div className="club-shots">
               {data.clubs.map((club, index) => (
-                <Link className="club-row" href={`/clubs/${club.slug}`} key={club.id} data-switch={`club:${club.id}`}>
-                  <span className="idx">{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{formatClubName(club.name)}</h3>
-                  <span className="city">{publicCity(club.city) || "Площадка лиги"}</span>
-                  <span className="metric">Открыть клуб</span>
+                <Link
+                  className={`club-shot club-shot--${(index % 3) + 1}`}
+                  href={`/clubs/${club.slug}`}
+                  key={club.id}
+                  data-reveal
+                  data-switch={`club:${club.id}`}
+                >
+                  <span className="club-shot-photo">
+                    <OtlaImg src={mockPhoto(index)} alt="" />
+                  </span>
+                  <span className="club-shot-copy">
+                    <b>{formatClubName(club.name)}</b>
+                    <span>{publicCity(club.city) || "Площадка лиги"}</span>
+                  </span>
                 </Link>
               ))}
-              {data.clubs.length === 0 ? <p className="otla-empty">Клубы появятся после публикации организаторов.</p> : null}
             </div>
-            <figure className="clubs-media" data-reveal data-delay="1">
-              <OtlaImg src="/otla/img/balls.webp" alt="Теннисные мячи на синем корте" />
-              <figcaption><b>{formatClubName(data.clubs[0]?.name) || "OTLA"}</b><span>{publicCity(data.clubs[0]?.city) || "сезон"}</span></figcaption>
-            </figure>
-          </div>
+          )}
         </div>
       </section>
 
@@ -275,6 +305,9 @@ export default async function HomePage() {
               <Link className="btn btn-outline-dark" href="/about#join">Задать вопрос</Link>
             </div>
           </div>
+          <figure className="cta-shot">
+            <OtlaImg src="/otla/img/racket.webp" alt="" />
+          </figure>
         </div>
       </section>
     </>

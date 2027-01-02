@@ -13,6 +13,7 @@ import "@/styles/otla-public-durable.css";
 import "@/styles/otla-public-layout.css";
 import "@/styles/otla-winter.css";
 import "@/styles/otla-public-tenista.css";
+import "@/styles/otla-public-tilt.css";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   await connection();
