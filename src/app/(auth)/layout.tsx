@@ -1,12 +1,18 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { OtlaMark } from "@/components/otla/icons";
+import { isAdminOtlaHost } from "@/lib/hosts";
 import "@/styles/otla-public.css";
 import "@/styles/otla-public-extra.css";
 import "@/styles/otla-public-durable.css";
+import "@/styles/otla-public-tenista.css";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const headerList = await headers();
+  const host = headerList.get("x-forwarded-host") || headerList.get("host") || "";
+  const publicLook = !isAdminOtlaHost(host);
   return (
-    <div className="otla-site otla-auth-page">
+    <div className={`otla-site otla-auth-page${publicLook ? " is-light" : ""}`}>
       <div className="auth-card">
         <div className="eyebrow eyebrow--plain">
           <Link href="/" aria-label="OTLA — на главную" className="brand">

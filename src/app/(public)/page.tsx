@@ -23,7 +23,7 @@ import {
   hasUploadedCover,
   typeLabel,
 } from "@/components/otla/helpers";
-import { ArrowIcon, HeroBall } from "@/components/otla/icons";
+import { ArrowIcon } from "@/components/otla/icons";
 import { OtlaImg } from "@/components/otla/OtlaImg";
 
 export default async function HomePage() {
@@ -70,8 +70,7 @@ export default async function HomePage() {
               <span>Сезон <SeasonYear /></span>
             </div>
             <h1 className="display hero-title">
-              <span className="row">Сезон</span>
-              <span className="row indent">Открыт <HeroBall /></span>
+              <span className="row">Сезон открыт</span>
             </h1>
             <p className="hero-sub">Открытая лига взрослого любительского тенниса. Честный рейтинг и сетки, где всё понятно без переписок.</p>
             <div className="hero-actions">

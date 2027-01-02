@@ -8,6 +8,18 @@
   opacity: 0.82;
 }
 
+.otla-site.is-light.is-winter .winter-mark {
+  color: #1d5cff;
+}
+
+.otla-site.is-light.is-winter[data-page="index"] .site-head:not(.is-scrolled) .winter-mark {
+  color: #fff;
+}
+
+.otla-site.is-light.is-winter .winter-flake {
+  background: rgba(70, 110, 168, 0.72);
+}
+
 .otla-site.is-winter .winter-snow {
   pointer-events: none;
 }
