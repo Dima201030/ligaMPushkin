@@ -63,7 +63,7 @@ export function OtlaRatingBoard({
   }, [rows, metric, cat, mode]);
 
   const leader = sorted[0];
-  const rest = mode === "home" ? sorted.slice(1, 8) : sorted;
+  const rest = mode === "home" ? sorted.slice(1, 10) : sorted;
   const mainLabel = metric === "elo" ? "Elo" : "Очки";
   const altLabel = metric === "elo" ? "Очки" : "Elo";
 

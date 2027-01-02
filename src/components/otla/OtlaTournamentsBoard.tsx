@@ -80,18 +80,15 @@ export function OtlaTournamentsBoard({
                   data-reveal
                   data-switch={`tournament:${tournament.id}`}
                 >
-                  {featured ? (
-                    <span className={`tour-thumb${hasUploadedCover(tournament.coverUrl) ? " is-upload" : ""}`}>
-                      <TournamentLivePhoto
-                        tournamentId={tournament.id}
-                        src={userMediaSrc(tournament.coverUrl)}
-                        fallback={mockPhoto(index)}
-                        alt=""
-                      />
-                    </span>
-                  ) : (
-                    <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>
-                  )}
+                  <span className={`tour-thumb${hasUploadedCover(tournament.coverUrl) ? " is-upload" : ""}`}>
+                    <TournamentLivePhoto
+                      tournamentId={tournament.id}
+                      src={userMediaSrc(tournament.coverUrl)}
+                      fallback={mockPhoto(index)}
+                      alt=""
+                    />
+                  </span>
+                  <div className="tour-date"><b>{dayNum(tournament.startsAt)}</b><span>{monthShort(tournament.startsAt)}<br />{yearNum(tournament.startsAt)}</span></div>
                   <div className="tour-main">
                     <span className="tag">{tournamentCategoryLabel(tournament.title, tournament.category)}{tournament.status === "registration_open" ? " · Регистрация открыта" : ""}</span>
                     <span className="tour-name">{tournament.title}</span>

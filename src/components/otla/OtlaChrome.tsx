@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Snowflake } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   canAccessOrganizer,
   fetchSession,
@@ -19,9 +19,11 @@ import { PublicLevelSelect } from "./PublicLevelSelect";
 import { WinterSnow } from "./WinterSnow";
 
 const NAV = [
-  { href: "/tournaments", label: "Календарь", key: "tournaments" },
+  { href: "/tournaments", label: "Турниры", key: "tournaments" },
   { href: "/rating", label: "Рейтинг", key: "rating" },
-  { href: "/players", label: "Игрок", key: "player" },
+  { href: "/players", label: "Игроки", key: "player" },
+  { href: "/clubs", label: "Клубы", key: "clubs" },
+  { href: "/news", label: "Новости", key: "news" },
   { href: "/about", label: "О лиге", key: "about" },
 ] as const;
 
@@ -29,6 +31,8 @@ function navActive(pathname: string, key: string) {
   if (key === "tournaments") return pathname.startsWith("/tournaments") || pathname.startsWith("/archive");
   if (key === "rating") return pathname.startsWith("/rating");
   if (key === "player") return pathname.startsWith("/players");
+  if (key === "clubs") return pathname.startsWith("/clubs") || pathname.startsWith("/club");
+  if (key === "news") return pathname.startsWith("/news");
   if (key === "about") return pathname.startsWith("/about") || pathname.startsWith("/rules");
   return false;
 }
@@ -45,17 +49,30 @@ export function OtlaChrome({
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [headAway, setHeadAway] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register" | null>(null);
   const [sessionName, setSessionName] = useState<string | null>(null);
   const [sessionInitials, setSessionInitials] = useState("?");
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (menuOpen || authMode || y < 28) {
+        setHeadAway(false);
+      } else if (y > lastScrollY.current + 8) {
+        setHeadAway(true);
+      } else if (y < lastScrollY.current - 8) {
+        setHeadAway(false);
+      }
+      lastScrollY.current = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [menuOpen, authMode]);
 
   useEffect(() => {
     fetchSession()
@@ -152,7 +169,7 @@ export function OtlaChrome({
       <a href="#main" className="skip-link">
         К содержанию
       </a>
-      <header className={`site-head${scrolled ? " is-scrolled" : ""}`} id="siteHead">
+      <header className={`site-head${scrolled ? " is-scrolled" : ""}${headAway ? " is-away" : ""}`} id="siteHead">
         <div className="wrap head-in">
           <Link className="brand" href="/" aria-label="OTLA — на главную">
             <OtlaMark />
@@ -221,7 +238,7 @@ export function OtlaChrome({
         <nav className="mmenu-nav" aria-label="Мобильная навигация">
           {NAV.map((item, index) => (
             <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-              <small>0{index + 1}</small>
+              <small>{String(index + 1).padStart(2, "0")}</small>
               {item.label}
             </Link>
           ))}
